@@ -1,6 +1,6 @@
 -- =====================================================================
 -- FILE ĐƯỢC SINH TỰ ĐỘNG từ config/rules.json bởi rules/engine.py.
--- KHÔNG sửa tay file này: hãy sửa luật ở trang "Luat va Agent" hoặc trong config/rules.json
+-- KHÔNG sửa tay file này: hãy sửa luật ở trang "Luật kiểm tra" hoặc trong config/rules.json
 -- rồi chạy: python rules/engine.py
 -- =====================================================================
 DROP TABLE IF EXISTS dq.findings CASCADE;

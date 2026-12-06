@@ -114,6 +114,30 @@ def cycle(seed, tmp):
                 recall=round(r_all, 4), precision=round(p_all, 4))
 
 
+def test_ml_recheck():
+    visit_id, record_id = rows(
+        "SELECT visit_occurrence_id, record_id FROM dq.visit_gate "
+        "WHERE quality_status = 'clean' ORDER BY visit_occurrence_id LIMIT 1"
+    )[0]
+    before = rows("SELECT finding_id, group_id FROM dq.findings ORDER BY finding_id")
+    with ex.connect() as conn, conn.cursor() as cur:
+        cur.execute("UPDATE silver.observation SET value_as_number = NULL WHERE visit_occurrence_id = %s",
+                    (visit_id,))
+        check(cur.rowcount > 0, "Lượt khám kiểm thử thiếu observation")
+
+    gold.refresh_gate()
+    result = rows(
+        "SELECT g.quality_status, i.pstatus FROM dq.visit_gate g "
+        "JOIN dq.current_issues i USING (record_id) "
+        "WHERE g.record_id = %s AND i.error_type = 'ml_not_scored'", (record_id,)
+    )
+    check(result == [("blocked", "none")], f"Re-check bỏ sót lượt khám thiếu đầu vào ML: {result}")
+    check(scalar("SELECT count(*) FROM dq.findings_recheck WHERE rule_id = 'ML_IFOREST'") > 0,
+          "Re-check không ghi phát hiện Isolation Forest")
+    check(rows("SELECT finding_id, group_id FROM dq.findings ORDER BY finding_id") == before,
+          "Re-check làm thay đổi phát hiện dùng cho đề xuất ban đầu")
+
+
 def test_guards():
     try:
         rows("DELETE FROM audit.change_log")
@@ -147,6 +171,7 @@ def main():
             check(scalar("SELECT count(*) FROM audit.change_log") > n_log, "audit không tích lũy qua các chu trình")
             check(scalar("SELECT count(*) FROM audit.change_log WHERE action = 'demo_reset'") == 3,
                   "mỗi lần reset phải ghi đúng một dòng demo_reset")
+        test_ml_recheck()
         test_guards()
         print("\nPASS: tất cả kiểm tra đều đạt.")
     except AssertionError as e:

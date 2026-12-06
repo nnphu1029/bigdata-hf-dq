@@ -6,7 +6,8 @@ CLI:
   python rules/engine.py            # sinh sql/20_dq_rules.sql từ config (tạo config mặc định nếu chưa có)
   python rules/engine.py --reset    # ghi lại cấu hình mặc định rồi sinh SQL
 """
-import json, pathlib, re, sys
+import json, math, pathlib, re, sys
+from tempfile import NamedTemporaryFile
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "config" / "rules.json"
@@ -51,8 +52,23 @@ def load_config():
 
 
 def save_config(cfg):
-    CONFIG.parent.mkdir(parents=True, exist_ok=True)
-    CONFIG.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")
+    _write_text(CONFIG, json.dumps(cfg, ensure_ascii=False, indent=2))
+
+
+def _write_text(path, content):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as temp:
+        staged = pathlib.Path(temp.name)
+        try:
+            temp.write(content)
+        except Exception:
+            temp.close()
+            staged.unlink()
+            raise
+    try:
+        staged.replace(path)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 # ------------------------------------------------------------------ kiểm tra
@@ -87,12 +103,14 @@ def validate_config(cfg):
                 assert p["fields"] and all(IDENT.match(f) for f in p["fields"]), "danh sách trường không hợp lệ"
             elif r["type"] == "unit_factor":
                 assert IDENT.match(p["field"]), "tên trường không hợp lệ"
-                assert float(p["factor"]) > 0 and float(p["min"]) < float(p["max"]), "factor > 0 và min < max"
+                factor, lo, hi = (float(p[key]) for key in ("factor", "min", "max"))
+                assert all(map(math.isfinite, (factor, lo, hi))) and factor > 0 and lo < hi, "cần số hữu hạn, hệ số > 0 và min < max"
             elif r["type"] == "range":
                 assert p["fields"], "chưa có trường nào"
                 for f, t in p["fields"].items():
                     assert IDENT.match(f), f"tên trường không hợp lệ: {f}"
-                    assert float(t["min"]) < float(t["max"]), f"{f}: min phải nhỏ hơn max"
+                    lo, hi = float(t["min"]), float(t["max"])
+                    assert math.isfinite(lo) and math.isfinite(hi) and lo < hi, f"{f}: cần giới hạn hữu hạn và min < max"
             elif r["type"] == "custom_sql":
                 validate_custom_sql(p.get("sql"))
         except (AssertionError, KeyError, ValueError, TypeError) as e:
@@ -221,7 +239,7 @@ BUILDERS = {"required_measurement": t_required, "unit_factor": t_unit, "range": 
 
 HEADER = """-- =====================================================================
 -- FILE ĐƯỢC SINH TỰ ĐỘNG từ config/rules.json bởi rules/engine.py.
--- KHÔNG sửa tay file này: hãy sửa luật ở trang "Luat va Agent" hoặc trong config/rules.json
+-- KHÔNG sửa tay file này: hãy sửa luật ở trang "Luật kiểm tra" hoặc trong config/rules.json
 -- rồi chạy: python rules/engine.py
 -- =====================================================================
 DROP TABLE IF EXISTS dq.findings CASCADE;
@@ -262,9 +280,20 @@ def build_sql(cfg):
 def write_sql(cfg=None):
     cfg = cfg or load_config()
     sql = build_sql(cfg)
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(sql, encoding="utf-8")
+    _write_text(OUT, sql)
     return sql
+
+
+def update_config(cfg):
+    """Kiểm tra và sinh SQL trước khi cập nhật cấu hình và tệp backend."""
+    sql = build_sql(cfg)
+    previous = load_config()
+    save_config(cfg)
+    try:
+        _write_text(OUT, sql)
+    except OSError:
+        save_config(previous)
+        raise
 
 
 if __name__ == "__main__":

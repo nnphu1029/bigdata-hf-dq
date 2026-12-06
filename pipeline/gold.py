@@ -3,7 +3,7 @@ CỔNG CHẤT LƯỢNG Silver -> Gold và PHÁT HÀNH (release) lên Gold.
 
 Quy tắc trạng thái của mỗi lần khám (visit) trong Silver:
   clean               chưa từng bị phát hiện vấn đề nào
-  corrected           từng có vấn đề, đã được sửa, re-check bằng luật không còn thấy
+  corrected           từng có vấn đề, kiểm tra lại bằng luật và ML không còn phát hiện lỗi
   accepted_with_flag  còn vấn đề nhưng người duyệt đã "xác nhận chấp nhận" (đề xuất acknowledged)
   blocked             còn vấn đề chưa được xử lý -> KHÔNG được lên Gold
 Chỉ clean / corrected / accepted_with_flag mới được phát hành lên Gold.
@@ -14,6 +14,7 @@ import pathlib, sys
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from execution import executor as ex
+from ml.isolation_forest import scan
 
 ELIGIBLE = ("clean", "corrected", "accepted_with_flag")
 
@@ -24,8 +25,6 @@ DROP TABLE IF EXISTS dq.current_issues CASCADE;
 CREATE TABLE dq.current_issues AS
 WITH cur AS (
     SELECT DISTINCT record_id, error_type FROM dq.findings_recheck
-    UNION
-    SELECT DISTINCT record_id, error_type FROM dq.findings WHERE detected_by = 'ml'
 ),
 prop AS (
     SELECT DISTINCT f.record_id, f.error_type, p.status
@@ -67,17 +66,35 @@ def ensure_tables(conn):
     conn.commit()
 
 
+def _refresh_gate(cur):
+    rules = (ROOT / "sql" / "20_dq_rules.sql").read_text(encoding="utf-8")
+    cur.execute(rules.replace("dq.findings", "dq.findings_recheck"))
+    scan(cur, recheck=True)
+    cur.execute(GATE_SQL)
+    cur.execute("SELECT quality_status, count(*) FROM dq.visit_gate GROUP BY 1")
+    return dict(cur.fetchall())
+
+
+def assess_threshold(counts, minimum_percent):
+    if not 0 <= minimum_percent <= 100:
+        raise ValueError("Ngưỡng Gold phải nằm trong khoảng 0–100%.")
+    total = sum(counts.values())
+    eligible = sum(counts.get(status, 0) for status in ELIGIBLE)
+    return {
+        "percent": 100 * eligible / total if total else 0,
+        "passed": total > 0 and eligible > 0 and 100 * eligible >= minimum_percent * total,
+    }
+
+
 def refresh_gate():
-    """Re-check bằng luật trên Silver hiện tại, rồi tính trạng thái cổng cho từng lần khám."""
+    """Chạy lại luật và ML trên cùng snapshot Silver, rồi tính trạng thái cổng."""
     conn = ex.connect()
     try:
-        cur = conn.cursor()
-        rules = (ROOT / "sql" / "20_dq_rules.sql").read_text(encoding="utf-8")
-        cur.execute(rules.replace("dq.findings", "dq.findings_recheck"))
-        cur.execute(GATE_SQL)
+        conn.set_session(isolation_level="REPEATABLE READ")
+        with conn.cursor() as cur:
+            counts = _refresh_gate(cur)
         conn.commit()
-        cur.execute("SELECT quality_status, count(*) FROM dq.visit_gate GROUP BY 1")
-        return dict(cur.fetchall())
+        return counts
     except Exception:
         conn.rollback()
         raise
@@ -85,13 +102,23 @@ def refresh_gate():
         conn.close()
 
 
-def release(reviewer, note=""):
-    """Phát hành mọi lần khám đủ điều kiện (chưa có trong Gold) thành một release mới."""
+def release(reviewer, note="", *, minimum_percent=None):
+    """Tái kiểm và xét ngưỡng khi có minimum_percent, rồi phát hành các lượt đủ điều kiện."""
     conn = ex.connect()
     try:
         ex.ensure_audit(conn)
         ensure_tables(conn)
+        if minimum_percent is not None:
+            conn.set_session(isolation_level="REPEATABLE READ")
         cur = conn.cursor()
+        gate_result = {}
+        if minimum_percent is not None:
+            counts = _refresh_gate(cur)
+            assessment = assess_threshold(counts, minimum_percent)
+            gate_result = {"counts": counts, **assessment}
+            if not assessment["passed"]:
+                conn.commit()
+                return {"release_id": None, "n_visits": 0, **gate_result}
         cur.execute("""CREATE TEMP TABLE promote ON COMMIT DROP AS
             SELECT g.visit_occurrence_id, g.quality_status FROM dq.visit_gate g
             WHERE g.quality_status IN %s
@@ -100,6 +127,9 @@ def release(reviewer, note=""):
         cur.execute("SELECT count(*) FROM promote")
         n = cur.fetchone()[0]
         if n == 0:
+            if minimum_percent is not None:
+                conn.commit()
+                return {"release_id": None, "n_visits": 0, **gate_result}
             raise ValueError("Không có lần khám mới nào đủ điều kiện để phát hành.")
         cur.execute("INSERT INTO gold.releases (created_by, note) VALUES (%s,%s) RETURNING release_id",
                     (reviewer, note))
@@ -127,7 +157,7 @@ def release(reviewer, note=""):
                        sql_executed, rows_affected) VALUES (NULL, NULL, 'gold_release', %s, 'released', %s, %s)""",
                     (reviewer, f"Release #{rid}: {note}", n))
         conn.commit()
-        return {"release_id": rid, "n_visits": n}
+        return {"release_id": rid, "n_visits": n, **gate_result}
     except Exception:
         conn.rollback()
         raise
