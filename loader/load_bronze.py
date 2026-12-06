@@ -31,22 +31,41 @@ def copy_chunks(cur, schema, table, chunks):
         buf.seek(0)
         cur.copy_expert(f"COPY {schema}.{table} FROM STDIN WITH (FORMAT csv, NULL '\\N')", buf)
 
+TABLES = ["bronze.hospital_a", "bronze.hospital_b", "bronze.hospital_c",
+          "eval.ground_truth", "eval.clean_truth"]
+
+
+def load_all(data_dir):
+    """Nạp 5 file trong `data_dir` vào Postgres (ghi đè các bảng cũ).
+    Trả về {tên bảng: số dòng}. Lỗi giữa chừng thì rollback, kho chung không bị hỏng một nửa."""
+    conn = connect()
+    try:
+        cur = conn.cursor()
+        cs = 200_000
+        copy_chunks(cur, "bronze", "hospital_a", pd.read_csv(f"{data_dir}/hospital_a.csv", dtype=str, chunksize=cs))
+        copy_chunks(cur, "bronze", "hospital_b", pd.read_csv(f"{data_dir}/hospital_b.csv", dtype=str, chunksize=cs))
+        copy_chunks(cur, "bronze", "hospital_c", pd.read_json(f"{data_dir}/hospital_c.jsonl", lines=True, chunksize=cs, dtype=str))
+        copy_chunks(cur, "eval", "ground_truth", pd.read_csv(f"{data_dir}/ground_truth.csv", dtype=str, chunksize=cs))
+        copy_chunks(cur, "eval", "clean_truth", pd.read_csv(f"{data_dir}/clean_truth.csv", dtype=str, chunksize=cs))
+        conn.commit()
+        counts = {}
+        for t in TABLES:
+            cur.execute(f"SELECT count(*) FROM {t}")
+            counts[t] = cur.fetchone()[0]
+        return counts
+    except Exception:
+        conn.rollback()
+        raise
+    finally:
+        conn.close()
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", required=True)
     args = ap.parse_args()
-    conn = connect(); cur = conn.cursor()
-    cs = 200_000
-    copy_chunks(cur, "bronze", "hospital_a", pd.read_csv(f"{args.data}/hospital_a.csv", dtype=str, chunksize=cs))
-    copy_chunks(cur, "bronze", "hospital_b", pd.read_csv(f"{args.data}/hospital_b.csv", dtype=str, chunksize=cs))
-    copy_chunks(cur, "bronze", "hospital_c", pd.read_json(f"{args.data}/hospital_c.jsonl", lines=True, chunksize=cs, dtype=str))
-    copy_chunks(cur, "eval", "ground_truth", pd.read_csv(f"{args.data}/ground_truth.csv", dtype=str, chunksize=cs))
-    copy_chunks(cur, "eval", "clean_truth", pd.read_csv(f"{args.data}/clean_truth.csv", dtype=str, chunksize=cs))
-    conn.commit()
-    for t in ["bronze.hospital_a", "bronze.hospital_b", "bronze.hospital_c", "eval.ground_truth", "eval.clean_truth"]:
-        cur.execute(f"SELECT count(*) FROM {t}")
-        print(f"{t}: {cur.fetchone()[0]} dòng")
-    conn.close()
+    for t, n in load_all(args.data).items():
+        print(f"{t}: {n} dòng")
 
 if __name__ == "__main__":
     main()
