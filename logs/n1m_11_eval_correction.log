@@ -1,0 +1,33 @@
+
+=== ĐỘ CHÍNH XÁC VÀ ĐỘ PHỦ SỬA LỖI ===
+Loại lỗi    Lỗi thật  Sửa đúng   Độ phủ  Đã áp dụng  Áp dụng đúng  Độ chính xác
+-------------------------------------------------------------------------------
+unit           15000     15000   100.0%       15000         15000        100.0%
+duplicate      10000     10000   100.0%       10000         10000        100.0%
+coding         10000      4294    42.9%        7482          4041         54.0%
+-------------------------------------------------------------------------------
+TỔNG           35000     29294    83.7%       32482         29041         89.4%
+(Chỉ tính 3 loại lỗi sửa được tự động; missing, range, temporal, outlier chuyển người duyệt.)
+
+=== HỒI QUY (bản ghi đúng bị làm hỏng; mong đợi 0) ===
+creatinine: 0   |   mã ICD: 0
+
+=== RE-CHECK: số lỗi do luật phát hiện, trước và sau sửa ===
+Loại lỗi      Trước     Sau     Giảm
+------------------------------------
+coding         9499    2017    78.8%
+duplicate     10000       0   100.0%
+missing       20000   20000     0.0%
+range         10779   10786    -0.1%
+temporal      10000   10000     0.0%
+unit          15000       0   100.0%
+------------------------------------
+TỔNG          75278   42803    43.1%
+
+=== TRẠNG THÁI ĐỀ XUẤT ===
+approved         11 đề xuất     7482 phát hiện
+auto_applied      6 đề xuất    25000 phát hiện
+pending          24 đề xuất    54225 phát hiện
+
+Đã lưu vào eval.correction_results (run_label = 'n1m')
+

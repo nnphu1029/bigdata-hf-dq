@@ -1,0 +1,16 @@
+
+Loại lỗi     Nhóm  Phát hiện  Nhóm cần duyệt  Phát hiện cần duyệt
+-----------------------------------------------------------------
+coding         14        955              14                  955
+duplicate       3       1000               0                    0
+missing         6       2000               6                 2000
+outlier         3       1122               3                 1122
+range           6       1093               6                 1093
+temporal        6       1000               6                 1000
+unit            3       1500               0                    0
+-----------------------------------------------------------------
+TỔNG           41       8670              35                 6170
+
+Human-review rate theo phát hiện : 71.2%
+Human-review rate theo nhóm      : 85.4%  (số quyết định con người phải đưa ra)
+

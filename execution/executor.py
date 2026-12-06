@@ -147,11 +147,35 @@ def apply_auto():
     conn.close()
     return out
 
+def approve_suggested(reviewer="sim:reviewer"):
+    """MÔ PHỎNG người duyệt chấp nhận mọi đề xuất có mẫu sửa (dùng để đo benchmark)."""
+    conn = connect()
+    ensure_audit(conn)
+    cur = conn.cursor()
+    cur.execute("SELECT proposal_id FROM proposals.proposals "
+                "WHERE status = 'pending' AND fix_template <> 'FLAG_FOR_REVIEW' ORDER BY proposal_id")
+    ids = [r[0] for r in cur.fetchall()]
+    out = []
+    for pid in ids:
+        try:
+            out.append(_apply(conn, pid, reviewer, "approve"))
+            conn.commit()
+        except Exception as e:
+            conn.rollback()
+            out.append({"proposal_id": pid, "error": str(e)})
+    conn.close()
+    return out
+
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--auto", action="store_true")
+    ap.add_argument("--approve-suggested", action="store_true",
+                    help="mô phỏng người duyệt chấp nhận mọi đề xuất có mẫu sửa")
     a = ap.parse_args()
     if a.auto:
         for r in apply_auto():
+            print(r)
+    if a.approve_suggested:
+        for r in approve_suggested():
             print(r)

@@ -1,0 +1,11 @@
+Tổng bản ghi xuất ra: 101000 (gốc 100000 + trùng 1000)
+error_type
+missing      2000
+unit         1500
+range        1000
+temporal     1000
+coding       1000
+outlier      1000
+duplicate    1000
+Đã ghi vào: data/n100k
+

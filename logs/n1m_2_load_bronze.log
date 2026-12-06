@@ -1,0 +1,6 @@
+bronze.hospital_a: 403855 dòng
+bronze.hospital_b: 353496 dòng
+bronze.hospital_c: 252649 dòng
+eval.ground_truth: 85000 dòng
+eval.clean_truth: 1000000 dòng
+
