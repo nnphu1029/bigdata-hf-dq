@@ -9,7 +9,7 @@ import streamlit as st
 from execution import executor as ex
 from pipeline import gold
 
-st.set_page_config(page_title="Phe duyet len gold", layout="wide")
+st.set_page_config(page_title="Chất lượng và Gold", layout="wide")
 
 
 def query(sql, params=None):

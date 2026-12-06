@@ -13,6 +13,7 @@ import pandas as pd
 import streamlit as st
 from generator import generate as gen
 from loader import load_bronze as lb
+from pipeline import demo
 
 st.set_page_config(page_title="Sinh và gửi dữ liệu", layout="wide")
 
@@ -190,8 +191,9 @@ with tabs[-1]:
 st.subheader("4. Gửi vào kho chung")
 st.markdown(f"Đích: **bronze.hospital_a / b / c** (dữ liệu thô của 3 bệnh viện) và **eval.ground_truth / clean_truth** "
             f"(nhãn và giá trị đúng, chỉ dùng để đánh giá).")
-st.warning("Gửi sẽ **ghi đè** dữ liệu Bronze và eval hiện có. Silver, dq, proposals, gold chưa được cập nhật: "
-           "cần chạy lại pipeline từ bước Silver (`python loader/run_sql.py sql/10_silver_omop.sql` trở đi).")
+st.warning("Gửi sẽ **ghi đè** dữ liệu Bronze và eval hiện có. Các tầng phía sau (Silver, dq, proposals, Gold) "
+           "vẫn là dữ liệu của lần trước, nên nên reset chúng để tránh lẫn kết quả cũ.")
+auto_reset = st.checkbox("Tự động reset Silver, dq, proposals, Gold sau khi gửi (nhật ký audit được giữ lại)", value=True)
 
 send_ok = False
 if st.button("Gửi đến kho chung (Bronze)", type="primary"):
@@ -208,6 +210,12 @@ if st.button("Gửi đến kho chung (Bronze)", type="primary"):
                  "(`docker compose ps`).")
         st.code(str(e)[:600])
 if send_ok:
+    if auto_reset:
+        try:
+            demo.reset_downstream("demo-ui")
+            st.session_state["sent"]["reset"] = True
+        except Exception as e:
+            st.session_state["sent"]["reset_error"] = str(e)[:300]
     st.rerun()   # để thanh bên cập nhật số dòng mới
 
 sent = st.session_state.get("sent")
@@ -220,4 +228,9 @@ if sent:
         + (" · số dòng trong kho khớp số dòng đã sinh." if ok else " · SỐ DÒNG KHÔNG KHỚP, hãy kiểm tra lại."))
     st.dataframe(pd.DataFrame({"bảng": list(c), "số dòng trong kho": list(c.values())}),
                  hide_index=True, use_container_width=True)
-    st.caption("Bước tiếp theo: chạy Silver → luật → Isolation Forest → gom nhóm → Agent → thực thi.")
+    if sent.get("reset_error"):
+        st.warning("Đã gửi xong nhưng reset các tầng sau Bronze bị lỗi: " + sent["reset_error"] +
+                   ". Hãy reset thủ công ở trang Chay pipeline.")
+    elif sent.get("reset"):
+        st.caption("Đã reset Silver, dq, proposals, Gold.")
+    st.info("Bước tiếp theo: sang trang **Chay pipeline** để chạy Silver, luật, Isolation Forest, gom nhóm và Agent.")
