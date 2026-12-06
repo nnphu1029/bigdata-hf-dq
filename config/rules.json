@@ -1,0 +1,93 @@
+{
+  "rules": [
+    {
+      "id": "R1_MISSING_REQUIRED",
+      "type": "required_measurement",
+      "enabled": true,
+      "error_type": "missing",
+      "severity": "medium",
+      "params": {
+        "fields": [
+          "lvef",
+          "nt_probnp"
+        ]
+      }
+    },
+    {
+      "id": "R2_UNIT_CREATININE",
+      "type": "unit_factor",
+      "enabled": true,
+      "error_type": "unit",
+      "severity": "critical",
+      "params": {
+        "field": "creatinine",
+        "factor": 88.4,
+        "min": 0.2,
+        "max": 15
+      }
+    },
+    {
+      "id": "R3_RANGE",
+      "type": "range",
+      "enabled": true,
+      "error_type": "range",
+      "severity": "critical",
+      "params": {
+        "fields": {
+          "lvef": {
+            "min": 10,
+            "max": 80,
+            "unit": "%"
+          },
+          "nt_probnp": {
+            "min": 5,
+            "max": 35000,
+            "unit": "pg/mL"
+          },
+          "creatinine": {
+            "min": 0.2,
+            "max": 15,
+            "unit": "mg/dL"
+          },
+          "potassium": {
+            "min": 2.0,
+            "max": 8.0,
+            "unit": "mmol/L"
+          }
+        }
+      }
+    },
+    {
+      "id": "R4_DISCHARGE_BEFORE_ADMIT",
+      "type": "discharge_before_admit",
+      "enabled": true,
+      "error_type": "temporal",
+      "severity": "critical",
+      "params": {}
+    },
+    {
+      "id": "R5_DEATH_BEFORE_VISIT",
+      "type": "death_before_visit",
+      "enabled": true,
+      "error_type": "temporal",
+      "severity": "critical",
+      "params": {}
+    },
+    {
+      "id": "R6_UNMAPPED_ICD",
+      "type": "icd_unmapped",
+      "enabled": true,
+      "error_type": "coding",
+      "severity": "medium",
+      "params": {}
+    },
+    {
+      "id": "R7_DUPLICATE_VISIT",
+      "type": "duplicate_visit",
+      "enabled": true,
+      "error_type": "duplicate",
+      "severity": "medium",
+      "params": {}
+    }
+  ]
+}

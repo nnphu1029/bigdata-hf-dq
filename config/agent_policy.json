@@ -1,0 +1,10 @@
+{
+  "auto_confidence_threshold": 0.95,
+  "auto_templates": [
+    "DIVIDE_BY_FACTOR",
+    "REINTERPRET_SOURCE_UNIT",
+    "DELETE_DUPLICATE"
+  ],
+  "max_auto_affected_rows": null,
+  "disabled_templates": []
+}

@@ -11,6 +11,11 @@ import json, os
 import psycopg2
 from psycopg2.extras import Json
 from dotenv import load_dotenv
+import pathlib, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+from policy import load_policy, apply_policy
+
+
 load_dotenv()
 
 AUTO_CONFIDENCE = 0.95   # >= ngưỡng này và mẫu sửa tất định thì tự áp dụng
@@ -141,14 +146,15 @@ def main():
     if not groups:
         raise SystemExit("dq.error_groups trống. Hãy chạy sql/30_error_groups.sql trước.")
 
+    policy = load_policy()
     cur.execute("DELETE FROM proposals.proposals WHERE agent_name = 'stub'")
     stats = {}
     for g in groups:
         cur.execute("SELECT record_id, observed_value, detail FROM dq.findings "
                     "WHERE group_id = %s ORDER BY finding_id LIMIT 3", (g["group_id"],))
         samples = [{"record_id": a, "observed_value": b, "detail": c} for a, b, c in cur.fetchall()]
-        agent_input = dict(g, sample_findings=samples)
-        p = decide(g, valid_icd)
+        agent_input = dict(g, sample_findings=samples, policy=policy)
+        p = apply_policy(decide(g, valid_icd), g, policy)
         cur.execute("""INSERT INTO proposals.proposals
             (group_id, agent_name, root_cause, explanation, fix_template, params, sql_preview,
              affected_rows, confidence, risk, needs_human, status, agent_input)
