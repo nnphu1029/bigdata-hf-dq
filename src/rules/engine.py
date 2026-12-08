@@ -1,10 +1,10 @@
 """
-BỘ SINH LUẬT: đọc rules/rules.json và sinh ra rules/20_dq_rules.sql.
-Mọi bước khác (chạy pipeline, re-check, benchmark) vẫn dùng file rules/20_dq_rules.sql như cũ.
+BỘ SINH LUẬT: đọc src/rules/rules.json và sinh ra src/rules/20_dq_rules.sql.
+Mọi bước khác (chạy pipeline, re-check, benchmark) vẫn dùng file src/rules/20_dq_rules.sql như cũ.
 
 CLI:
-  python rules/engine.py            # sinh rules/20_dq_rules.sql từ config (tạo config mặc định nếu chưa có)
-  python rules/engine.py --reset    # ghi lại cấu hình mặc định rồi sinh SQL
+  python src/rules/engine.py            # sinh src/rules/20_dq_rules.sql từ config (tạo config mặc định nếu chưa có)
+  python src/rules/engine.py --reset    # ghi lại cấu hình mặc định rồi sinh SQL
 """
 import json, math, pathlib, re, sys
 from tempfile import NamedTemporaryFile
@@ -238,9 +238,9 @@ BUILDERS = {"required_measurement": t_required, "unit_factor": t_unit, "range": 
             "icd_unmapped": t_icd, "duplicate_visit": t_dup, "custom_sql": t_custom}
 
 HEADER = """-- =====================================================================
--- FILE ĐƯỢC SINH TỰ ĐỘNG từ rules/rules.json bởi rules/engine.py.
--- KHÔNG sửa tay file này: hãy sửa luật ở trang "Luật kiểm tra" hoặc trong rules/rules.json
--- rồi chạy: python rules/engine.py
+-- FILE ĐƯỢC SINH TỰ ĐỘNG từ src/rules/rules.json bởi src/rules/engine.py.
+-- KHÔNG sửa tay file này: hãy sửa luật ở trang "Luật kiểm tra" hoặc trong src/rules/rules.json
+-- rồi chạy: python src/rules/engine.py
 -- =====================================================================
 DROP TABLE IF EXISTS dq.findings CASCADE;
 CREATE TABLE dq.findings (

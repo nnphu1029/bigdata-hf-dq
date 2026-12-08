@@ -5,7 +5,7 @@ Tệp cấu hình: config/agent_policy.json
 """
 import json, pathlib
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config" / "agent_policy.json"
 
 ALL_TEMPLATES = ["DIVIDE_BY_FACTOR", "REINTERPRET_SOURCE_UNIT", "DELETE_DUPLICATE",

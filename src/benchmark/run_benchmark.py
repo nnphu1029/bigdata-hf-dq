@@ -3,32 +3,32 @@ BƯỚC 10: BENCHMARK end-to-end. Chạy toàn bộ pipeline cho N bản ghi, đ
 lưu vào eval.benchmark_stages. CHÚ Ý: ghi đè dữ liệu bronze/silver/dq hiện có bằng bộ dữ liệu mới.
 
 Chạy:
-  python benchmark/run_benchmark.py --n 100000  --label n100k
-  python benchmark/run_benchmark.py --n 1000000 --label n1m
+  python src/benchmark/run_benchmark.py --n 100000  --label n100k
+  python src/benchmark/run_benchmark.py --n 1000000 --label n1m
 """
 import argparse, os, pathlib, subprocess, sys, time
 import psycopg2
 from dotenv import load_dotenv
 load_dotenv()
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[2]
 PY = sys.executable
 
 
 def stages(n, label):
     d = f"data/{label}"
     return [
-        ("1_generate",          [PY, "generator/generate.py", "--n", str(n), "--seed", "42", "--out", d]),
-        ("2_load_bronze",       [PY, "loader/load_bronze.py", "--data", d]),
-        ("3_silver_omop",       [PY, "loader/run_sql.py", "sql/10_silver_omop.sql"]),
-        ("4_rules",             [PY, "loader/run_sql.py", "rules/20_dq_rules.sql"]),
-        ("5_isolation_forest",  [PY, "ml/isolation_forest.py", "--contamination", "0.012"]),
-        ("6_group_errors",      [PY, "loader/run_sql.py", "sql/30_error_groups.sql"]),
-        ("7_agent_stub",        [PY, "agent/agent_stub.py"]),
-        ("8_auto_fix",          [PY, "execution/executor.py", "--auto"]),
-        ("9_approve_suggested", [PY, "execution/executor.py", "--approve-suggested"]),
-        ("10_eval_detection",   [PY, "evaluation/evaluate.py", "--label", label]),
-        ("11_eval_correction",  [PY, "evaluation/evaluate_corrections.py", "--label", label]),
+        ("1_generate",          [PY, "src/generator/generate.py", "--n", str(n), "--seed", "42", "--out", d]),
+        ("2_load_bronze",       [PY, "src/loader/load_bronze.py", "--data", d]),
+        ("3_silver_omop",       [PY, "src/loader/run_sql.py", "src/sql/10_silver_omop.sql"]),
+        ("4_rules",             [PY, "src/loader/run_sql.py", "src/rules/20_dq_rules.sql"]),
+        ("5_isolation_forest",  [PY, "src/ml/isolation_forest.py", "--contamination", "0.012"]),
+        ("6_group_errors",      [PY, "src/loader/run_sql.py", "src/sql/30_error_groups.sql"]),
+        ("7_agent_stub",        [PY, "src/agent/agent_stub.py"]),
+        ("8_auto_fix",          [PY, "src/execution/executor.py", "--auto"]),
+        ("9_approve_suggested", [PY, "src/execution/executor.py", "--approve-suggested"]),
+        ("10_eval_detection",   [PY, "src/evaluation/evaluate.py", "--label", label]),
+        ("11_eval_correction",  [PY, "src/evaluation/evaluate_corrections.py", "--label", label]),
     ]
 
 
@@ -97,7 +97,7 @@ def main():
             pipeline += s
         print(f"{title:<28}{s:>10.1f} s")
     print("-" * 40)
-    print(f"{'Pipeline (không tính sinh dữ liệu, đánh giá)':<46}{pipeline:>7.1f} s  ({pipeline/60:.1f} phút)")
+    print(f"{'Pipeline (không tính sinh dữ liệu, đánh giá)':<46}{pipeline:>7.1f} s  ({src/pipeline/60:.1f} phút)")
     print(f"{'Tổng toàn bộ (kể cả sinh dữ liệu, đánh giá)':<46}{total:>7.1f} s  ({total/60:.1f} phút)")
     print(f"Băng thông nạp: {args.n / t['2_load_bronze']:,.0f} bản ghi/giây")
     print(f"Số phát hiện: {nf:,} | số nhóm lỗi: {ng} | kích thước CSDL: {size}")

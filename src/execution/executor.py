@@ -2,7 +2,7 @@
 HỆ THỐNG THỰC THI (execution sub-system): nhận quyết định duyệt, kiểm tra an toàn,
 sửa Silver, ghi nhật ký append-only vào audit.change_log.
 
-CLI:  python execution/executor.py --auto      # áp dụng các đề xuất tự động (needs_human = false)
+CLI:  python src/execution/executor.py --auto      # áp dụng các đề xuất tự động (needs_human = false)
 """
 import argparse, os, re
 import psycopg2

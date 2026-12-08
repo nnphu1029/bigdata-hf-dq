@@ -1,4 +1,4 @@
-"""Chạy một file SQL trong Postgres:  python loader/run_sql.py sql/10_silver_omop.sql"""
+"""Chạy một file SQL trong Postgres:  python src/loader/run_sql.py src/sql/10_silver_omop.sql"""
 import sys, os, time
 import psycopg2
 from dotenv import load_dotenv

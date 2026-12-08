@@ -11,7 +11,8 @@ import re
 import sys
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT.parent
 REQUIRED_RULE_COLUMNS = {
     "rule_id", "sql_file", "category", "severity", "scope", "description", "enabled"
 }
@@ -36,7 +37,7 @@ def read_csv(path: Path) -> tuple[list[str], list[dict[str, str]]]:
 def validate() -> list[str]:
     """Return a list of project validation errors; an empty list means pass."""
     errors: list[str] = []
-    catalog_path = ROOT / "rules" / "rule_catalog.csv"
+    catalog_path = SOURCE_ROOT / "rules" / "rule_catalog.csv"
     header, rules = read_csv(catalog_path)
     missing_columns = REQUIRED_RULE_COLUMNS - set(header)
     if missing_columns:
@@ -61,7 +62,7 @@ def validate() -> list[str]:
         if row.get("enabled", "").lower() not in {"true", "false", "1", "0", "yes", "no"}:
             errors.append(f"{rule_id}: enabled must be a boolean string")
 
-        sql_path = ROOT / "rules" / "sql" / filename
+        sql_path = SOURCE_ROOT / "rules" / "sql" / filename
         if not sql_path.is_file():
             errors.append(f"{rule_id}: SQL file does not exist: {filename}")
             continue
@@ -105,7 +106,7 @@ def validate() -> list[str]:
     if missing_guide_entries:
         errors.append(f"SQL_RULES.md missing rule descriptions: {missing_guide_entries}")
 
-    actual_files = {path.name for path in (ROOT / "rules" / "sql").glob("*.sql")}
+    actual_files = {path.name for path in (SOURCE_ROOT / "rules" / "sql").glob("*.sql")}
     unregistered = sorted(actual_files - catalog_files)
     if unregistered:
         errors.append(f"SQL files not registered in rule_catalog.csv: {unregistered}")
@@ -208,7 +209,7 @@ def validate() -> list[str]:
     sql_source = "\n".join(
         "\n".join(line for line in path.read_text(encoding="utf-8").splitlines()
                      if not line.lstrip().startswith("--"))
-        for path in (ROOT / "rules" / "sql").glob("*.sql")
+        for path in (SOURCE_ROOT / "rules" / "sql").glob("*.sql")
     )
     forbidden_tables = re.findall(
         r"^\s*(?:FROM|JOIN)\s+(?:cdm\.)?(observation_period|visit_occurrence|death|concept|cdm_source)\b",
@@ -230,7 +231,7 @@ def main() -> int:
             print(f" - {error}")
         return 1
     print("PROJECT VALIDATION PASSED")
-    print(f" - SQL rules: {len(list((ROOT / 'rules' / 'sql').glob('*.sql')))}")
+    print(f" - SQL rules: {len(list((SOURCE_ROOT / 'rules' / 'sql').glob('*.sql')))}")
     print(" - Clinical input tables: PERSON, CONDITION_OCCURRENCE, MEASUREMENT, DRUG_EXPOSURE")
     print(" - No Splink or DQD runtime dependency")
     return 0

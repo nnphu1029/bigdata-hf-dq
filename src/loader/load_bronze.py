@@ -2,7 +2,7 @@
 Nạp 3 file bệnh viện vào schema bronze (mọi cột là TEXT, giữ nguyên dữ liệu thô)
 và nạp ground_truth + clean_truth vào schema eval.
 
-Chạy:  python loader/load_bronze.py --data data/n100k
+Chạy:  python src/loader/load_bronze.py --data data/n100k
 """
 import argparse, io, os
 import pandas as pd

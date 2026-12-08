@@ -24,7 +24,7 @@ def render(reviewer, ready):
 def render_gate(reviewer, minimum_percent, interval_minutes):
     assess_threshold = getattr(gold, "assess_threshold", None)
     if not callable(assess_threshold):
-        st.error("Streamlit đang dùng phiên bản cũ của module Gold. Dừng Streamlit rồi chạy lại apps/review_app.py.")
+        st.error("Streamlit đang dùng phiên bản cũ của module Gold. Dừng Streamlit rồi chạy lại src/apps/review_app.py.")
         return
 
     notice = st.session_state.pop("gold_notice", None)

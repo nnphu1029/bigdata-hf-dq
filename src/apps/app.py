@@ -1,6 +1,6 @@
 """Streamlit dashboard for monitoring DQ pipeline runs and findings.
 
-Start locally with: streamlit run apps/app.py
+Start locally with: streamlit run src/apps/app.py
 The dashboard is intended for an authenticated internal environment. It never
 edits OMOP records and never auto-applies proposed data corrections.
 """
@@ -22,7 +22,7 @@ from hf_omop_demo.dashboard_data import (
     get_run_history,
     get_issue_breakdowns,
 )
-from hf_omop_demo.db import ROOT, get_engine
+from hf_omop_demo.db import SOURCE_ROOT, get_engine
 from hf_omop_demo.pipeline import measure_demo_silver, run_pipeline
 
 
@@ -227,7 +227,7 @@ def render_models(engine, run_id: str, selected_run: pd.Series) -> None:
 
 def render_rule_catalog(engine, run_id: str) -> None:
     """Show rule execution counts alongside their descriptions and categories."""
-    catalog = pd.read_csv(ROOT / "rules" / "rule_catalog.csv")
+    catalog = pd.read_csv(SOURCE_ROOT / "rules" / "rule_catalog.csv")
     run_rules = get_rule_summaries(engine, run_id)
     if not run_rules.empty:
         catalog = catalog.merge(
@@ -290,7 +290,7 @@ def render_dashboard(*, show_run_button=True, report=print, demo_actions=False) 
         st.error(f"Không thể kết nối PostgreSQL: {connection_error}")
         return
     if not initialized:
-        st.info("Chưa khởi tạo bảng theo dõi OMOP. Chạy `python scripts/init_database.py` để khởi tạo.")
+        st.info("Chưa khởi tạo bảng theo dõi OMOP. Chạy `python src/scripts/init_database.py` để khởi tạo.")
 
     ready = initialized and not pending_batch and not (incoming and not incoming["silver_ready"])
     if demo_actions:

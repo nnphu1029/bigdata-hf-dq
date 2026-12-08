@@ -2,7 +2,7 @@
 Tính Precision / Recall của phát hiện lỗi, so dq.findings với eval.ground_truth.
 Một "phát hiện đúng" = trùng cả record_id lẫn error_type.
 
-Chạy:  python evaluation/evaluate.py --label rules_100k
+Chạy:  python src/evaluation/evaluate.py --label rules_100k
 """
 import argparse, os
 import psycopg2

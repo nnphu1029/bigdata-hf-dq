@@ -14,7 +14,7 @@ import pandas as pd
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from hf_omop_demo.db import ROOT
+from hf_omop_demo.db import SOURCE_ROOT
 from hf_omop_demo.settings import DQSettings
 
 
@@ -45,7 +45,7 @@ def _json_safe(value):
 
 def _load_rule_catalog() -> pd.DataFrame:
     """Read the human-maintained rule catalog; reject unsafe path entries."""
-    catalog_path = ROOT / "rules" / "rule_catalog.csv"
+    catalog_path = SOURCE_ROOT / "rules" / "rule_catalog.csv"
     catalog = pd.read_csv(catalog_path, dtype=str, keep_default_na=False)
     required = {"rule_id", "sql_file", "category", "severity", "scope", "description", "enabled"}
     missing = required - set(catalog.columns)
@@ -65,11 +65,11 @@ def _load_rule_catalog() -> pd.DataFrame:
     if invalid_enabled:
         raise ValueError(f"Invalid enabled values in rule_catalog.csv: {invalid_enabled}")
     for filename in catalog["sql_file"]:
-        # Only a basename within rules/sql/ can be executed from the catalog.
+        # Only a basename within src/rules/sql/ can be executed from the catalog.
         if Path(filename).name != filename or not filename.endswith(".sql"):
             raise ValueError(f"Unsafe SQL file name in rule catalog: {filename}")
     registered_files = set(catalog["sql_file"])
-    actual_files = {path.name for path in (ROOT / "rules" / "sql").glob("*.sql")}
+    actual_files = {path.name for path in (SOURCE_ROOT / "rules" / "sql").glob("*.sql")}
     if registered_files != actual_files:
         raise ValueError(
             "Rule catalog and SQL directory differ: "
@@ -94,7 +94,7 @@ def run_custom_sql(
         if not enabled:
             continue
 
-        sql_path = ROOT / "rules" / "sql" / rule["sql_file"]
+        sql_path = SOURCE_ROOT / "rules" / "sql" / rule["sql_file"]
         if not sql_path.is_file():
             raise FileNotFoundError(f"SQL rule file not found: {sql_path}")
 

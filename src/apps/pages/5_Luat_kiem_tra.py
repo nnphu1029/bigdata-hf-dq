@@ -143,5 +143,5 @@ if b2.button("Khôi phục cấu hình mặc định"):
     persist(engine.default_config(), "Đã khôi phục và lưu bộ luật mặc định.")
 
 if engine.OUT.exists():
-    with st.expander("Xem SQL đã sinh (rules/20_dq_rules.sql)"):
+    with st.expander("Xem SQL đã sinh (src/rules/20_dq_rules.sql)"):
         st.code(engine.OUT.read_text(encoding="utf-8"), language="sql")

@@ -28,7 +28,7 @@ flowchart LR
 
 1. **Schema & Config Gate:** kiểm tra bốn bảng có đúng cột, kiểu dữ liệu, độ dài, NOT NULL và khóa chính theo cấu hình OMOP CDM 5.4 đã chọn; kiểm tra các mapping đang hoạt động và hệ số chuyển đổi.
 2. **Data Profiling:** thống kê số bản ghi và tỷ lệ NULL cho từng cột. Tỷ lệ thiếu không tự động được xem là lỗi vì nhiều trường OMOP là tùy chọn.
-3. **Custom SQL Rules:** Python đọc `rule_catalog.csv` và chạy từng truy vấn độc lập trong `rules/sql/`. Các rule kiểm tra giá trị không hợp lệ, ngày tháng, quan hệ `person_id`, đơn vị, kết quả đo và candidate trùng lặp. Mỗi rule trả về `table_name`, `record_id`, `person_id`, `event_timestamp`, `evidence_json`.
+3. **Custom SQL Rules:** Python đọc `rule_catalog.csv` và chạy từng truy vấn độc lập trong `src/rules/sql/`. Các rule kiểm tra giá trị không hợp lệ, ngày tháng, quan hệ `person_id`, đơn vị, kết quả đo và candidate trùng lặp. Mỗi rule trả về `table_name`, `record_id`, `person_id`, `event_timestamp`, `evidence_json`.
 4. **Measurement Harmonization:** kết hợp phép đo với định nghĩa và mapping ở `dq_config`; ưu tiên cặp concept ID, sau đó mới dùng cặp source value/source unit. Giá trị chuẩn hóa được lưu riêng, không ghi đè dữ liệu gốc.
 5. **Analysis Dataset:** tổng hợp phép đo theo `person_id`, năm và kỳ tham chiếu/hiện tại dựa trên ngày sự kiện. Lấy median cho các lần đo lặp, bổ sung tuổi, tiền sử đến cuối phần năm thuộc kỳ và số phơi nhiễm thuốc trong kỳ.
 6. **Anomaly Detection:** IQR phát hiện ngoại lệ một biến; PSI so sánh phân phối giữa kỳ tham chiếu và kỳ hiện tại; Isolation Forest đánh giá bất thường đa biến ở cấp patient-year.

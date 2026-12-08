@@ -3,8 +3,8 @@ BƯỚC 6: Isolation Forest phát hiện ngoại lệ đa chiều trên các b�
 ĐÃ QUA bộ lọc luật (không bị luật nào gắn cờ).
 
 Chạy:
-  python ml/isolation_forest.py --contamination 0.012
-  python evaluation/evaluate.py --label ml_100k
+  python src/ml/isolation_forest.py --contamination 0.012
+  python src/evaluation/evaluate.py --label ml_100k
 """
 import argparse, os, time
 import numpy as np

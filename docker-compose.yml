@@ -11,7 +11,7 @@ services:
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"   # chỉ mở cho chính máy này
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./src/sql/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hf} -d ${POSTGRES_DB:-hfregistry}"]
       interval: 5s

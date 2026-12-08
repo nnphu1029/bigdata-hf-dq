@@ -6,7 +6,7 @@ BƯỚC 9: đo chất lượng SỬA LỖI sau khi các đề xuất đã đư�
  - Hồi quy            : số bản ghi đang ĐÚNG mà bị làm hỏng (phải bằng 0)
  - Re-check           : chạy lại các luật trên Silver sau sửa, so số lỗi trước/sau
 
-Chạy:  python evaluation/evaluate_corrections.py --label after_fix_100k
+Chạy:  python src/evaluation/evaluate_corrections.py --label after_fix_100k
 """
 import argparse, os, pathlib
 import psycopg2

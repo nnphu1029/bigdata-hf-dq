@@ -2,7 +2,7 @@
 Sinh dữ liệu suy tim giả lập cho 3 bệnh viện (3 quy ước khác nhau),
 chèn lỗi có chủ đích và xuất nhãn thật (ground truth).
 
-Chạy:  python generator/generate.py --n 100000 --seed 42 --out data/n100k
+Chạy:  python src/generator/generate.py --n 100000 --seed 42 --out data/n100k
 """
 import argparse, os, json
 import numpy as np
@@ -270,7 +270,7 @@ def build_dataset(n, seed=42, rates=None, *, cdm=False, on_progress=None):
 
 
 def write_dataset(files, truth, clean, out):
-    """Ghi 5 file ra thư mục `out` (cùng định dạng mà loader/load_bronze.py đọc)."""
+    """Ghi 5 file ra thư mục `out` (cùng định dạng mà src/loader/load_bronze.py đọc)."""
     os.makedirs(out, exist_ok=True)
     files["hospital_a"].to_csv(f"{out}/hospital_a.csv", index=False)
     files["hospital_b"].to_csv(f"{out}/hospital_b.csv", index=False)

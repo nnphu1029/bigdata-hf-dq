@@ -11,7 +11,8 @@ from sqlalchemy.engine import Engine, URL
 
 # Project root is resolved from this source file, so commands can run from any
 # working directory after the project environment has been activated.
-ROOT = Path(__file__).resolve().parents[2]
+SOURCE_ROOT = Path(__file__).resolve().parents[1]
+ROOT = SOURCE_ROOT.parent
 load_dotenv(ROOT / ".env")
 
 

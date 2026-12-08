@@ -5,7 +5,7 @@ AGENT GIẢ (stub, KHÔNG dùng LLM): mô phỏng đầu vào/đầu ra của Au
 Đầu ra  : một đề xuất / nhóm, ghi vào proposals.proposals theo đúng định dạng
           mà Agent LLM thật sẽ trả về. Sau này chỉ cần thay hàm decide().
 
-Chạy:  python agent/agent_stub.py
+Chạy:  python src/agent/agent_stub.py
 """
 import json, os
 import psycopg2
@@ -144,7 +144,7 @@ def main():
     cols = ["group_id", "error_type", "rule_id", "field", "hospital", "variant", "n_findings", "example_record"]
     groups = [dict(zip(cols, r)) for r in cur.fetchall()]
     if not groups:
-        raise SystemExit("dq.error_groups trống. Hãy chạy sql/30_error_groups.sql trước.")
+        raise SystemExit("dq.error_groups trống. Hãy chạy src/sql/30_error_groups.sql trước.")
 
     policy = load_policy()
     cur.execute("DELETE FROM proposals.proposals WHERE agent_name = 'stub'")

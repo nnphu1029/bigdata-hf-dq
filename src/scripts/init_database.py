@@ -6,14 +6,14 @@ OMOP CDM 5.4 contract. Run it first against an isolated/staging database.
 """
 from __future__ import annotations
 
-from hf_omop_demo.db import ROOT, execute_sql_file, get_engine
+from hf_omop_demo.db import SOURCE_ROOT, execute_sql_file, get_engine
 from hf_omop_demo.schema_validation import validate_schema
 
 
 def main() -> None:
     """Create idempotent DDL objects and validate the clinical table contract."""
     engine = get_engine()
-    execute_sql_file(engine, ROOT / "sql" / "00_schema.sql")
+    execute_sql_file(engine, SOURCE_ROOT / "sql" / "00_schema.sql")
     report = validate_schema(engine)
     print("Database initialization completed; selected OMOP CDM schema passed.")
     for table_name, details in report["tables"].items():

@@ -2,7 +2,7 @@
 from sqlalchemy import text
 
 from .config_loader import load_configuration
-from .db import ROOT, execute_sql_file, get_engine
+from .db import SOURCE_ROOT, execute_sql_file, get_engine
 from .gold import set_demo_revision
 from .schema_spec import SCHEMA_SPEC
 from .schema_validation import validate_schema
@@ -10,7 +10,7 @@ from .schema_validation import validate_schema
 
 def normalize_bronze(engine=None):
     engine = engine or get_engine()
-    execute_sql_file(engine, ROOT / "sql" / "00_schema.sql")
+    execute_sql_file(engine, SOURCE_ROOT / "sql" / "00_schema.sql")
     validate_schema(engine)
     with engine.connect() as conn:
         has_config = conn.execute(text("SELECT EXISTS (SELECT 1 FROM dq_config.measurement_definition)")).scalar_one()
@@ -18,7 +18,7 @@ def normalize_bronze(engine=None):
         load_configuration(engine)
 
     tables = ", ".join(f"cdm.{name.lower()}" for name in SCHEMA_SPEC)
-    mapping = (ROOT / "sql" / "01_bronze_to_cdm.sql").read_text(encoding="utf-8")
+    mapping = (SOURCE_ROOT / "sql" / "01_bronze_to_cdm.sql").read_text(encoding="utf-8")
     with engine.begin() as conn:
         conn.exec_driver_sql(f"LOCK TABLE {tables} IN ACCESS EXCLUSIVE MODE")
         conn.exec_driver_sql("""
