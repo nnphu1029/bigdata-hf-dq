@@ -1,0 +1,127 @@
+"""Manual publication of reviewed demo OMOP snapshots."""
+import json
+from uuid import uuid4
+
+from sqlalchemy import text
+
+from .schema_spec import SCHEMA_SPEC
+
+
+CDM_TABLES = ", ".join(f"cdm.{table}" for table in SCHEMA_SPEC)
+
+
+def set_demo_revision(conn):
+    conn.exec_driver_sql("""
+        CREATE TABLE IF NOT EXISTS analytics.bronze_demo_load (
+            singleton boolean PRIMARY KEY DEFAULT true CHECK (singleton)
+        )
+    """)
+    conn.exec_driver_sql("ALTER TABLE analytics.bronze_demo_load ADD COLUMN IF NOT EXISTS revision TEXT")
+    conn.execute(text("""
+        INSERT INTO analytics.bronze_demo_load (singleton, revision) VALUES (true, :revision)
+        ON CONFLICT (singleton) DO UPDATE SET revision = EXCLUDED.revision
+    """), {"revision": str(uuid4())})
+
+
+def lock_demo_source(conn):
+    conn.exec_driver_sql(f"LOCK TABLE {CDM_TABLES} IN SHARE MODE")
+
+
+def demo_revision(conn):
+    if conn.exec_driver_sql("SELECT to_regclass('analytics.bronze_demo_load')").scalar_one() is None:
+        return None
+    # Read old databases that have the singleton marker but lack a revision column.
+    return conn.exec_driver_sql("""
+        SELECT to_jsonb(load)->>'revision' FROM analytics.bronze_demo_load load
+    """).scalar_one_or_none()
+
+
+def prepare_demo_revision(conn):
+    revision = demo_revision(conn)
+    if revision is None and conn.exec_driver_sql(
+        "SELECT to_regclass('analytics.bronze_demo_load')"
+    ).scalar_one() is not None:
+        if conn.exec_driver_sql("SELECT EXISTS (SELECT 1 FROM analytics.bronze_demo_load)").scalar_one():
+            set_demo_revision(conn)
+            revision = demo_revision(conn)
+    return revision
+
+
+def _eligible_count(conn, run_id):
+    return conn.execute(text("""
+        SELECT count(*) FROM cdm.person p
+        WHERE NOT EXISTS (
+            SELECT 1 FROM analytics.issue_detail i
+            WHERE i.run_id = :run_id AND i.person_id = p.person_id AND i.severity <> 'INFO'
+        )
+    """), {"run_id": run_id}).scalar_one()
+
+
+def assess(conn, threshold):
+    revision = demo_revision(conn)
+    latest = conn.exec_driver_sql("""
+        SELECT run_id, status, summary_json FROM analytics.dq_run
+        WHERE summary_json::jsonb ->> 'purpose' IS DISTINCT FROM 'measurement'
+        ORDER BY started_at DESC, run_id DESC LIMIT 1
+    """).mappings().first()
+    if not revision or not latest or latest["status"] != "COMPLETED":
+        return None
+    summary = json.loads(latest["summary_json"] or "{}")
+    if summary.get("demo_revision") != revision:
+        return None
+    total = conn.exec_driver_sql("SELECT count(*) FROM cdm.person").scalar_one()
+    eligible = _eligible_count(conn, latest["run_id"])
+    published = False
+    if conn.exec_driver_sql("SELECT to_regclass('gold.omop_release')").scalar_one() is not None:
+        published = conn.execute(text("""
+            SELECT EXISTS (SELECT 1 FROM gold.omop_release WHERE run_id = :run_id)
+        """), {"run_id": latest["run_id"]}).scalar_one()
+    return {
+        "run_id": latest["run_id"], "total": total, "eligible": eligible,
+        "percent": 100 * eligible / total if total else 0,
+        "passed": eligible > 0 and 100 * eligible >= threshold * total,
+        "published": published,
+    }
+
+
+def publish(engine, run_id, threshold):
+    with engine.begin() as conn:
+        lock_demo_source(conn)
+        gate = assess(conn, threshold)
+        if not gate or gate["run_id"] != run_id or not gate["passed"] or gate["published"]:
+            raise ValueError("Kết quả hiện tại chưa đủ điều kiện hoặc đã được phát hành.")
+        conn.exec_driver_sql("CREATE SCHEMA IF NOT EXISTS gold")
+        conn.exec_driver_sql("""
+            CREATE TABLE IF NOT EXISTS gold.omop_release (
+                run_id VARCHAR(36) PRIMARY KEY,
+                released_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                threshold INTEGER NOT NULL,
+                person_count INTEGER NOT NULL
+            )
+        """)
+        inserted = conn.execute(text("""
+            INSERT INTO gold.omop_release (run_id, threshold, person_count)
+            VALUES (:run_id, :threshold, :eligible)
+            ON CONFLICT DO NOTHING RETURNING run_id
+        """), {**gate, "threshold": threshold}).scalar_one_or_none()
+        if not inserted:
+            raise ValueError("Lần chạy này đã được phát hành.")
+        conn.execute(text("""
+            CREATE TEMP TABLE gold_eligible_people ON COMMIT DROP AS
+            SELECT p.person_id FROM cdm.person p
+            WHERE NOT EXISTS (
+                SELECT 1 FROM analytics.issue_detail i
+                WHERE i.run_id = :run_id AND i.person_id = p.person_id AND i.severity <> 'INFO'
+            )
+        """), {"run_id": run_id})
+        for table in SCHEMA_SPEC:
+            conn.exec_driver_sql(f"""
+                CREATE TABLE IF NOT EXISTS gold.omop_{table} AS
+                SELECT NULL::varchar(36) AS release_run_id, source.* FROM cdm.{table} source WHERE FALSE
+            """)
+            conn.execute(text(f"""
+                INSERT INTO gold.omop_{table}
+                SELECT :run_id, source.* FROM cdm.{table} source
+                JOIN gold_eligible_people eligible USING (person_id)
+            """), {"run_id": run_id})
+        return gate

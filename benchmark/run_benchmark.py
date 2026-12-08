@@ -21,7 +21,7 @@ def stages(n, label):
         ("1_generate",          [PY, "generator/generate.py", "--n", str(n), "--seed", "42", "--out", d]),
         ("2_load_bronze",       [PY, "loader/load_bronze.py", "--data", d]),
         ("3_silver_omop",       [PY, "loader/run_sql.py", "sql/10_silver_omop.sql"]),
-        ("4_rules",             [PY, "loader/run_sql.py", "sql/20_dq_rules.sql"]),
+        ("4_rules",             [PY, "loader/run_sql.py", "rules/20_dq_rules.sql"]),
         ("5_isolation_forest",  [PY, "ml/isolation_forest.py", "--contamination", "0.012"]),
         ("6_group_errors",      [PY, "loader/run_sql.py", "sql/30_error_groups.sql"]),
         ("7_agent_stub",        [PY, "agent/agent_stub.py"]),

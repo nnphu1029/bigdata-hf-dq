@@ -104,7 +104,7 @@ def main():
     print(f"creatinine: {ra}   |   mã ICD: {rb}")
 
     # Re-check: chạy lại các luật vào bảng dq.findings_recheck (không đụng dq.findings)
-    sql = (ROOT / "sql" / "20_dq_rules.sql").read_text(encoding="utf-8").replace("dq.findings", "dq.findings_recheck")
+    sql = (ROOT / "rules" / "20_dq_rules.sql").read_text(encoding="utf-8").replace("dq.findings", "dq.findings_recheck")
     cur.execute(sql)
     cur.execute("""
         WITH b AS (SELECT DISTINCT record_id, error_type FROM dq.findings WHERE detected_by = 'rule'),

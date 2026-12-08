@@ -9,7 +9,7 @@ def render(reviewer):
     ingestion = st.session_state.get("ingestion_result")
     silver = safe_query("SELECT 1 FROM silver.visit_occurrence LIMIT 1")
     if (ingestion and not ingestion.get("silver_ready")) or silver is None or silver.empty:
-        st.info("Hãy gửi và chuẩn hóa dữ liệu ở tab Sinh và gửi dữ liệu.")
+        st.info("Hãy mở Sinh dữ liệu, chọn luồng Bronze → Gold, rồi gửi và chuẩn hóa.")
         return False
 
     prior = safe_query("SELECT 1 FROM proposals.proposals LIMIT 1")

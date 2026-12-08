@@ -8,7 +8,7 @@ from pipeline import gold
 
 def render(reviewer, ready):
     if not ready:
-        st.info("Hãy hoàn tất bước tạo đề xuất ở tab Phát hiện và xử lý lỗi.")
+        st.info("Hãy hoàn tất bước tạo đề xuất trong phần Phê duyệt đề xuất ở cuối Màn hình chính.")
         return
 
     controls = st.columns(3)
@@ -24,7 +24,7 @@ def render(reviewer, ready):
 def render_gate(reviewer, minimum_percent, interval_minutes):
     assess_threshold = getattr(gold, "assess_threshold", None)
     if not callable(assess_threshold):
-        st.error("Streamlit đang dùng phiên bản cũ của module Gold. Dừng Streamlit rồi chạy lại app/review_app.py.")
+        st.error("Streamlit đang dùng phiên bản cũ của module Gold. Dừng Streamlit rồi chạy lại apps/review_app.py.")
         return
 
     notice = st.session_state.pop("gold_notice", None)
@@ -87,7 +87,7 @@ def render_gate(reviewer, minimum_percent, interval_minutes):
             GROUP BY 1, 2 ORDER BY 3 DESC""")
         st.subheader("Điều gì đang chặn các lần khám lên Gold")
         st.dataframe(blockers, use_container_width=True, hide_index=True)
-        st.caption("Xử lý các đề xuất ở tab Phát hiện và xử lý lỗi, rồi chạy lại re-check.")
+        st.caption("Xử lý các đề xuất ở cuối Màn hình chính, rồi chạy lại re-check.")
 
     st.subheader("Phát hành lên Gold")
     if gate is None or gate.empty:

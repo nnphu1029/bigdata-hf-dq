@@ -25,7 +25,7 @@ ERROR_RATES = {
 }
 
 
-def make_clean(n, rng):
+def make_clean(n, rng, *, cdm=False):
     hosp = rng.choice(["A", "B", "C"], size=n, p=[0.40, 0.35, 0.25])
     idx = np.arange(1, n + 1)
     age = rng.integers(40, 91, n)
@@ -61,10 +61,61 @@ def make_clean(n, rng):
         "potassium": kali,
         "nyha": nyha,
     })
+    if cdm:
+        add_cdm_events(df, rng)
     return df
 
 
-def inject_errors(clean, rng, rates=None):
+def add_cdm_events(df, rng):
+    from dotenv import load_dotenv
+    from hf_omop_demo.settings import DQSettings
+
+    load_dotenv()
+    settings = DQSettings.from_env()
+    indices = np.arange(len(df))
+    patient_anchor = (indices // 3) * 3
+    phase = indices % 3
+    for column in ("hospital", "sex", "birth_year"):
+        df[column] = df[column].to_numpy()[patient_anchor]
+    df["record_id"] = [f"{hospital}-{i + 1:07d}" for i, hospital in zip(indices, df["hospital"])]
+    df["patient_id"] = [f"{hospital}P{anchor // 3 + 1:07d}" for anchor, hospital in zip(patient_anchor, df["hospital"])]
+
+    def sample(start, end, count, phase):
+        days = (end - start).days + 1
+        if phase == 0:
+            lo, hi = 0, days
+        else:
+            days = min(days, 180)
+            lo, hi = (days // 2, days) if phase == 2 else (0, max(1, days // 2))
+        return pd.Timestamp(start) + pd.to_timedelta(rng.integers(lo, hi, count), unit="D")
+
+    for index, start, end in (
+        (0, settings.reference_start, settings.reference_end),
+        (1, settings.current_start, settings.current_end),
+        (2, settings.current_start, settings.current_end),
+    ):
+        mask = phase == index
+        df.loc[mask, "admit_date"] = sample(start, end, int(mask.sum()), index)
+    df["discharge_date"] = df["admit_date"] + pd.Timedelta(days=3)
+    df["death_date"] = pd.NaT
+    df["_current_period"] = phase != 0
+
+    n = len(df)
+    df["bnp"] = (df["nt_probnp"] / rng.uniform(3, 7, n)).round(1)
+    df["heart_rate"] = rng.normal(78, 11, n).clip(45, 120).round(0)
+    df["systolic_bp"] = rng.normal(125, 15, n).clip(85, 175).round(0)
+    df["diastolic_bp"] = (df["systolic_bp"] * rng.uniform(0.52, 0.71, n)).round(0)
+    df["lvef_range_low"] = 10
+    df["lvef_range_high"] = 80
+    df["condition_end"] = pd.NaT
+    df["condition_concept_override"] = pd.Series(pd.NA, index=df.index, dtype="Int64")
+    df["creatinine_unit_override"] = ""
+    df["drug_code"] = np.where(rng.random(n) < 0.7, rng.choice(["DEMO_DRUG_1", "DEMO_DRUG_2", "DEMO_DRUG_3"], n), "")
+    df["drug_days_supply"] = rng.choice([7, 14, 28], n)
+    df["drug_end"] = df["admit_date"] + pd.to_timedelta(df["drug_days_supply"] - 1, unit="D")
+
+
+def inject_errors(clean, rng, rates=None, *, cdm=False):
     """Trả về (dữ liệu có lỗi, bảng ground_truth, các dòng trùng).
 
     rates: dict {loại lỗi: tỷ lệ trên số dòng gốc}. Loại lỗi không có trong dict
@@ -77,8 +128,8 @@ def inject_errors(clean, rng, rates=None):
     truth = []
     used = np.zeros(n, dtype=bool)
 
-    def pick(rate):
-        free = np.where(~used)[0]
+    def pick(rate, eligible=True):
+        free = np.where(~used & eligible)[0]
         k = min(int(n * rate), len(free))
         sel = rng.choice(free, k, replace=False)
         used[sel] = True
@@ -98,29 +149,49 @@ def inject_errors(clean, rng, rates=None):
     df.loc[s, "lvef"] = rng.integers(101, 200, len(s)).astype(float); log(s, "range", "lvef")
 
     s = pick(rates.get("unit", 0))
-    df.loc[s, "_unit_err"] = True; log(s, "unit", "creatinine")
+    if cdm:
+        df.loc[s, "creatinine_unit_override"] = "DEMO_UNMAPPED_UNIT"
+    else:
+        df.loc[s, "_unit_err"] = True
+    log(s, "unit", "creatinine")
 
     s = pick(rates.get("temporal", 0))
     h = len(s) // 2
-    a = s[:h]  # xuất viện trước nhập viện
-    df.loc[a, "discharge_date"] = df.loc[a, "admit_date"] - pd.to_timedelta(rng.integers(1, 10, len(a)), unit="D")
-    log(a, "temporal", "discharge_date")
-    b = s[h:]  # tử vong trước nhập viện
-    df.loc[b, "death_date"] = df.loc[b, "admit_date"] - pd.to_timedelta(rng.integers(1, 100, len(b)), unit="D")
-    log(b, "temporal", "death_date")
+    a, b = s[:h], s[h:]
+    if cdm:
+        df.loc[a, "condition_end"] = df.loc[a, "admit_date"] - pd.Timedelta(days=1)
+        df.loc[b, "drug_code"] = "DEMO_DRUG_1"
+        df.loc[b, "drug_end"] = df.loc[b, "admit_date"] - pd.Timedelta(days=1)
+        log(a, "temporal", "condition_end_date")
+        log(b, "temporal", "drug_exposure_end_date")
+    else:
+        df.loc[a, "discharge_date"] = df.loc[a, "admit_date"] - pd.to_timedelta(rng.integers(1, 10, len(a)), unit="D")
+        log(a, "temporal", "discharge_date")
+        df.loc[b, "death_date"] = df.loc[b, "admit_date"] - pd.to_timedelta(rng.integers(1, 100, len(b)), unit="D")
+        log(b, "temporal", "death_date")
 
     s = pick(rates.get("coding", 0))
-    df.loc[s, "icd10"] = rng.choice(INVALID_ICD, len(s)); log(s, "coding", "icd10")
+    if cdm:
+        df.loc[s, "condition_concept_override"] = -1
+        log(s, "coding", "condition_concept_id")
+    else:
+        df.loc[s, "icd10"] = rng.choice(INVALID_ICD, len(s))
+        log(s, "coding", "icd10")
 
-    s = pick(rates.get("outlier", 0))  # NT-proBNP rất thấp nhưng NYHA IV, LVEF thấp
-    df.loc[s, "nt_probnp"] = rng.integers(5, 40, len(s)).astype(float)
-    df.loc[s, "nyha"] = 4
+    s = pick(rates.get("outlier", 0), df["_current_period"].to_numpy() if cdm else True)
+    if cdm:
+        df.loc[s, "nt_probnp"] = rng.integers(30_000, 55_000, len(s)).astype(float)
+        df.loc[s, "heart_rate"] = 145
+    else:
+        df.loc[s, "nt_probnp"] = rng.integers(5, 40, len(s)).astype(float)
+        df.loc[s, "nyha"] = 4
     df.loc[s, "lvef"] = rng.integers(10, 25, len(s)).astype(float)
     log(s, "outlier", "nt_probnp")
 
     # trùng lặp: sao chép dòng sạch sang record_id mới (cùng bệnh viện)
-    k = int(n * rates.get("duplicate", 0))
-    src = rng.choice(np.where(~used)[0], k, replace=False)
+    free = np.where(~used)[0]
+    k = min(int(n * rates.get("duplicate", 0)), len(free))
+    src = rng.choice(free, k, replace=False)
     dup = df.loc[src].copy()
     dup["record_id"] = [f"{h}-D{i:06d}" for h, i in zip(dup["hospital"], range(1, k + 1))]
     dup["_dup_of"] = df.loc[src, "record_id"].values
@@ -130,7 +201,7 @@ def inject_errors(clean, rng, rates=None):
     return df, truth, dup
 
 
-def to_hospital_formats(df, dup):
+def to_hospital_formats(df, dup, *, cdm=False):
     full = pd.concat([df, dup.drop(columns=["_dup_of"])], ignore_index=True)
     full = full.sample(frac=1.0, random_state=1).reset_index(drop=True)
     out = {}
@@ -172,16 +243,29 @@ def to_hospital_formats(df, dup):
         "icd": c["icd10"].str.replace(".", "", regex=False),
         "lvef": c["lvef"], "ntprobnp": c["nt_probnp"],
         "creat": creat_c.round(2), "potassium": c["potassium"], "nyha": c["nyha"]})
+    if cdm:
+        for name, source in (("hospital_a", a), ("hospital_b", b), ("hospital_c", c)):
+            for field in ("bnp", "heart_rate", "systolic_bp", "diastolic_bp", "lvef_range_low", "lvef_range_high",
+                          "creatinine_unit_override",
+                          "condition_concept_override", "drug_code", "drug_days_supply"):
+                out[name][field] = source[field]
+            out[name]["condition_end"] = source["condition_end"].dt.strftime("%Y-%m-%d")
+            out[name]["drug_start"] = source["admit_date"].dt.strftime("%Y-%m-%d")
+            out[name]["drug_end"] = source["drug_end"].dt.strftime("%Y-%m-%d")
     return out
 
 
-def build_dataset(n, seed=42, rates=None):
+def build_dataset(n, seed=42, rates=None, *, cdm=False, on_progress=None):
     """Sinh dữ liệu sạch rồi chèn lỗi theo `rates` (mặc định ERROR_RATES).
     Trả về (files của 3 bệnh viện, ground_truth, clean, dòng trùng)."""
     rng = np.random.default_rng(seed)
-    clean = make_clean(n, rng)
-    dirty, truth, dup = inject_errors(clean, rng, rates)
-    files = to_hospital_formats(dirty, dup)
+    clean = make_clean(n, rng, cdm=cdm)
+    if on_progress:
+        on_progress(f"Đã sinh {len(clean):,} bản ghi gốc.")
+    dirty, truth, dup = inject_errors(clean, rng, rates, cdm=cdm)
+    if on_progress:
+        on_progress(f"Đã chèn {len(truth):,} lỗi, gồm {len(dup):,} bản ghi trùng.")
+    files = to_hospital_formats(dirty, dup, cdm=cdm)
     return files, truth, clean, dup
 
 
@@ -200,9 +284,10 @@ def main():
     ap.add_argument("--n", type=int, default=100_000, help="số bản ghi gốc (chưa tính bản trùng)")
     ap.add_argument("--seed", type=int, default=42)
     ap.add_argument("--out", default="data/n100k")
+    ap.add_argument("--cdm", action="store_true", help="sinh dữ liệu nguồn cho bốn bảng OMOP CDM")
     args = ap.parse_args()
 
-    files, truth, clean, dup = build_dataset(args.n, args.seed)
+    files, truth, clean, dup = build_dataset(args.n, args.seed, cdm=args.cdm)
     write_dataset(files, truth, clean, args.out)
 
     total = sum(len(v) for v in files.values())

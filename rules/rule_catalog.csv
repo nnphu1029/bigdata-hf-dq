@@ -1,0 +1,34 @@
+rule_id,sql_file,category,severity,scope,description,enabled
+PERSON_BIRTH_YEAR_RANGE,person_birth_year_range.sql,VALIDITY,WARNING,RECORD,Year of birth is below the configured floor or after the current year,true
+PERSON_BIRTH_COMPONENTS_INVALID,person_birth_components_invalid.sql,VALIDITY,ERROR,RECORD,Birth month or day components are impossible or internally incomplete,true
+PERSON_BIRTH_DATETIME_MISMATCH,person_birth_datetime_mismatch.sql,CONSISTENCY,WARNING,RECORD,Birth datetime conflicts with supplied date components,true
+CONCEPT_ID_NEGATIVE,concept_id_negative.sql,VALIDITY,ERROR,RECORD,Negative concept identifier found in one of the four clinical tables,true
+CONDITION_PERSON_REFERENCE,condition_person_reference.sql,RELATIONSHIP,ERROR,RECORD,Condition record references a person absent from PERSON,true
+CONDITION_DATE_ORDER,condition_date_order.sql,TEMPORAL,ERROR,RECORD,Condition end date or paired datetimes precede the start,true
+CONDITION_DATETIME_MISMATCH,condition_datetime_mismatch.sql,CONSISTENCY,WARNING,RECORD,Condition datetime date component conflicts with the date field,true
+CONDITION_BEFORE_BIRTH,condition_before_birth.sql,TEMPORAL,ERROR,RECORD,Condition event is earlier than the earliest possible date of birth,true
+CONDITION_FUTURE_DATE,condition_future_date.sql,TEMPORAL,WARNING,RECORD,Condition start or end date is in the future,true
+CONDITION_DUPLICATE_CANDIDATE,condition_duplicate_candidate.sql,DUPLICATE,REVIEW,RECORD,Condition rows have the same person concept and interval; review recurrence/context,true
+MEASUREMENT_PERSON_REFERENCE,measurement_person_reference.sql,RELATIONSHIP,ERROR,RECORD,Measurement record references a person absent from PERSON,true
+MEASUREMENT_RESULT_MISSING,measurement_result_missing.sql,COMPLETENESS,WARNING,RECORD,A measurement configured as numeric-required has no numeric result,true
+MEASUREMENT_RESULT_CONFLICT,measurement_result_conflict.sql,CONSISTENCY,WARNING,RECORD,Measurement has numeric and coded results simultaneously,true
+MEASUREMENT_NONFINITE_VALUE,measurement_nonfinite_value.sql,VALIDITY,ERROR,RECORD,Measurement numeric result is NaN or infinite,true
+MEASUREMENT_RANGE_ORDER,measurement_range_order.sql,VALIDITY,ERROR,RECORD,Measurement lower reference bound exceeds upper reference bound,true
+MEASUREMENT_OUTSIDE_RECORDED_RANGE,measurement_outside_recorded_range.sql,STATISTICAL,REVIEW,RECORD,Measurement numeric result falls outside its recorded reference interval,true
+MEASUREMENT_DEFINITION_UNMAPPED,measurement_definition_unmapped.sql,HARMONIZATION,INFO,RECORD,Numeric measurement has no active local measurement definition,true
+MEASUREMENT_UNIT_UNMAPPED,measurement_unit_unmapped.sql,HARMONIZATION,WARNING,RECORD,Configured unit-required measurement has no matching active unit mapping,true
+MEASUREMENT_DATETIME_MISMATCH,measurement_datetime_mismatch.sql,CONSISTENCY,WARNING,RECORD,Measurement datetime date component conflicts with measurement date,true
+MEASUREMENT_BEFORE_BIRTH,measurement_before_birth.sql,TEMPORAL,ERROR,RECORD,Measurement event is earlier than the earliest possible date of birth,true
+MEASUREMENT_FUTURE_DATE,measurement_future_date.sql,TEMPORAL,WARNING,RECORD,Measurement date is in the future,true
+MEASUREMENT_DUPLICATE_CANDIDATE,measurement_duplicate_candidate.sql,DUPLICATE,REVIEW,RECORD,Measurement rows match on person concept time result and unit,true
+DRUG_PERSON_REFERENCE,drug_person_reference.sql,RELATIONSHIP,ERROR,RECORD,Drug exposure record references a person absent from PERSON,true
+DRUG_DATE_ORDER,drug_date_order.sql,TEMPORAL,ERROR,RECORD,Drug exposure end date precedes start date,true
+DRUG_DATETIME_MISMATCH,drug_datetime_mismatch.sql,CONSISTENCY,WARNING,RECORD,Drug exposure datetime date component conflicts with date fields,true
+DRUG_BEFORE_BIRTH,drug_before_birth.sql,TEMPORAL,ERROR,RECORD,Drug exposure is earlier than the earliest possible date of birth,true
+DRUG_FUTURE_DATE,drug_future_date.sql,TEMPORAL,WARNING,RECORD,Drug exposure start or end date is in the future,true
+DRUG_NEGATIVE_QUANTITY,drug_negative_quantity.sql,VALIDITY,REVIEW,RECORD,Negative quantity can reflect source reversals or adjustments; review,true
+DRUG_NEGATIVE_REFILLS,drug_negative_refills.sql,VALIDITY,ERROR,RECORD,Drug exposure refill count is negative,true
+DRUG_NEGATIVE_DAYS_SUPPLY,drug_negative_days_supply.sql,VALIDITY,ERROR,RECORD,Drug exposure days supply is negative,true
+DRUG_DURATION_MISMATCH,drug_duration_mismatch.sql,CONSISTENCY,REVIEW,RECORD,Days supply differs materially from inclusive exposure interval,true
+DRUG_DUPLICATE_CANDIDATE,drug_duplicate_candidate.sql,DUPLICATE,REVIEW,RECORD,Drug exposure rows match on person concept interval and route,true
+DRUG_NONFINITE_QUANTITY,drug_nonfinite_quantity.sql,VALIDITY,ERROR,RECORD,Drug quantity must be a finite numeric value,true

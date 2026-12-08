@@ -1,0 +1,14 @@
+measurement_concept_id,unit_concept_id,measurement_source_value,source_unit,canonical_unit,multiplier,conversion_offset,mapping_note
+,,LVEF,%,%,1.0,0.0,Percent to canonical percent
+,,BNP,pg/mL,pg/mL,1.0,0.0,Picogram per millilitre
+,,BNP,ng/L,pg/mL,1.0,0.0,Equivalent concentration unit
+,,NT-proBNP,pg/mL,pg/mL,1.0,0.0,Picogram per millilitre
+,,NT-proBNP,ng/L,pg/mL,1.0,0.0,Equivalent concentration unit
+,,Creatinine,mg/dL,umol/L,88.4,0.0,Creatinine conversion mg/dL to micromol/L
+,,Creatinine,umol/L,umol/L,1.0,0.0,Already in canonical micromol per litre
+,,Potassium,mmol/L,mmol/L,1.0,0.0,Millimole per litre
+,,Potassium,mEq/L,mmol/L,1.0,0.0,Equivalent unit for monovalent potassium
+,,Heart rate,/min,/min,1.0,0.0,Beats per minute
+,,Heart rate,bpm,/min,1.0,0.0,Beats per minute alias
+,,Systolic BP,mmHg,mmHg,1.0,0.0,Mercury millimetres
+,,Diastolic BP,mmHg,mmHg,1.0,0.0,Mercury millimetres

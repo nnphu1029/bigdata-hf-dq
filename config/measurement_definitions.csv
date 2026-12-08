@@ -1,0 +1,9 @@
+measurement_concept_id,measurement_source_value,feature_name,requires_numeric,requires_unit,enable_iqr,enable_psi,enable_model,is_active
+,LVEF,lvef,true,true,true,true,true,true
+,BNP,bnp,true,true,true,true,true,true
+,NT-proBNP,ntprobnp,true,true,true,true,true,true
+,Creatinine,creatinine_umol_l,true,true,true,true,true,true
+,Potassium,potassium,true,true,true,true,true,true
+,Heart rate,heart_rate,true,true,true,true,true,true
+,Systolic BP,systolic_bp,true,true,true,true,true,true
+,Diastolic BP,diastolic_bp,true,true,true,true,true,true

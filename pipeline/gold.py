@@ -67,7 +67,7 @@ def ensure_tables(conn):
 
 
 def _refresh_gate(cur):
-    rules = (ROOT / "sql" / "20_dq_rules.sql").read_text(encoding="utf-8")
+    rules = (ROOT / "rules" / "20_dq_rules.sql").read_text(encoding="utf-8")
     cur.execute(rules.replace("dq.findings", "dq.findings_recheck"))
     scan(cur, recheck=True)
     cur.execute(GATE_SQL)

@@ -1,0 +1,15 @@
+flowchart LR
+    A["PostgreSQL · OMOP CDM 5.4 subset<br/>PERSON<br/>CONDITION_OCCURRENCE<br/>MEASUREMENT<br/>DRUG_EXPOSURE"]
+    B["Phase 0 · Schema & Config Gate<br/>Columns · Types · NULLability · PK<br/>Mapping checks"]
+    C["Phase 1 · Data Profiling<br/>Row counts · Field completeness"]
+    D["Phase 2 · Custom SQL Rule Engine<br/>33 rules · Validity · Relationships<br/>Temporal · Units · Duplicate candidates"]
+    E["Phase 3 · Measurement Harmonization<br/>Definitions · Unit mapping<br/>Canonical values"]
+    F["Phase 4 · Patient-Year Features<br/>Median measurements · Condition history<br/>Drug exposure counts"]
+    G["Phase 5 · Anomaly Detection<br/>IQR · PSI · Isolation Forest"]
+    H["Phase 6 · Issue Normalization<br/>Common schema · Evidence JSON"]
+    I["Phase 7 · Persistence & Export<br/>PostgreSQL · Parquet · JSONL"]
+    J["CLI · analytics · artifacts<br/>Runs · Findings · Completeness<br/>Rules · Model artifacts"]
+    K["Downstream AI Agent<br/>Explain · Recommend<br/>Human approval"]
+    A --> B --> C --> D --> E --> F --> G --> H --> I
+    I --> J
+    I --> K

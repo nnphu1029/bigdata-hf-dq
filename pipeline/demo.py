@@ -17,7 +17,7 @@ PY = sys.executable
 # (mã bước, tên hiển thị, lệnh). Thứ tự là thứ tự phụ thuộc, không đảo được.
 STEPS = [
     ("silver", "Chuẩn hóa sang OMOP (Silver)",           [PY, "loader/run_sql.py", "sql/10_silver_omop.sql"]),
-    ("rules",  "Phát hiện lỗi bằng luật",                [PY, "loader/run_sql.py", "sql/20_dq_rules.sql"]),
+    ("rules",  "Phát hiện lỗi bằng luật",                [PY, "loader/run_sql.py", "rules/20_dq_rules.sql"]),
     ("ml",     "Phát hiện ngoại lệ (Isolation Forest)",  [PY, "ml/isolation_forest.py", "--contamination", "0.012"]),
     ("group",  "Gom nhóm lỗi",                           [PY, "loader/run_sql.py", "sql/30_error_groups.sql"]),
     ("agent",  "Agent đề xuất sửa",                      [PY, "agent/agent_stub.py"]),

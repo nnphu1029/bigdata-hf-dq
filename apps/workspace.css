@@ -1,0 +1,66 @@
+[data-testid="stMain"]:has(.st-key-workspace) {
+    overflow: hidden;
+}
+
+[data-testid="stMainBlockContainer"]:has(.st-key-workspace) {
+    --workspace-top: 3.5rem;
+    --workspace-height: calc(100vh - var(--workspace-top));
+    --workspace-height: calc(100dvh - var(--workspace-top));
+    padding: var(--workspace-top) 1rem 0;
+}
+
+.st-key-workspace :is(.st-key-workspace-nav, .st-key-workspace-content, .st-key-workspace-log) {
+    /* Override Streamlit's flex sizing so overflowing content stays inside its pane. */
+    flex: 0 0 auto;
+    height: var(--workspace-height, calc(100vh - 3.5rem));
+    max-height: var(--workspace-height, calc(100vh - 3.5rem));
+    min-height: 0;
+    box-sizing: border-box;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-gutter: stable;
+}
+
+.st-key-workspace [data-testid="stHorizontalBlock"]:has(.st-key-workspace-nav) {
+    flex-wrap: nowrap;
+}
+
+.st-key-workspace [data-testid="stColumn"]:has(.st-key-workspace-nav),
+.st-key-workspace [data-testid="stColumn"]:has(.st-key-workspace-content),
+.st-key-workspace [data-testid="stColumn"]:has(.st-key-workspace-log) {
+    min-width: 0;
+}
+
+.workspace-log-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+}
+
+.workspace-log-table th,
+.workspace-log-table td {
+    padding: 0.4rem 0.3rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--st-border-color, rgba(127, 127, 127, 0.35));
+}
+
+.workspace-log-table th:first-child {
+    width: 4rem;
+}
+
+.workspace-log-table td {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.st-key-workspace-secondary-actions [data-testid="stHorizontalBlock"] {
+    gap: 0.5rem;
+}
+
+.st-key-workspace-secondary-actions [data-testid="stColumn"] {
+    flex: 0 0 auto;
+    width: auto;
+    min-width: 0;
+}
