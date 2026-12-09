@@ -393,7 +393,8 @@ def clear_dashboard_demo(engine, report):
         report(f"Xóa dữ liệu demo thất bại: {exc}")
         st.error(f"Xóa dữ liệu demo thất bại: {exc}")
         return
-    for key in ("cdm_dataset", "cdm_dataset_pending", "cdm_ingestion", "cdm_run", "selected_run_id",
+    for key in ("cdm_dataset", "cdm_dataset_pending", "cdm_upload_token", "cdm_bronze_profile",
+                "cdm_mapping_spec", "cdm_dry_run", "cdm_ingestion", "cdm_run", "selected_run_id",
                 "ds", "ingestion_result", "detection_run", "gold_gate", "gold_check_attempt", "omop_gold_notice"):
         st.session_state.pop(key, None)
     message = "Đã xóa dữ liệu demo ở Bronze, Silver/OMOP và Gold."

@@ -7,16 +7,19 @@ name = "hf-omop-dq-demo"
 version = "2.0.0"
 requires-python = ">=3.10"
 dependencies = [
+    "httpx>=0.27",
     "joblib>=1.3",
     "numpy>=1.26",
     "pandas>=2.0",
     "psycopg2-binary>=2.9",
     "pyarrow>=14",
+    "pydantic>=2.7",
     "python-dotenv>=1.0",
     "scikit-learn>=1.3",
+    "scipy>=1.11",
     "SQLAlchemy>=2.0,<3",
 ]
 
 [tool.setuptools]
-packages = ["hf_omop_demo", "generator", "ml", "rules"]
+packages = ["hf_omop_demo", "generator", "ml", "rules", "agent", "agent.harmonizer", "agent.harmonizer.backends"]
 package-dir = {hf_omop_demo = "src/hf_omop_demo"}

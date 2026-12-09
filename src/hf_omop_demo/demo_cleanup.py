@@ -3,6 +3,7 @@ from .schema_spec import SCHEMA_SPEC
 
 
 DEMO_TABLES = (
+    "bronze.raw_source",
     "bronze.hospital_a", "bronze.hospital_b", "bronze.hospital_c",
     "eval.clean_truth", "eval.ground_truth",
     "silver.stg_records", "silver.care_site", "silver.person", "silver.visit_occurrence",

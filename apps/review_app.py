@@ -22,7 +22,7 @@ def render_workspace(title, render_content):
     navigation, content, logs = workspace.columns([0.9, 5, 1.4], gap="small")
     with navigation.container(key="workspace-nav", border=True):
         st.page_link(home_page, label="Màn hình chính")
-        st.page_link(ingestion_page, label="Sinh dữ liệu")
+        st.page_link(ingestion_page, label="Nạp & Harmonize")
 
     with logs.container(key="workspace-log", border=True):
         st.subheader("Nhật ký xử lý")
@@ -74,7 +74,7 @@ def render_ingestion_content(report):
 
 
 def render_ingestion():
-    render_workspace("Sinh dữ liệu", render_ingestion_content)
+    render_workspace("Nạp & Harmonize dữ liệu", render_ingestion_content)
 
 
 def render_review_content(report):

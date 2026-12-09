@@ -233,3 +233,60 @@ sql_preview, confidence, risk, needs_human.
 | `config/` | Cấu hình dùng chung, gồm mapping phép đo, đơn vị và chính sách Agent |
 | `benchmark/`, `evaluation/`, `tests/` | Benchmark, đánh giá và kiểm thử |
 | `docs/` | Tài liệu pipeline, sơ đồ và tài liệu PDF |
+
+## 10. Cổng nạp 1 nguồn tổng quát (`bronze.raw_source`) & Harmonization Agent (HITL)
+
+Bên cạnh luồng sinh dữ liệu demo mặc định, giao diện Streamlit (`apps/review_app.py`, cài đặt trong `apps/ingestion_tab.py`) cung cấp cổng nạp 1 nguồn bảng phẳng tổng quát vào `bronze.raw_source` và tự động suy luận ánh xạ sang 4 bảng OMOP CDM 5.4 (`cdm.person`, `cdm.condition_occurrence`, `cdm.measurement`, `cdm.drug_exposure`) có kiểm duyệt thủ công (Human-in-the-Loop):
+
+1. **Nguồn dữ liệu đầu vào**: Upload file CSV/JSONL bất kỳ từ bệnh viện hoặc sinh dữ liệu giả lập từ 5 presets (`SCHEMA_PRESETS`).
+2. **Profiler**: Nạp dữ liệu vào `bronze.raw_source` và trích xuất thống kê phân bố từng cột (kiểu dữ liệu, tỷ lệ null, mẫu giá trị, phân bố số/chuỗi).
+3. **System-1 Decision Backend**: Chấm điểm ứng viên ánh xạ cho từng cột theo một trong các backend:
+   - `heuristic`: Chế độ offline mặc định, chạy không cần API key.
+   - `liquid_api` / `jev_api`: Gọi Liquid AI Decision API (`d1.3-ultra` hoặc `d1.2`).
+   - `kaggle_http`: Gọi mô hình open-weight `LiquidAI/d1-2B` tự host trên GPU T4 qua tunnel từ `notebooks/kaggle_decision_server.ipynb`.
+4. **Hungarian Solver**: Giải bài toán gán tối ưu toàn cục giữa cột nguồn và trường đích OMOP CDM, tránh xung đột ánh xạ trùng lặp.
+5. **System-2 LLM Fallback**: Với các cột có độ tin cậy hoặc khoảng cách điểm (`margin`) dưới ngưỡng trong chế độ `hybrid`, Agent chuyển tiếp sang LLM (mặc định `google_ai_studio` với `gemini-3.5-flash-lite`, hoặc `openai_compatible` cho FPT Token Factory / Groq / vLLM).
+6. **Duyệt tay (`st.data_editor`) & Dry-run (`pg_temp`)**: Người dùng xem lại, chỉnh sửa hoặc phê duyệt bảng ánh xạ trực tiếp trên `st.data_editor`, sau đó chạy thử (dry-run) trên bảng tạm `pg_temp` để bắt lỗi ép kiểu/ràng buộc trước khi ghi thật.
+7. **Nạp OMOP CDM 5.4 & Kiểm soát chất lượng**: Ghi dữ liệu vào 4 bảng OMOP CDM 5.4 trong `cdm`, rồi nối thẳng vào pipeline 33 luật SQL + IQR/PSI/Isolation Forest + Gold Gate (`gold.omop_*`).
+
+### Cấu hình biến môi trường Harmonization Agent
+
+Sao chép `.env.example` thành `.env`. Mặc định `DECISION_BACKEND=heuristic` cho phép chạy toàn bộ luồng offline mà **không cần bất kỳ API key nào**.
+
+| Biến | Mặc định | Ý nghĩa |
+|---|---|---|
+| `HARMONIZER_MODE` | `hybrid` | Chế độ điều phối: `hybrid`, `decision_only`, `llm_only`, `heuristic` |
+| `DECISION_BACKEND` | `heuristic` | Backend System-1: `heuristic` (offline, không cần key), `liquid_api`, `kaggle_http`, `jev_api` |
+| `DECISION_API_URL` | *(trống)* | Endpoint System-1 (ví dụ `https://api.liquid.ai/decisions/v1/systemone` hoặc URL tunnel Kaggle) |
+| `DECISION_API_KEY` | *(trống)* | API key cho `liquid_api` / `jev_api` (hoặc token nếu tunnel có bảo vệ) |
+| `DECISION_MODEL` | *(trống)* | Model System-1: `d1.3-ultra` / `d1.2` (`liquid_api`) hoặc `LiquidAI/d1-2B` (`kaggle_http`) |
+| `LLM_BACKEND` | `google_ai_studio` | Backend System-2: `google_ai_studio`, `openai_compatible`, `none` |
+| `LLM_API_URL` | *(trống)* | Base URL cho `openai_compatible` (FPT Token Factory / Groq / vLLM) |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Model System-2 (ví dụ `gemini-3.5-flash-lite`, `Gemma-4-31B-it`) |
+| `GOOGLE_AI_STUDIO_API_KEY` | *(trống)* | API key khi dùng `LLM_BACKEND=google_ai_studio` |
+| `LLM_API_KEY` | *(trống)* | API key khi dùng `LLM_BACKEND=openai_compatible` |
+| `HARMONIZER_CONF_THRESHOLD` | `0.80` | Ngưỡng độ tin cậy tối thiểu để System-1 tự chốt không cần gọi System-2 |
+| `HARMONIZER_MARGIN_THRESHOLD` | `0.20` | Ngưỡng chênh lệch điểm tối thiểu giữa top-1 và top-2 của System-1 |
+
+### Lệnh kiểm thử & benchmark
+
+Chạy kiểm tra cấu trúc dự án, unit test, E2E test và benchmark harmonization từ thư mục gốc repo (trên Windows thay `.venv/bin/python` bằng `.\.venv\Scripts\python.exe`):
+
+```bash
+# Kiểm tra cấu trúc project, cấu hình và luật SQL
+.venv/bin/python scripts/validate_project.py
+
+# Unit test lõi và Harmonization Agent (không cần GPU/API key)
+.venv/bin/python -m unittest tests/test_core.py tests/test_harmonizer.py
+
+# E2E test cho Harmonization Agent (cần PostgreSQL đang chạy)
+.venv/bin/python -m unittest tests/test_harmonizer_e2e.py
+
+# Smoke test toàn pipeline Bronze -> Gold (cần PostgreSQL đang chạy)
+.venv/bin/python tests/smoke_e2e.py
+
+# Benchmark đánh giá độ chính xác ánh xạ Harmonization Agent
+.venv/bin/python benchmark/harmonization/eval_harmonizer.py
+```
+
+Để tự host System-1 `LiquidAI/d1-2B` trên Kaggle GPU T4 miễn phí, mở `notebooks/kaggle_decision_server.ipynb` trên Kaggle (bật Accelerator `GPU T4 x2` hoặc `T4` và `Internet: ON`), chạy các cell để lấy URL tunnel Cloudflare và dán vào `DECISION_API_URL` (với `DECISION_BACKEND=kaggle_http`, `DECISION_MODEL=LiquidAI/d1-2B`).

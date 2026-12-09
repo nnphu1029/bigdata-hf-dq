@@ -260,3 +260,28 @@ CREATE INDEX IF NOT EXISTS ix_measurement_concept_date
     ON cdm.measurement (measurement_concept_id, measurement_date);
 CREATE INDEX IF NOT EXISTS ix_drug_person_start
     ON cdm.drug_exposure (person_id, drug_exposure_start_date);
+
+CREATE TABLE IF NOT EXISTS analytics.source_upload (
+    upload_id VARCHAR(36) PRIMARY KEY,
+    source_name TEXT NOT NULL,
+    target_table TEXT NOT NULL,
+    row_count BIGINT NOT NULL,
+    column_count INTEGER NOT NULL,
+    columns_json TEXT NOT NULL,
+    uploaded_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS analytics.harmonization_run (
+    harmonization_id VARCHAR(36) PRIMARY KEY,
+    source_name TEXT NOT NULL,
+    source_table TEXT NOT NULL,
+    mode VARCHAR(30) NOT NULL,
+    system1_backend VARCHAR(80) NOT NULL,
+    system2_backend VARCHAR(80) NOT NULL,
+    reviewer TEXT,
+    mapping_spec_json TEXT NOT NULL,
+    metrics_json TEXT NOT NULL,
+    cdm_counts_json TEXT,
+    status VARCHAR(20) NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
