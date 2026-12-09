@@ -81,17 +81,48 @@ def _load_rule_catalog() -> pd.DataFrame:
     return catalog
 
 
+def _load_rule_overrides(engine: Engine) -> dict[str, bool]:
+    """Read per-rule enabled overrides from PostgreSQL if the override table exists."""
+    with engine.connect() as connection:
+        has_table = connection.execute(
+            text("SELECT to_regclass('analytics.rule_override') IS NOT NULL")
+        ).scalar_one()
+        if not has_table:
+            return {}
+        rows = connection.execute(
+            text("SELECT rule_id, enabled FROM analytics.rule_override")
+        ).mappings().all()
+        return {str(row["rule_id"]): bool(row["enabled"]) for row in rows}
+
+
 def run_custom_sql(
     engine: Engine, settings: DQSettings
 ) -> tuple[list[dict], list[dict]]:
     """Execute every enabled rule and return record issues plus run metrics."""
     catalog = _load_rule_catalog()
+    overrides = _load_rule_overrides(engine)
     rule_issues: list[dict] = []
     rule_summaries: list[dict] = []
 
+    effective_rules: list[tuple[dict, bool]] = []
     for rule in catalog.to_dict(orient="records"):
-        enabled = rule["enabled"].strip().lower() in {"true", "1", "yes", "y"}
+        default_enabled = rule["enabled"].strip().lower() in {"true", "1", "yes", "y"}
+        enabled = overrides.get(rule["rule_id"], default_enabled)
+        effective_rules.append((rule, enabled))
+
+    if not any(enabled for _, enabled in effective_rules):
+        raise ValueError("At least one SQL rule must be enabled")
+
+    for rule, enabled in effective_rules:
         if not enabled:
+            rule_summaries.append({
+                "rule_id": rule["rule_id"],
+                "category": rule["category"],
+                "severity": rule["severity"].upper(),
+                "enabled": False,
+                "issue_count": 0,
+                "duration_ms": 0.0,
+            })
             continue
 
         sql_path = ROOT / "rules" / "sql" / rule["sql_file"]

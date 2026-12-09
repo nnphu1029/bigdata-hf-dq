@@ -1,10 +1,10 @@
-# Vietnam Heart Failure Registry — Data Quality Agent
+# Vietnam Heart Failure Registry - Data Quality Agent
 
 Hệ thống mô phỏng pipeline kiểm soát chất lượng và hài hòa dữ liệu cho registry suy tim quốc gia
 từ nhiều bệnh viện: sinh dữ liệu giả lập, chuẩn hóa sang OMOP rút gọn, phát hiện lỗi bằng luật và
 Isolation Forest, Agent đề xuất sửa, người duyệt phê duyệt, phát hành dữ liệu tin cậy lên Gold.
 
-Dữ liệu demo hoàn toàn giả lập. Xem [pipeline phát hiện](docs/pipeline.pdf) và [tài liệu đặc tả giải pháp](docs/T%C3%A0i%20li%E1%BB%87u%20%C4%91%E1%BA%B7c%20t%E1%BA%A3%20gi%E1%BA%A3i%20ph%C3%A1p.pdf).
+Dữ liệu demo hoàn toàn giả lập. Xem [pipeline phát hiện](docs/pipeline.pdf), [tài liệu đặc tả giải pháp](docs/T%C3%A0i%20li%E1%BB%87u%20%C4%91%E1%BA%B7c%20t%E1%BA%A3%20gi%E1%BA%A3i%20ph%C3%A1p.pdf) và [bộ 7 lược đồ chuẩn CNPM (UML 2.5 & Crow's Foot ERD)](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md).
 
 **Màn hình chính** hiển thị dashboard OMOP với panel điều hướng bên trái và nhật ký bên phải. Luồng tạo dữ liệu và kiểm tra OMOP, cùng luồng Bronze → Gold, có mã nguồn trong repo. PostgreSQL có thể chạy bằng container PostgreSQL 16 trong Compose hoặc trên máy chủ được cấu hình qua `.env`.
 
@@ -93,25 +93,15 @@ Các tham số cho demo OMOP:
 
 ## 4. Chạy demo trên Streamlit
 
-`apps/review_app.py` mở giao diện ba cột cuộn riêng. Panel trái chứa **Màn hình chính** và **Sinh dữ liệu**. Cột giữa hiển thị trang đang chọn. Khung **Nhật ký xử lý** luôn ở cột phải và dùng chung giữa các trang.
+Khởi chạy giao diện duy nhất bằng `streamlit run apps/review_app.py` (hoặc `python -m streamlit run apps/review_app.py`).
 
-Trên trang **Sinh dữ liệu**, cấu hình số sự kiện, seed và tỷ lệ lỗi cho chế độ **OMOP CDM**. Hai nút **Sinh dữ liệu** và **Gửi và chuẩn hóa** trên Màn hình chính dùng cùng cấu hình và bộ dữ liệu xem trước. Bấm **Kiểm tra lỗi & gửi đề xuất** để chạy bộ phát hiện và gửi đề xuất của Agent stub xuống phần **Phê duyệt đề xuất** ở cuối trang. Duyệt đề xuất ghi nhận quyết định rà soát. Danh mục luật lấy từ `rules/rule_catalog.csv` và `rules/sql/`; kết quả lưu theo lần chạy trong `analytics`.
+Giao diện gồm thanh điều hướng bên trái (có thể thu gọn) với 3 trang:
 
-Mở dashboard riêng bằng `python -m streamlit run apps/app.py` để xem tổng quan, bộ lọc phát hiện và bằng chứng, hồ sơ dữ liệu, kết quả IQR/PSI/Isolation Forest và lịch sử chạy.
+- **Dashboard**: Hiển thị tổng quan chất lượng dữ liệu, biểu đồ và kết quả 33 luật SQL cùng IQR/PSI/Isolation Forest. Ở cạnh phải có ngăn kéo (drawer) dùng chung cho phép chuyển đổi giữa **Luật** (bật/tắt 33 luật SQL lưu vào `analytics.rule_override` và kích hoạt chạy lại thủ công) và **Duyệt** (xem xét đề xuất sửa lỗi DQ và kiểm tra ngưỡng Gold để phát hành lên `gold.omop_*`). Ở cuối Dashboard có luồng nhật ký sự kiện động đọc từ `analytics.event_log` (tự động truy vấn `SELECT` mỗi 3 giây, không tự chạy lại pipeline theo chu kỳ).
+- **Nạp & Harmonize**: Wizard 4 bước để nạp nguồn dữ liệu phẳng vào `bronze.raw_source`, suy luận và duyệt ánh xạ sang OMOP CDM 5.4, sau đó tự động chạy kiểm tra chất lượng dữ liệu (DQ check) ở chế độ nền ngay sau khi nạp xong.
+- **Benchmark**: Chạy và theo dõi kết quả đánh giá hiệu năng, độ chính xác ánh xạ và kiểm soát chất lượng.
 
-Ở **Màn hình chính**, nút **⚙ Cài đặt làm mới** cho phép bật/tắt lịch đo lại Silver và đổi chu kỳ, mặc định 60 giây. Khi trang đang mở và đã có lô OMOP, bộ luật SQL và ML chạy lại để cập nhật biểu đồ. **Làm mới ngay** chạy một lần đo theo yêu cầu. Nút **Kiểm tra lỗi & gửi đề xuất** là thao tác riêng để gọi Agent stub. Ô **Ngưỡng Gold** tiếp tục dùng kết quả kiểm tra phục vụ phát hành. Dashboard riêng ở `apps/app.py` đọc lại kết quả theo chu kỳ.
-
-Trong cùng một lô, khi người dùng chạy lại **Kiểm tra lỗi & gửi đề xuất**, đề xuất giữ trạng thái, người duyệt và thời điểm duyệt nếu nhóm phát hiện, bằng chứng và nội dung đề xuất vẫn khớp. Nhóm có thay đổi sẽ chờ rà soát lại. Mục **Lần kiểm tra để xem đề xuất** cho phép xem lịch sử phê duyệt của lô hiện tại. Người dùng vẫn bấm **Duyệt lên Gold** để phát hành.
-
-Chọn đề xuất có cột **Có SQL** để xem lệnh sửa do stub tạo cho mã chẩn đoán OMOP âm, số lần cấp lại thuốc hoặc số ngày dùng thuốc âm, hay trường số có NaN/vô cực trong phép đo và lượng thuốc. Stub đề xuất đặt mã chẩn đoán âm về `0` (chưa ánh xạ) và các giá trị tùy chọn không hợp lệ về `NULL`. Lệnh kiểm tra lại khóa bản ghi cùng giá trị phát hiện. Nút duyệt chỉ lưu quyết định.
-
-Biểu đồ của giao diện demo xuất hiện sau khi lô hiện tại đã gửi và có kết quả kiểm tra. **Xóa dữ liệu demo** bên cạnh nút cài đặt cần xác nhận trước khi xóa dữ liệu demo trong Bronze, Silver/OMOP và Gold. Lịch sử kiểm tra và cấu hình được giữ lại.
-
-Ô **Đạt / Chưa đạt** so tỷ lệ người đủ điều kiện của lô OMOP demo với **Ngưỡng lên Gold (%)** trong cùng menu, mặc định 90%. Người đủ điều kiện là người không có phát hiện gắn cá nhân ngoài mức `INFO` ở lần kiểm tra hiện tại. **Duyệt lên Gold** phát hành thủ công bốn bảng của nhóm đủ điều kiện vào `gold.omop_*`, kèm mã lần chạy. Khi gửi lô mới, cần kiểm tra lại trước khi phát hành.
-
-Trong luồng OMOP, **số bản ghi gốc** là số sự kiện nguồn. Một người có thể có sự kiện ở cả kỳ tham chiếu và kỳ hiện tại để demo phân tích theo người-năm. Dữ liệu sinh tám chỉ số đo đã cấu hình, giữ đơn vị nguồn và sử dụng mã thuốc, concept chẩn đoán giả lập. Ca lỗi được chèn vào dữ liệu thuộc bốn bảng đang kiểm tra. Nhãn sinh dữ liệu dùng mã sự kiện nguồn, còn luật CDM trả khóa của từng bảng.
-
-Luồng Bronze → Gold vẫn có thể chạy bằng CLI và smoke test. Giao diện chính dùng luồng OMOP CDM.
+Luồng Bronze -> Gold vẫn có thể chạy bằng CLI và smoke test. Giao diện chính dùng luồng OMOP CDM.
 
 ### Kiểm thử sau khi cài
 
@@ -232,22 +222,21 @@ sql_preview, confidence, risk, needs_human.
 | `agent/`, `execution/` | Agent stub, xét chính sách và thực thi đề xuất |
 | `config/` | Cấu hình dùng chung, gồm mapping phép đo, đơn vị và chính sách Agent |
 | `benchmark/`, `evaluation/`, `tests/` | Benchmark, đánh giá và kiểm thử |
-| `docs/` | Tài liệu pipeline, sơ đồ và tài liệu PDF |
+| `docs/` | Tài liệu pipeline, tài liệu PDF và [bộ 7 lược đồ chuẩn CNPM](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md) |
 
 ## 10. Cổng nạp 1 nguồn tổng quát (`bronze.raw_source`) & Harmonization Agent (HITL)
 
-Bên cạnh luồng sinh dữ liệu demo mặc định, giao diện Streamlit (`apps/review_app.py`, cài đặt trong `apps/ingestion_tab.py`) cung cấp cổng nạp 1 nguồn bảng phẳng tổng quát vào `bronze.raw_source` và tự động suy luận ánh xạ sang 4 bảng OMOP CDM 5.4 (`cdm.person`, `cdm.condition_occurrence`, `cdm.measurement`, `cdm.drug_exposure`) có kiểm duyệt thủ công (Human-in-the-Loop):
+Bên cạnh luồng sinh dữ liệu demo mặc định, giao diện Streamlit (`apps/review_app.py`, trang **Nạp & Harmonize** dạng wizard 4 bước) cung cấp cổng nạp 1 nguồn bảng phẳng tổng quát vào `bronze.raw_source` và tự động suy luận ánh xạ sang 4 bảng OMOP CDM 5.4 (`cdm.person`, `cdm.condition_occurrence`, `cdm.measurement`, `cdm.drug_exposure`) có kiểm duyệt thủ công (Human-in-the-Loop):
 
 1. **Nguồn dữ liệu đầu vào**: Upload file CSV/JSONL bất kỳ từ bệnh viện hoặc sinh dữ liệu giả lập từ 5 presets (`SCHEMA_PRESETS`).
 2. **Profiler**: Nạp dữ liệu vào `bronze.raw_source` và trích xuất thống kê phân bố từng cột (kiểu dữ liệu, tỷ lệ null, mẫu giá trị, phân bố số/chuỗi).
 3. **System-1 Decision Backend**: Chấm điểm ứng viên ánh xạ cho từng cột theo một trong các backend:
    - `heuristic`: Chế độ offline mặc định, chạy không cần API key.
-   - `liquid_api` / `jev_api`: Gọi Liquid AI Decision API (`d1.3-ultra` hoặc `d1.2`).
-   - `kaggle_http`: Gọi mô hình open-weight `LiquidAI/d1-2B` tự host trên GPU T4 qua tunnel từ `notebooks/kaggle_decision_server.ipynb`.
+   - `liquid_api` / `jev_api`: Gọi Liquid AI Hosted Decision API (`d1.3-ultra` hoặc `d1.2`).
 4. **Hungarian Solver**: Giải bài toán gán tối ưu toàn cục giữa cột nguồn và trường đích OMOP CDM, tránh xung đột ánh xạ trùng lặp.
 5. **System-2 LLM Fallback**: Với các cột có độ tin cậy hoặc khoảng cách điểm (`margin`) dưới ngưỡng trong chế độ `hybrid`, Agent chuyển tiếp sang LLM (mặc định `google_ai_studio` với `gemini-3.5-flash-lite`, hoặc `openai_compatible` cho FPT Token Factory / Groq / vLLM).
 6. **Duyệt tay (`st.data_editor`) & Dry-run (`pg_temp`)**: Người dùng xem lại, chỉnh sửa hoặc phê duyệt bảng ánh xạ trực tiếp trên `st.data_editor`, sau đó chạy thử (dry-run) trên bảng tạm `pg_temp` để bắt lỗi ép kiểu/ràng buộc trước khi ghi thật.
-7. **Nạp OMOP CDM 5.4 & Kiểm soát chất lượng**: Ghi dữ liệu vào 4 bảng OMOP CDM 5.4 trong `cdm`, rồi nối thẳng vào pipeline 33 luật SQL + IQR/PSI/Isolation Forest + Gold Gate (`gold.omop_*`).
+7. **Nạp OMOP CDM 5.4 & Kiểm soát chất lượng**: Ghi dữ liệu vào 4 bảng OMOP CDM 5.4 trong `cdm`, sau đó tự động kích hoạt kiểm tra chất lượng dữ liệu (DQ check) ở chế độ nền với pipeline 33 luật SQL + IQR/PSI/Isolation Forest và kết nối tới Gold Gate (`gold.omop_*`).
 
 ### Cấu hình biến môi trường Harmonization Agent
 
@@ -256,10 +245,10 @@ Sao chép `.env.example` thành `.env`. Mặc định `DECISION_BACKEND=heuristi
 | Biến | Mặc định | Ý nghĩa |
 |---|---|---|
 | `HARMONIZER_MODE` | `hybrid` | Chế độ điều phối: `hybrid`, `decision_only`, `llm_only`, `heuristic` |
-| `DECISION_BACKEND` | `heuristic` | Backend System-1: `heuristic` (offline, không cần key), `liquid_api`, `kaggle_http`, `jev_api` |
-| `DECISION_API_URL` | *(trống)* | Endpoint System-1 (ví dụ `https://api.liquid.ai/decisions/v1/systemone` hoặc URL tunnel Kaggle) |
-| `DECISION_API_KEY` | *(trống)* | API key cho `liquid_api` / `jev_api` (hoặc token nếu tunnel có bảo vệ) |
-| `DECISION_MODEL` | *(trống)* | Model System-1: `d1.3-ultra` / `d1.2` (`liquid_api`) hoặc `LiquidAI/d1-2B` (`kaggle_http`) |
+| `DECISION_BACKEND` | `heuristic` | Backend System-1: `heuristic` (offline, không cần key), `liquid_api`, `jev_api` |
+| `DECISION_API_URL` | *(trống)* | Endpoint System-1 (ví dụ `https://api.liquid.ai/decisions/v1/systemone`) |
+| `DECISION_API_KEY` | *(trống)* | API key cho `liquid_api` / `jev_api` |
+| `DECISION_MODEL` | *(trống)* | Model System-1: `d1.3-ultra` hoặc `d1.2` (`liquid_api`) |
 | `LLM_BACKEND` | `google_ai_studio` | Backend System-2: `google_ai_studio`, `openai_compatible`, `none` |
 | `LLM_API_URL` | *(trống)* | Base URL cho `openai_compatible` (FPT Token Factory / Groq / vLLM) |
 | `LLM_MODEL` | `gemini-3.5-flash-lite` | Model System-2 (ví dụ `gemini-3.5-flash-lite`, `Gemma-4-31B-it`) |
@@ -288,5 +277,3 @@ Chạy kiểm tra cấu trúc dự án, unit test, E2E test và benchmark harmon
 # Benchmark đánh giá độ chính xác ánh xạ Harmonization Agent
 .venv/bin/python benchmark/harmonization/eval_harmonizer.py
 ```
-
-Để tự host System-1 `LiquidAI/d1-2B` trên Kaggle GPU T4 miễn phí, mở `notebooks/kaggle_decision_server.ipynb` trên Kaggle (bật Accelerator `GPU T4 x2` hoặc `T4` và `Internet: ON`), chạy các cell để lấy URL tunnel Cloudflare và dán vào `DECISION_API_URL` (với `DECISION_BACKEND=kaggle_http`, `DECISION_MODEL=LiquidAI/d1-2B`).

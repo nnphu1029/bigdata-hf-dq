@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1380" height="840" viewBox="0 0 1380 840" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif">
+  <defs>
+    <!-- Soft drop shadow ONLY applied to unstroked background fills -->
+    <filter id="shadow" x="-10%" y="-10%" width="124%" height="128%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/>
+      <feOffset in="blur" dx="0" dy="1.8" result="offsetBlur"/>
+      <feComponentTransfer in="offsetBlur" result="fadedBlur">
+        <feFuncA type="linear" slope="0.10"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="fadedBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Solid filled arrowhead (synchronous message / control flow / directed association) -->
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.4 L 9 5 L 0.5 8.6 z" fill="context-stroke"/>
+    </marker>
+
+    <!-- Open V arrowhead (dependency / include / extend / async / return message) -->
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1.2 1.4 L 9 5 L 1.2 8.6" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Hollow triangle arrowhead (UML generalization / realization) -->
+    <marker id="arrow-inherit" viewBox="0 0 12 11" refX="10.5" refY="5.5"
+            markerWidth="9.5" markerHeight="9" orient="auto-start-reverse">
+      <polygon points="1,1.2 10.5,5.5 1,9.8" fill="#FFFFFF" stroke="context-stroke"
+               stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Filled diamond (UML composition) -->
+    <marker id="comp-diamond" viewBox="0 0 14 10" refX="13" refY="5"
+            markerWidth="10.5" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="1,5 7,1.3 13,5 7,8.7" fill="context-stroke" stroke="context-stroke"
+               stroke-width="1.2" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Hollow diamond (UML aggregation) -->
+    <marker id="aggr-diamond" viewBox="0 0 14 10" refX="13" refY="5"
+            markerWidth="10.5" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="1,5 7,1.3 13,5 7,8.7" fill="#FFFFFF" stroke="context-stroke"
+               stroke-width="1.4" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Mandatory One (1..1) -->
+    <marker id="crow-one" viewBox="0 0 16 12" refX="15" refY="6"
+            markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 15 6 M 11.5 1.8 L 11.5 10.2 M 7.5 1.8 L 7.5 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Optional One (0..1) -->
+    <marker id="crow-zero-one" viewBox="0 0 18 12" refX="17" refY="6"
+            markerWidth="12.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 8 6 L 17 6 M 13 1.8 L 13 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="4.8" cy="6" r="3" fill="#FFFFFF" stroke="context-stroke" stroke-width="1.4"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Mandatory Many (1..*) -->
+    <marker id="crow-many" viewBox="0 0 16 12" refX="15" refY="6"
+            markerWidth="11.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 15 6 M 7.5 6 L 15 1.5 M 7.5 6 L 15 10.5 M 6 1.8 L 6 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Optional Many (0..*) -->
+    <marker id="crow-zero-many" viewBox="0 0 18 12" refX="17" refY="6"
+            markerWidth="12.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 8 6 L 17 6 M 9.5 6 L 17 1.5 M 9.5 6 L 17 10.5"
+            fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="4.8" cy="6" r="3" fill="#FFFFFF" stroke="context-stroke" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1380" height="840" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1380" height="46" fill="#002855"/>
+  <rect x="0" y="43" width="1380" height="3" fill="#00629B"/>
+  <text x="22" y="29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">Component &amp; Deployment Diagram 07 - Triển khai Hệ thống &amp; Giao diện Thành phần</text>
+  <text x="1358" y="28" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" fill="#DBEAFE" text-anchor="end">UML 2.5 · Client Browser, Python 3.12 Runtime, Docker PostgreSQL 16 &amp; Cloud APIs</text>
+<g filter="url(#shadow)"><polygon points="20,108 33,95 253,95 253,563 240,576 20,576" fill="#EFF6FF" stroke="none"/></g>
+<polygon points="20,108 33,95 253,95 240,108" fill="#FFFFFF" stroke="#002855" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="240,108 253,95 253,563 240,576" fill="#E2E8F0" stroke="#002855" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="20" y="108" width="220" height="468" fill="#EFF6FF" stroke="#002855" stroke-width="1.6"/>
+<text x="130.0" y="124" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="130.0" dy="0">«device»</tspan></text>
+<text x="130.0" y="141" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.8" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="130.0" dy="0">Client Browser</tspan></text>
+<text x="130.0" y="159" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="130.0" dy="0">Trình duyệt Web (End-User)</tspan></text>
+<line x1="30" y1="177" x2="230" y2="177" stroke="#CBD5E1" stroke-width="1.1"/>
+<g filter="url(#shadow)"><polygon points="360,78 374,64 998,64 998,764 984,778 360,778" fill="#F7F9FC" stroke="none"/></g>
+<polygon points="360,78 374,64 998,64 984,78" fill="#FFFFFF" stroke="#002855" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="984,78 998,64 998,764 984,778" fill="#E2E8F0" stroke="#002855" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="360" y="78" width="624" height="700" fill="#F7F9FC" stroke="#002855" stroke-width="1.6"/>
+<text x="672.0" y="94" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="672.0" dy="0">«device»</tspan></text>
+<text x="672.0" y="111" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.8" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="672.0" dy="0">Local / Docker Host</tspan></text>
+<text x="672.0" y="129" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="672.0" dy="0">Máy chủ triển khai cục bộ (Linux / Docker Compose)</tspan></text>
+<line x1="370" y1="147" x2="974" y2="147" stroke="#CBD5E1" stroke-width="1.1"/>
+<g filter="url(#shadow)"><polygon points="1108,108 1121,95 1361,95 1361,609 1348,622 1108,622" fill="#FFF7ED" stroke="none"/></g>
+<polygon points="1108,108 1121,95 1361,95 1348,108" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="1348,108 1361,95 1361,609 1348,622" fill="#E2E8F0" stroke="#D96B16" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="1108" y="108" width="240" height="514" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6"/>
+<text x="1228.0" y="124" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="1228.0" dy="0">«cloud»</tspan></text>
+<text x="1228.0" y="141" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.8" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="1228.0" dy="0">External Cloud Services</tspan></text>
+<text x="1228.0" y="159" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="1228.0" dy="0">TLS 1.3 · Xác thực API Key</tspan></text>
+<line x1="1118" y1="177" x2="1338" y2="177" stroke="#CBD5E1" stroke-width="1.1"/>
+<g filter="url(#shadow)"><polygon points="378,154 388,144 970,144 970,500 960,510 378,510" fill="#FFFFFF" stroke="none"/></g>
+<polygon points="378,154 388,144 970,144 960,154" fill="#FFFFFF" stroke="#00629B" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="960,154 970,144 970,500 960,510" fill="#E2E8F0" stroke="#00629B" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="378" y="154" width="582" height="356" fill="#FFFFFF" stroke="#00629B" stroke-width="1.6"/>
+<text x="669.0" y="170" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="669.0" dy="0">«executionEnvironment»</tspan></text>
+<text x="669.0" y="187" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.8" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="669.0" dy="0">Python 3.12 Runtime</tspan></text>
+<text x="669.0" y="205" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="669.0" dy="0">Virtualenv (.venv) · SQLAlchemy · Pandas · Scikit-learn · httpx</tspan></text>
+<line x1="388" y1="223" x2="950" y2="223" stroke="#CBD5E1" stroke-width="1.1"/>
+<g filter="url(#shadow)"><polygon points="378,578 388,568 708,568 708,752 698,762 378,762" fill="#F0FDFA" stroke="none"/></g>
+<polygon points="378,578 388,568 708,568 698,578" fill="#FFFFFF" stroke="#007377" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="698,578 708,568 708,752 698,762" fill="#E2E8F0" stroke="#007377" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="378" y="578" width="320" height="184" fill="#F0FDFA" stroke="#007377" stroke-width="1.6"/>
+<text x="538.0" y="594" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="538.0" dy="0">«container»</tspan></text>
+<text x="538.0" y="611" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.8" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="538.0" dy="0">Docker: hf-postgres</tspan></text>
+<text x="538.0" y="629" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="538.0" dy="0">PostgreSQL 16 (127.0.0.1:5432)</tspan></text>
+<line x1="388" y1="647" x2="688" y2="647" stroke="#CBD5E1" stroke-width="1.1"/>
+<g filter="url(#shadow)"><polygon points="720,578 730,568 970,568 970,752 960,762 720,762" fill="#F0FDF4" stroke="none"/></g>
+<polygon points="720,578 730,568 970,568 960,578" fill="#FFFFFF" stroke="#00843D" stroke-width="1.5" stroke-linejoin="round"/>
+<polygon points="960,578 970,568 970,752 960,762" fill="#E2E8F0" stroke="#00843D" stroke-width="1.5" stroke-linejoin="round"/>
+<rect x="720" y="578" width="240" height="184" fill="#F0FDF4" stroke="#00843D" stroke-width="1.6"/>
+<text x="840.0" y="594" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="840.0" dy="0">«artifact»</tspan></text>
+<text x="840.0" y="611" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.8" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="840.0" dy="0">Local Filesystem</tspan></text>
+<text x="840.0" y="629" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="840.0" dy="0">Lưu trữ tệp cục bộ (Read/Write)</tspan></text>
+<line x1="730" y1="647" x2="950" y2="647" stroke="#CBD5E1" stroke-width="1.1"/>
+<g filter="url(#shadow)"><rect x="36" y="188" width="188" height="74" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="36" y="188" width="188" height="74" rx="6" fill="#FFFFFF" stroke="#00629B" stroke-width="1.6"/>
+<rect x="200" y="197" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#00629B" stroke-width="1.3"/><rect x="196" y="200" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#00629B" stroke-width="1.2"/><rect x="196" y="207.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#00629B" stroke-width="1.2"/>
+<text x="126.0" y="212.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="126.0" dy="0">«presentation»</tspan></text>
+<text x="126.0" y="227.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="126.0" dy="0">Streamlit Web UI</tspan></text>
+<text x="126.0" y="244.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="126.0" dy="0">Giao diện 3 trang + Drawers</tspan></text>
+<rect x="36" y="280.0" width="188" height="60" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="130.0" y="303.89" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.0" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="130.0" dy="0">Dashboard</tspan></text>
+<text x="130.0" y="321.05" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" fill="#475569" text-anchor="middle"><tspan x="130.0" dy="0">Tổng quan DQ, xu hướng, Gold Gate</tspan></text>
+<rect x="36" y="350.0" width="188" height="60" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="130.0" y="373.89" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.0" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="130.0" dy="0">Nạp &amp; Harmonize</tspan></text>
+<text x="130.0" y="391.05" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" fill="#475569" text-anchor="middle"><tspan x="130.0" dy="0">Upload CSV/JSONL, Mapping &amp; Dry-run</tspan></text>
+<rect x="36" y="420.0" width="188" height="60" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="130.0" y="443.89" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.0" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="130.0" dy="0">Benchmark</tspan></text>
+<text x="130.0" y="461.05" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" fill="#475569" text-anchor="middle"><tspan x="130.0" dy="0">Đánh giá System-1 / Hybrid / LLM</tspan></text>
+<rect x="36" y="490.0" width="188" height="60" rx="6" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.6"/>
+<text x="130.0" y="513.89" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.0" font-weight="bold" fill="#002855" text-anchor="middle"><tspan x="130.0" dy="0">Drawers Luật &amp; Duyệt</tspan></text>
+<text x="130.0" y="531.05" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" fill="#475569" text-anchor="middle"><tspan x="130.0" dy="0">Bật/tắt 33 luật SQL &amp; Proposal</tspan></text>
+<rect x="20" y="606" width="220" height="172" rx="6" fill="#F7F9FC" stroke="none"/>
+<rect x="20" y="606" width="220" height="28.04" rx="6" fill="#002855" stroke="none"/>
+<rect x="20" y="628.04" width="220" height="6" fill="#002855" stroke="none"/>
+<line x1="20" y1="634.04" x2="240" y2="634.04" stroke="#53565A" stroke-width="1.2800000000000002"/>
+<rect x="20" y="606" width="220" height="172" rx="6" fill="none" stroke="#53565A" stroke-width="1.6"/>
+<text x="130.0" y="623.8" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="130.0" dy="0">Ràng buộc An toàn &amp; Khóa</tspan></text>
+<text x="32" y="677.58" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" fill="#475569" text-anchor="start"><tspan x="32" dy="0">• PostgreSQL chỉ bind 127.0.0.1</tspan><tspan x="32" dy="12.69">• Khóa tư vấn (Advisory Lock):</tspan><tspan x="32" dy="12.69">  482621 (duyệt) &amp; 482622 (đo)</tspan><tspan x="32" dy="12.69">• Không sửa trực tiếp bảng cdm.*</tspan><tspan x="32" dy="12.69">• Dry-run trên bảng tạm pg_temp</tspan><tspan x="32" dy="12.69">• API Key nạp qua biến môi trường</tspan></text>
+<g filter="url(#shadow)"><rect x="394.0" y="222.0" width="250.0" height="74.0" rx="6" fill="#EFF6FF" stroke="none"/></g>
+<rect x="394.0" y="222.0" width="250.0" height="74.0" rx="6" fill="#EFF6FF" stroke="#00629B" stroke-width="1.6"/>
+<rect x="620.0" y="231.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#00629B" stroke-width="1.3"/><rect x="616.0" y="234.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#00629B" stroke-width="1.2"/><rect x="616.0" y="241.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#00629B" stroke-width="1.2"/>
+<text x="515.0" y="246.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="515.0" dy="0">«component»</tspan></text>
+<text x="515.0" y="261.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="515.0" dy="0">Streamlit UI</tspan></text>
+<text x="515.0" y="278.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="515.0" dy="0">apps/review_app.py · apps/views/*</tspan></text>
+<g filter="url(#shadow)"><rect x="692.0" y="222.0" width="252.0" height="74.0" rx="6" fill="#FFF7ED" stroke="none"/></g>
+<rect x="692.0" y="222.0" width="252.0" height="74.0" rx="6" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6"/>
+<rect x="920.0" y="231.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.3"/><rect x="916.0" y="234.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.2"/><rect x="916.0" y="241.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.2"/>
+<text x="814.0" y="246.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="814.0" dy="0">«component»</tspan></text>
+<text x="814.0" y="261.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="814.0" dy="0">Hybrid Harmonization Agent</tspan></text>
+<text x="814.0" y="278.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="814.0" dy="0">agent/harmonizer/* (Sys1 · Solver · Sys2)</tspan></text>
+<g filter="url(#shadow)"><rect x="394.0" y="322.0" width="250.0" height="74.0" rx="6" fill="#F0FDFA" stroke="none"/></g>
+<rect x="394.0" y="322.0" width="250.0" height="74.0" rx="6" fill="#F0FDFA" stroke="#007377" stroke-width="1.6"/>
+<rect x="620.0" y="331.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#007377" stroke-width="1.3"/><rect x="616.0" y="334.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#007377" stroke-width="1.2"/><rect x="616.0" y="341.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#007377" stroke-width="1.2"/>
+<text x="515.0" y="346.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="515.0" dy="0">«component»</tspan></text>
+<text x="515.0" y="361.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="515.0" dy="0">Pipeline &amp; UI Backend</tspan></text>
+<text x="515.0" y="378.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="515.0" dy="0">hf_omop_demo/* (pipeline, ui_backend, gold)</tspan></text>
+<g filter="url(#shadow)"><rect x="692.0" y="322.0" width="252.0" height="74.0" rx="6" fill="#F0FDFA" stroke="none"/></g>
+<rect x="692.0" y="322.0" width="252.0" height="74.0" rx="6" fill="#F0FDFA" stroke="#007377" stroke-width="1.6"/>
+<rect x="920.0" y="331.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#007377" stroke-width="1.3"/><rect x="916.0" y="334.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#007377" stroke-width="1.2"/><rect x="916.0" y="341.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#007377" stroke-width="1.2"/>
+<text x="814.0" y="346.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="814.0" dy="0">«component»</tspan></text>
+<text x="814.0" y="361.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="814.0" dy="0">Proposal &amp; Review Stub</tspan></text>
+<text x="814.0" y="378.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="814.0" dy="0">agent/cdm_stub.py (SQL Preview &amp; Duyệt)</tspan></text>
+<g filter="url(#shadow)"><rect x="394.0" y="420.0" width="550.0" height="74.0" rx="6" fill="#F0FDF4" stroke="none"/></g>
+<rect x="394.0" y="420.0" width="550.0" height="74.0" rx="6" fill="#F0FDF4" stroke="#00843D" stroke-width="1.6"/>
+<rect x="920.0" y="429.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#00843D" stroke-width="1.3"/><rect x="916.0" y="432.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#00843D" stroke-width="1.2"/><rect x="916.0" y="439.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#00843D" stroke-width="1.2"/>
+<text x="665.0" y="444.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="665.0" dy="0">«component»</tspan></text>
+<text x="665.0" y="459.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="665.0" dy="0">SQL Rules (33) &amp; ML Detectors (IQR / PSI / Isolation Forest)</tspan></text>
+<text x="665.0" y="476.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="665.0" dy="0">rules/omop.py (33 luật kiểm định OMOP) · ml/phase3_models.py (thống kê &amp; bất thường)</tspan></text>
+<g filter="url(#shadow)"><rect x="394" y="654" width="288" height="92" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="394" y="654" width="288" height="92" rx="6" fill="#FFFFFF" stroke="#007377" stroke-width="1.6"/>
+<rect x="658" y="663" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#007377" stroke-width="1.3"/><rect x="654" y="666" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#007377" stroke-width="1.2"/><rect x="654" y="673.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#007377" stroke-width="1.2"/>
+<text x="534.0" y="680.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="534.0" dy="0">«database»</tspan></text>
+<text x="534.0" y="695.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="534.0" dy="0">hfregistry</tspan></text>
+<text x="534.0" y="712.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="534.0" dy="0">Schemas: bronze · cdm (OMOP 5.4)</tspan><tspan x="534.0" dy="13.65">analytics · gold · dq_config</tspan></text>
+<rect x="735" y="652" width="210" height="44" rx="5" fill="#FFFFFF" stroke="#00843D" stroke-width="1.6"/>
+<text x="840.0" y="667.78" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.8" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="840.0" dy="0">outputs/runs/</tspan></text>
+<text x="840.0" y="684.93" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.5" fill="#475569" text-anchor="middle"><tspan x="840.0" dy="0">Parquet, JSONL, Benchmark CSV</tspan></text>
+<rect x="735" y="706" width="210" height="44" rx="5" fill="#FFFFFF" stroke="#00843D" stroke-width="1.6"/>
+<text x="840.0" y="721.78" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.8" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="840.0" dy="0">rules/rule_catalog.csv</tspan></text>
+<text x="840.0" y="738.93" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.5" fill="#475569" text-anchor="middle"><tspan x="840.0" dy="0">Danh mục 33 luật SQL &amp; mức độ</tspan></text>
+<g filter="url(#shadow)"><rect x="1122.0" y="188.0" width="212.0" height="126.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1122.0" y="188.0" width="212.0" height="126.0" rx="6" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.6"/>
+<rect x="1310.0" y="197.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.3"/><rect x="1306.0" y="200.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.2"/><rect x="1306.0" y="207.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.2"/>
+<text x="1224.0" y="224.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="1224.0" dy="0">«service»</tspan></text>
+<text x="1224.0" y="239.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1224.0" dy="0">Liquid AI Decision API</tspan></text>
+<text x="1224.0" y="256.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="1224.0" dy="0">System-1 · d1.3-ultra</tspan><tspan x="1224.0" dy="13.65">/decisions/v1/systemone</tspan><tspan x="1224.0" dy="13.65">Chấm xác suất ánh xạ cột</tspan></text>
+<g filter="url(#shadow)"><rect x="1122.0" y="344.0" width="212.0" height="126.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1122.0" y="344.0" width="212.0" height="126.0" rx="6" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.6"/>
+<rect x="1310.0" y="353.0" width="14" height="18" rx="1.2" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.3"/><rect x="1306.0" y="356.0" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.2"/><rect x="1306.0" y="363.5" width="7" height="4" rx="0.8" fill="#FFFFFF" stroke="#D96B16" stroke-width="1.2"/>
+<text x="1224.0" y="380.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" font-style="italic" fill="#475569" text-anchor="middle"><tspan x="1224.0" dy="0">«service»</tspan></text>
+<text x="1224.0" y="395.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1224.0" dy="0">Google AI Studio API</tspan></text>
+<text x="1224.0" y="412.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" fill="#475569" text-anchor="middle"><tspan x="1224.0" dy="0">System-2 · gemini-3.5-flash-lite</tspan><tspan x="1224.0" dy="13.65">:generateContent (JSON)</tspan><tspan x="1224.0" dy="13.65">Giải quyết cột mơ hồ</tspan></text>
+<rect x="1122" y="498" width="212" height="102" rx="6" fill="#FFFFFF" stroke="#53565A" stroke-width="1.6" stroke-dasharray="6,4"/>
+<text x="1228.0" y="530.56" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1228.0" dy="0">Backend Dự phòng (Tùy chọn)</tspan></text>
+<text x="1134" y="547.35" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.3" fill="#475569" text-anchor="start"><tspan x="1134" dy="0">• Kaggle HTTP (/v1/decide, d1-2B)</tspan><tspan x="1134" dy="12.28">• OpenAI-Compatible (vLLM / FPT)</tspan><tspan x="1134" dy="12.28">• Heuristic Offline (không cần mạng)</tspan></text>
+<path d="M 224 232 L 394 232" fill="none" stroke="#00629B" stroke-width="1.7" marker-start="url(#arrow-solid)" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="251.64" y="190.91" width="108.71" height="26.18" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="306" y="201.33" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.2" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="306" dy="0">HTTP / WebSocket</tspan><tspan x="306" dy="11.78">(cổng 8501)</tspan></text>
+<path d="M 644.0 259 L 692.0 259" fill="none" stroke="#007377" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrow-open)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 519 296.0 L 519 322.0" fill="none" stroke="#007377" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrow-open)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 644.0 359 L 692.0 359" fill="none" stroke="#007377" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrow-open)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 519 396.0 L 519 420.0" fill="none" stroke="#007377" stroke-width="1.5" stroke-dasharray="6,4" marker-end="url(#arrow-open)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 460 510 L 460 568" fill="none" stroke="#007377" stroke-width="1.7" marker-start="url(#arrow-solid)" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="388.83" y="531.7" width="142.33" height="14.6" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="460" y="542.29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" font-weight="bold" fill="#007377" text-anchor="middle"><tspan x="460" dy="0">SQLAlchemy / psycopg2</tspan></text>
+<path d="M 626 510 L 626 568" fill="none" stroke="#00629B" stroke-width="1.65" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="569.19" y="531.75" width="113.61" height="14.5" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="626" y="542.25" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.3" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="626" dy="0">COPY FROM STDIN</tspan></text>
+<path d="M 840 510 L 840 568" fill="none" stroke="#00843D" stroke-width="1.65" stroke-dasharray="6,4" marker-start="url(#arrow-solid)" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="787.09" y="531.7" width="105.82" height="14.6" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="840" y="542.29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" font-weight="bold" fill="#00843D" text-anchor="middle"><tspan x="840" dy="0">Parquet / CSV I/O</tspan></text>
+<path d="M 944.0 246 L 1122.0 246" fill="none" stroke="#D96B16" stroke-width="1.75" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="996.72" y="209.03" width="112.56" height="25.95" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="1053" y="219.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.1" font-weight="bold" fill="#D96B16" text-anchor="middle"><tspan x="1053" dy="0">HTTPS REST JSON</tspan><tspan x="1053" dy="11.65">(System-1)</tspan></text>
+<path d="M 944.0 274 L 1047.0 274.0 Q 1053 274 1053.0 280.0 L 1053.0 401.0 Q 1053 407 1059.0 407.0 L 1122.0 407" fill="none" stroke="#D96B16" stroke-width="1.75" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="996.72" y="341.03" width="112.56" height="25.95" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="1053" y="351.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.1" font-weight="bold" fill="#D96B16" text-anchor="middle"><tspan x="1053" dy="0">HTTPS REST JSON</tspan><tspan x="1053" dy="11.65">(System-2 LLM)</tspan></text>
+<rect x="20.0" y="794" width="1340.0" height="36.0" rx="6" fill="#F7F9FC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="34.0" y="816" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.6" font-weight="bold" fill="#002855" text-anchor="start"><tspan x="34.0" dy="0">Chú giải Triển khai UML 2.5:</tspan></text>
+<path d="M 225 812.0 L 282 812.0" fill="none" stroke="#00629B" stroke-width="1.55" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="292" y="816" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.1" fill="#0F172A" text-anchor="start"><tspan x="292" dy="0">Giao tiếp mạng / CSDL (TCP/HTTP/SQL)</tspan></text>
+<path d="M 560 812.0 L 617 812.0" fill="none" stroke="#D96B16" stroke-width="1.55" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="627" y="816" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.1" fill="#0F172A" text-anchor="start"><tspan x="627" dy="0">Gọi API ngoài (HTTPS REST JSON)</tspan></text>
+<path d="M 855 812.0 L 912 812.0" fill="none" stroke="#007377" stroke-width="1.55" stroke-dasharray="6,4" marker-end="url(#arrow-open)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="922" y="816" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.1" fill="#0F172A" text-anchor="start"><tspan x="922" dy="0">Phụ thuộc nội bộ giữa thành phần</tspan></text>
+<path d="M 1140 812.0 L 1197 812.0" fill="none" stroke="#00843D" stroke-width="1.55" stroke-dasharray="6,4" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1207" y="816" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.1" fill="#0F172A" text-anchor="start"><tspan x="1207" dy="0">Đọc / Ghi tệp cục bộ</tspan></text>
+</svg>

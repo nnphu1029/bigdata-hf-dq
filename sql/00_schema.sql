@@ -285,3 +285,21 @@ CREATE TABLE IF NOT EXISTS analytics.harmonization_run (
     status VARCHAR(20) NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+CREATE TABLE IF NOT EXISTS analytics.event_log (
+    id BIGSERIAL PRIMARY KEY,
+    ts TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    level VARCHAR(16) NOT NULL DEFAULT 'INFO',
+    source VARCHAR(40) NOT NULL DEFAULT 'ui',
+    run_id VARCHAR(36),
+    message TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS ix_event_log_ts
+    ON analytics.event_log (ts DESC, id DESC);
+
+CREATE TABLE IF NOT EXISTS analytics.rule_override (
+    rule_id VARCHAR(100) PRIMARY KEY,
+    enabled BOOLEAN NOT NULL,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);

@@ -1,0 +1,621 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1520" height="1020" viewBox="0 0 1520 1020" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif">
+  <defs>
+    <!-- Soft drop shadow ONLY applied to unstroked background fills -->
+    <filter id="shadow" x="-10%" y="-10%" width="124%" height="128%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/>
+      <feOffset in="blur" dx="0" dy="1.8" result="offsetBlur"/>
+      <feComponentTransfer in="offsetBlur" result="fadedBlur">
+        <feFuncA type="linear" slope="0.10"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="fadedBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Solid filled arrowhead (synchronous message / control flow / directed association) -->
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.4 L 9 5 L 0.5 8.6 z" fill="context-stroke"/>
+    </marker>
+
+    <!-- Open V arrowhead (dependency / include / extend / async / return message) -->
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1.2 1.4 L 9 5 L 1.2 8.6" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Hollow triangle arrowhead (UML generalization / realization) -->
+    <marker id="arrow-inherit" viewBox="0 0 12 11" refX="10.5" refY="5.5"
+            markerWidth="9.5" markerHeight="9" orient="auto-start-reverse">
+      <polygon points="1,1.2 10.5,5.5 1,9.8" fill="#FFFFFF" stroke="context-stroke"
+               stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Filled diamond (UML composition) -->
+    <marker id="comp-diamond" viewBox="0 0 14 10" refX="13" refY="5"
+            markerWidth="10.5" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="1,5 7,1.3 13,5 7,8.7" fill="context-stroke" stroke="context-stroke"
+               stroke-width="1.2" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Hollow diamond (UML aggregation) -->
+    <marker id="aggr-diamond" viewBox="0 0 14 10" refX="13" refY="5"
+            markerWidth="10.5" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="1,5 7,1.3 13,5 7,8.7" fill="#FFFFFF" stroke="context-stroke"
+               stroke-width="1.4" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Mandatory One (1..1) -->
+    <marker id="crow-one" viewBox="0 0 16 12" refX="15" refY="6"
+            markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 15 6 M 11.5 1.8 L 11.5 10.2 M 7.5 1.8 L 7.5 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Optional One (0..1) -->
+    <marker id="crow-zero-one" viewBox="0 0 18 12" refX="17" refY="6"
+            markerWidth="12.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 8 6 L 17 6 M 13 1.8 L 13 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="4.8" cy="6" r="3" fill="#FFFFFF" stroke="context-stroke" stroke-width="1.4"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Mandatory Many (1..*) -->
+    <marker id="crow-many" viewBox="0 0 16 12" refX="15" refY="6"
+            markerWidth="11.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 15 6 M 7.5 6 L 15 1.5 M 7.5 6 L 15 10.5 M 6 1.8 L 6 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Optional Many (0..*) -->
+    <marker id="crow-zero-many" viewBox="0 0 18 12" refX="17" refY="6"
+            markerWidth="12.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 8 6 L 17 6 M 9.5 6 L 17 1.5 M 9.5 6 L 17 10.5"
+            fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="4.8" cy="6" r="3" fill="#FFFFFF" stroke="context-stroke" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1520" height="1020" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1520" height="46" fill="#002855"/>
+  <rect x="0" y="43" width="1520" height="3" fill="#00629B"/>
+  <text x="22" y="29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">Entity-Relationship Diagram 06 - Lược đồ Dữ liệu Medallion (PostgreSQL 16)</text>
+  <text x="1498" y="28" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" fill="#DBEAFE" text-anchor="end">Bronze -&gt; OMOP CDM 5.4 (Silver) -&gt; Analytics &amp; Governance -&gt; Gold Release</text>
+<rect x="16" y="58.0" width="244" height="904.0" rx="8" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.5"/>
+<rect x="16" y="58.0" width="244" height="40.0" rx="8" fill="#D96B16" stroke="none"/>
+<rect x="16" y="90.0" width="244" height="8" fill="#D96B16" stroke="none"/>
+<text x="138.0" y="75.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="138.0" dy="0">1. Tầng Bronze (Thô)</tspan></text>
+<text x="138.0" y="90.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#F1F5F9" text-anchor="middle"><tspan x="138.0" dy="0">bronze.* · Nhật ký nạp nguồn</tspan></text>
+<rect x="290" y="58.0" width="312" height="904.0" rx="8" fill="#EFF6FF" stroke="#00629B" stroke-width="1.5"/>
+<rect x="290" y="58.0" width="312" height="40.0" rx="8" fill="#00629B" stroke="none"/>
+<rect x="290" y="90.0" width="312" height="8" fill="#00629B" stroke="none"/>
+<text x="446.0" y="75.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="446.0" dy="0">2. Tầng Silver - OMOP CDM 5.4</tspan></text>
+<text x="446.0" y="90.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#F1F5F9" text-anchor="middle"><tspan x="446.0" dy="0">cdm.* (4 bảng lâm sàng chuẩn hóa)</tspan></text>
+<rect x="640" y="58.0" width="566" height="904.0" rx="8" fill="#F0FDFA" stroke="#007377" stroke-width="1.5"/>
+<rect x="640" y="58.0" width="566" height="40.0" rx="8" fill="#007377" stroke="none"/>
+<rect x="640" y="90.0" width="566" height="8" fill="#007377" stroke="none"/>
+<text x="923.0" y="75.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="923.0" dy="0">3. Tầng Analytics &amp; Quản trị DQ</tspan></text>
+<text x="923.0" y="90.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#F1F5F9" text-anchor="middle"><tspan x="923.0" dy="0">analytics.* (Lịch sử chạy, lỗi, đề xuất, luật &amp; log)</tspan></text>
+<rect x="1238" y="58.0" width="266" height="904.0" rx="8" fill="#F0FDF4" stroke="#00843D" stroke-width="1.5"/>
+<rect x="1238" y="58.0" width="266" height="40.0" rx="8" fill="#00843D" stroke="none"/>
+<rect x="1238" y="90.0" width="266" height="8" fill="#00843D" stroke="none"/>
+<text x="1371.0" y="75.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.0" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1371.0" dy="0">4. Tầng Gold (Phát hành)</tspan></text>
+<text x="1371.0" y="90.0" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#F1F5F9" text-anchor="middle"><tspan x="1371.0" dy="0">gold.* (Bản chụp đạt ngưỡng DQ)</tspan></text>
+<path d="M 249.0 166.0 L 275 166.0 L 275 164.0 L 318.0 164.0" fill="none" stroke="#D96B16" stroke-width="1.6" stroke-dasharray="6,4" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="257.09" y="138.7" width="35.82" height="14.6" rx="4" fill="#FFFFFF" stroke="none"/><text x="275" y="149.29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" font-weight="bold" fill="#D96B16" text-anchor="middle"><tspan x="275" dy="0">ETL</tspan></text>
+<path d="M 138.0 249.0 L 138.0 213.0" fill="none" stroke="#53565A" stroke-width="1.35" stroke-dasharray="6,4" marker-end="url(#arrow-open)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="144.08" y="223.8" width="55.85" height="14.4" rx="4" fill="#FFFFFF" stroke="none"/><text x="172.0" y="234.22" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.2" fill="#0F172A" text-anchor="middle"><tspan x="172.0" dy="0">ghi nhận</tspan></text>
+<path d="M 318.0 162.0 L 307.0 162.0 Q 303.0 162.0 303.0 166.0 L 303.0 749.5 Q 303.0 753.5 307.0 753.5 L 318.0 753.5" fill="none" stroke="#00629B" stroke-width="1.6" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 303.0 361.0 L 318.0 361.0" fill="none" stroke="#00629B" stroke-width="1.6" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 303.0 548.0 L 318.0 548.0" fill="none" stroke="#00629B" stroke-width="1.6" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 590.0 162.0 L 616.0 162.0 Q 621 162.0 621.0 167.0 L 621.0 365.0 Q 621 370.0 626.0 370.0 L 652.0 370.0" fill="none" stroke="#00629B" stroke-width="1.5" stroke-dasharray="6,4" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="590.73" y="258.9" width="60.54" height="14.2" rx="4" fill="#FFFFFF" stroke="none"/><text x="621" y="269.15" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.0" fill="#00629B" text-anchor="middle"><tspan x="621" dy="0">person_id</tspan></text>
+<path d="M 779.0 254.0 L 779.0 288.0" fill="none" stroke="#007377" stroke-width="1.6" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 906.0 172.0 L 944.0 172.0" fill="none" stroke="#007377" stroke-width="1.6" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 925.0 172.0 L 925.0 690.0 Q 925.0 694.0 929.0 694.0 L 944.0 694.0" fill="none" stroke="#007377" stroke-width="1.55" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 925.0 534.0 L 944.0 534.0" fill="none" stroke="#007377" stroke-width="1.55" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 925.0 694.0 L 925.0 822.0 Q 925.0 826.0 921.0 826.0 L 906.0 826.0" fill="none" stroke="#53565A" stroke-width="1.45" stroke-dasharray="6,4" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1069.0 272.0 L 1069.0 306.0" fill="none" stroke="#007377" stroke-width="1.6" marker-start="url(#crow-one)" marker-end="url(#crow-zero-one)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 876.0 122.0 L 876.0 113.0 Q 876.0 108 881.0 108.0 L 1217.0 108.0 Q 1222 108 1222.0 113.0 L 1222.0 167.0 Q 1222 172.0 1227.0 172.0 L 1260.0 172.0" fill="none" stroke="#00843D" stroke-width="1.65" marker-start="url(#crow-one)" marker-end="url(#crow-zero-one)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1034.27" y="100.65" width="67.45" height="14.7" rx="4" fill="#FFFFFF" stroke="none"/><text x="1068" y="111.33" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" fill="#00843D" text-anchor="middle"><tspan x="1068" dy="0">Gold Gate</tspan></text>
+<path d="M 1260.0 218.0 L 1252.0 218.0 Q 1248.0 218.0 1248.0 222.0 L 1248.0 694.0 Q 1248.0 698.0 1252.0 698.0 L 1260.0 698.0" fill="none" stroke="#00843D" stroke-width="1.6" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1248.0 326.0 L 1260.0 326.0" fill="none" stroke="#00843D" stroke-width="1.6" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1248.0 450.0 L 1260.0 450.0" fill="none" stroke="#00843D" stroke-width="1.6" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1248.0 574.0 L 1260.0 574.0" fill="none" stroke="#00843D" stroke-width="1.6" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="27.0" y="114.0" width="222.0" height="99.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="27.0" y="114.0" width="222.0" height="99.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="27.0" y="114.0" width="222.0" height="32.0" rx="6" fill="#53565A" stroke="none"/>
+<rect x="27.0" y="140.0" width="222.0" height="6" fill="#53565A" stroke="none"/>
+<text x="138.0" y="135.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="138.0" dy="0">bronze.raw_source</tspan></text>
+<line x1="27.0" y1="146.0" x2="249.0" y2="146.0" stroke="#53565A" stroke-width="1.3"/>
+<rect x="35.0" y="154.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="48.0" y="164.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="48.0" dy="0">PK</tspan></text>
+<text x="71.0" y="165.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">row_id (ctid)</tspan></text>
+<text x="239.0" y="165.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">TID</tspan></text>
+<rect x="28.0" y="170.0" width="220.0" height="19.0" fill="#F7F9FC" stroke="none"/>
+<text x="71.0" y="184.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">col_1 .. col_N</tspan></text>
+<text x="239.0" y="184.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">TEXT</tspan></text>
+<text x="71.0" y="203.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">(schema động)</tspan></text>
+<text x="239.0" y="203.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">CSV/JSONL</tspan></text>
+<rect x="27.0" y="114.0" width="222.0" height="99.0" rx="6" fill="none" stroke="#53565A" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="27.0" y="249.0" width="222.0" height="156.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="27.0" y="249.0" width="222.0" height="156.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="27.0" y="249.0" width="222.0" height="32.0" rx="6" fill="#D96B16" stroke="none"/>
+<rect x="27.0" y="275.0" width="222.0" height="6" fill="#D96B16" stroke="none"/>
+<text x="138.0" y="270.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="138.0" dy="0">analytics.source_upload</tspan></text>
+<line x1="27.0" y1="281.0" x2="249.0" y2="281.0" stroke="#D96B16" stroke-width="1.3"/>
+<rect x="35.0" y="289.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="48.0" y="299.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="48.0" dy="0">PK</tspan></text>
+<text x="71.0" y="300.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">upload_id</tspan></text>
+<text x="239.0" y="300.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="28.0" y="305.0" width="220.0" height="19.0" fill="#F7F9FC" stroke="none"/>
+<text x="71.0" y="319.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">source_name</tspan></text>
+<text x="239.0" y="319.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">TEXT</tspan></text>
+<text x="71.0" y="338.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">target_table</tspan></text>
+<text x="239.0" y="338.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">TEXT</tspan></text>
+<rect x="28.0" y="343.0" width="220.0" height="19.0" fill="#F7F9FC" stroke="none"/>
+<text x="71.0" y="357.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">row_count</tspan></text>
+<text x="239.0" y="357.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">BIGINT</tspan></text>
+<text x="71.0" y="376.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">column_count</tspan></text>
+<text x="239.0" y="376.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">INT</tspan></text>
+<rect x="28.0" y="381.0" width="220.0" height="19.0" fill="#F7F9FC" stroke="none"/>
+<text x="71.0" y="395.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">uploaded_at</tspan></text>
+<text x="239.0" y="395.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">TIMESTAMPTZ</tspan></text>
+<rect x="27.0" y="249.0" width="222.0" height="156.0" rx="6" fill="none" stroke="#D96B16" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="27.0" y="439.0" width="222.0" height="80.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="27.0" y="439.0" width="222.0" height="80.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="27.0" y="439.0" width="222.0" height="32.0" rx="6" fill="#D96B16" stroke="none"/>
+<rect x="27.0" y="465.0" width="222.0" height="6" fill="#D96B16" stroke="none"/>
+<text x="138.0" y="460.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="138.0" dy="0">analytics.bronze_demo_load</tspan></text>
+<line x1="27.0" y1="471.0" x2="249.0" y2="471.0" stroke="#D96B16" stroke-width="1.3"/>
+<rect x="35.0" y="479.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="48.0" y="489.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="48.0" dy="0">PK</tspan></text>
+<text x="71.0" y="490.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">singleton</tspan></text>
+<text x="239.0" y="490.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">BOOLEAN</tspan></text>
+<rect x="28.0" y="495.0" width="220.0" height="19.0" fill="#F7F9FC" stroke="none"/>
+<text x="71.0" y="509.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="71.0" dy="0">revision</tspan></text>
+<text x="239.0" y="509.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="239.0" dy="0">TEXT</tspan></text>
+<rect x="27.0" y="439.0" width="222.0" height="80.0" rx="6" fill="none" stroke="#D96B16" stroke-width="1.6"/>
+<rect x="27.0" y="563.0" width="222.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="27.0" y="563.0" width="222.0" height="28.0" rx="6" fill="#53565A" stroke="none"/>
+<rect x="27.0" y="585.0" width="222.0" height="6" fill="#53565A" stroke="none"/>
+<line x1="27.0" y1="591.0" x2="249.0" y2="591.0" stroke="#53565A" stroke-width="1.2800000000000002"/>
+<rect x="27.0" y="563.0" width="222.0" height="132.0" rx="6" fill="none" stroke="#53565A" stroke-width="1.6"/>
+<text x="138.0" y="580.71" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.6" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="138.0" dy="0">Schema phụ trợ: dq_config.*</tspan></text>
+<text x="39.0" y="620.68" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.5" fill="#475569" text-anchor="start"><tspan x="39.0" dy="0">• measurement_definition</tspan><tspan x="39.0" dy="12.83">  (danh mục chỉ số IQR/PSI/IF)</tspan><tspan x="39.0" dy="12.83">• measurement_unit_map</tspan><tspan x="39.0" dy="12.83">  (quy đổi đơn vị chuẩn hóa)</tspan><tspan x="39.0" dy="12.83">• 33 luật SQL: rule_catalog.csv</tspan></text>
+<g filter="url(#shadow)"><rect x="318.0" y="112.0" width="272.0" height="153.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="318.0" y="112.0" width="272.0" height="153.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="318.0" y="112.0" width="272.0" height="32.0" rx="6" fill="#00629B" stroke="none"/>
+<rect x="318.0" y="138.0" width="272.0" height="6" fill="#00629B" stroke="none"/>
+<text x="454.0" y="133.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="454.0" dy="0">cdm.person</tspan></text>
+<line x1="318.0" y1="144.0" x2="590.0" y2="144.0" stroke="#00629B" stroke-width="1.3"/>
+<rect x="326.0" y="152.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="339.0" y="162.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="339.0" dy="0">PK</tspan></text>
+<text x="362.0" y="163.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">person_id</tspan></text>
+<text x="580.0" y="163.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="167.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="181.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">gender_concept_id</tspan></text>
+<text x="580.0" y="181.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<text x="362.0" y="200.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">year_of_birth</tspan></text>
+<text x="580.0" y="200.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="204.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="218.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">care_site_id</tspan></text>
+<text x="580.0" y="218.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<text x="362.0" y="237.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">person_source_value</tspan></text>
+<text x="580.0" y="237.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">VARCHAR</tspan></text>
+<rect x="319.0" y="241.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="255.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">gender_source_value</tspan></text>
+<text x="580.0" y="255.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">VARCHAR</tspan></text>
+<rect x="318.0" y="112.0" width="272.0" height="153.0" rx="6" fill="none" stroke="#00629B" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="318.0" y="299.0" width="272.0" height="153.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="318.0" y="299.0" width="272.0" height="153.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="318.0" y="299.0" width="272.0" height="32.0" rx="6" fill="#00629B" stroke="none"/>
+<rect x="318.0" y="325.0" width="272.0" height="6" fill="#00629B" stroke="none"/>
+<text x="454.0" y="320.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="454.0" dy="0">cdm.condition_occurrence</tspan></text>
+<line x1="318.0" y1="331.0" x2="590.0" y2="331.0" stroke="#00629B" stroke-width="1.3"/>
+<rect x="326.0" y="339.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="339.0" y="349.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="339.0" dy="0">PK</tspan></text>
+<text x="362.0" y="350.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">condition_occurrence_id</tspan></text>
+<text x="580.0" y="350.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="354.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<rect x="326.0" y="357.5" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="339.0" y="368.1" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="339.0" dy="0">FK</tspan></text>
+<text x="362.0" y="368.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">person_id</tspan></text>
+<text x="580.0" y="368.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<text x="362.0" y="387.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">condition_concept_id</tspan></text>
+<text x="580.0" y="387.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="391.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="405.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">condition_start_date</tspan></text>
+<text x="580.0" y="405.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DATE</tspan></text>
+<text x="362.0" y="424.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">condition_end_date</tspan></text>
+<text x="580.0" y="424.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DATE</tspan></text>
+<rect x="319.0" y="428.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="442.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">condition_source_value</tspan></text>
+<text x="580.0" y="442.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">VARCHAR</tspan></text>
+<rect x="318.0" y="299.0" width="272.0" height="153.0" rx="6" fill="none" stroke="#00629B" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="318.0" y="486.0" width="272.0" height="171.5" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="318.0" y="486.0" width="272.0" height="171.5" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="318.0" y="486.0" width="272.0" height="32.0" rx="6" fill="#00629B" stroke="none"/>
+<rect x="318.0" y="512.0" width="272.0" height="6" fill="#00629B" stroke="none"/>
+<text x="454.0" y="507.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="454.0" dy="0">cdm.measurement</tspan></text>
+<line x1="318.0" y1="518.0" x2="590.0" y2="518.0" stroke="#00629B" stroke-width="1.3"/>
+<rect x="326.0" y="526.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="339.0" y="536.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="339.0" dy="0">PK</tspan></text>
+<text x="362.0" y="537.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">measurement_id</tspan></text>
+<text x="580.0" y="537.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="541.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<rect x="326.0" y="544.5" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="339.0" y="555.1" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="339.0" dy="0">FK</tspan></text>
+<text x="362.0" y="555.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">person_id</tspan></text>
+<text x="580.0" y="555.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<text x="362.0" y="574.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">measurement_concept_id</tspan></text>
+<text x="580.0" y="574.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="578.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="592.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">measurement_date</tspan></text>
+<text x="580.0" y="592.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DATE</tspan></text>
+<text x="362.0" y="611.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">value_as_number</tspan></text>
+<text x="580.0" y="611.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DOUBLE</tspan></text>
+<rect x="319.0" y="615.5" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="629.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">unit_source_value</tspan></text>
+<text x="580.0" y="629.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">VARCHAR</tspan></text>
+<text x="362.0" y="648.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">range_low / range_high</tspan></text>
+<text x="580.0" y="648.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DOUBLE</tspan></text>
+<rect x="318.0" y="486.0" width="272.0" height="171.5" rx="6" fill="none" stroke="#00629B" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="318.0" y="691.5" width="272.0" height="171.5" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="318.0" y="691.5" width="272.0" height="171.5" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="318.0" y="691.5" width="272.0" height="32.0" rx="6" fill="#00629B" stroke="none"/>
+<rect x="318.0" y="717.5" width="272.0" height="6" fill="#00629B" stroke="none"/>
+<text x="454.0" y="712.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="454.0" dy="0">cdm.drug_exposure</tspan></text>
+<line x1="318.0" y1="723.5" x2="590.0" y2="723.5" stroke="#00629B" stroke-width="1.3"/>
+<rect x="326.0" y="731.5" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="339.0" y="742.1" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="339.0" dy="0">PK</tspan></text>
+<text x="362.0" y="742.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">drug_exposure_id</tspan></text>
+<text x="580.0" y="742.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="747.0" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<rect x="326.0" y="750.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="339.0" y="760.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="339.0" dy="0">FK</tspan></text>
+<text x="362.0" y="761.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">person_id</tspan></text>
+<text x="580.0" y="761.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<text x="362.0" y="779.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">drug_concept_id</tspan></text>
+<text x="580.0" y="779.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<rect x="319.0" y="784.0" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="798.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">drug_exposure_start_date</tspan></text>
+<text x="580.0" y="798.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DATE</tspan></text>
+<text x="362.0" y="816.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">drug_exposure_end_date</tspan></text>
+<text x="580.0" y="816.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">DATE</tspan></text>
+<rect x="319.0" y="821.0" width="270.0" height="18.5" fill="#F7F9FC" stroke="none"/>
+<text x="362.0" y="835.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">days_supply / refills</tspan></text>
+<text x="580.0" y="835.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">INT</tspan></text>
+<text x="362.0" y="853.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="362.0" dy="0">drug_source_value</tspan></text>
+<text x="580.0" y="853.5" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="580.0" dy="0">VARCHAR</tspan></text>
+<rect x="318.0" y="691.5" width="272.0" height="171.5" rx="6" fill="none" stroke="#00629B" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="652.0" y="122.0" width="254.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="652.0" y="122.0" width="254.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="652.0" y="122.0" width="254.0" height="32.0" rx="6" fill="#002855" stroke="none"/>
+<rect x="652.0" y="148.0" width="254.0" height="6" fill="#002855" stroke="none"/>
+<text x="779.0" y="143.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="779.0" dy="0">analytics.dq_run</tspan></text>
+<line x1="652.0" y1="154.0" x2="906.0" y2="154.0" stroke="#002855" stroke-width="1.3"/>
+<rect x="660.0" y="162.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="673.0" y="172.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="673.0" dy="0">PK</tspan></text>
+<text x="696.0" y="173.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">run_id</tspan></text>
+<text x="896.0" y="173.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="653.0" y="177.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="191.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">status</tspan></text>
+<text x="896.0" y="191.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(20)</tspan></text>
+<text x="696.0" y="209.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">started_at</tspan></text>
+<text x="896.0" y="209.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TIMESTAMPTZ</tspan></text>
+<rect x="653.0" y="213.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="227.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">finished_at</tspan></text>
+<text x="896.0" y="227.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TIMESTAMPTZ</tspan></text>
+<text x="696.0" y="245.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">summary_json</tspan></text>
+<text x="896.0" y="245.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TEXT</tspan></text>
+<rect x="652.0" y="122.0" width="254.0" height="132.0" rx="6" fill="none" stroke="#002855" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="652.0" y="288.0" width="254.0" height="186.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="652.0" y="288.0" width="254.0" height="186.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="652.0" y="288.0" width="254.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="652.0" y="314.0" width="254.0" height="6" fill="#007377" stroke="none"/>
+<text x="779.0" y="309.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="779.0" dy="0">analytics.issue_detail</tspan></text>
+<line x1="652.0" y1="320.0" x2="906.0" y2="320.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="660.0" y="328.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="678.0" y="338.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="678.0" dy="0">PK,FK</tspan></text>
+<text x="696.0" y="339.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">run_id</tspan></text>
+<text x="896.0" y="339.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="653.0" y="343.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="660.0" y="346.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="673.0" y="356.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="673.0" dy="0">PK</tspan></text>
+<text x="696.0" y="357.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">issue_id</tspan></text>
+<text x="896.0" y="357.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(40)</tspan></text>
+<rect x="660.0" y="364.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="673.0" y="374.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="673.0" dy="0">FK</tspan></text>
+<text x="696.0" y="375.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">person_id</tspan></text>
+<text x="896.0" y="375.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">BIGINT</tspan></text>
+<rect x="653.0" y="379.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="393.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">rule_id</tspan></text>
+<text x="896.0" y="393.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(100)</tspan></text>
+<text x="696.0" y="411.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">severity</tspan></text>
+<text x="896.0" y="411.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(20)</tspan></text>
+<rect x="653.0" y="415.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="429.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">table_name</tspan></text>
+<text x="896.0" y="429.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(80)</tspan></text>
+<text x="696.0" y="447.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">record_id</tspan></text>
+<text x="896.0" y="447.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(100)</tspan></text>
+<rect x="653.0" y="451.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="465.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">evidence_json</tspan></text>
+<text x="896.0" y="465.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TEXT</tspan></text>
+<rect x="652.0" y="288.0" width="254.0" height="186.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="652.0" y="508.0" width="254.0" height="168.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="652.0" y="508.0" width="254.0" height="168.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="652.0" y="508.0" width="254.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="652.0" y="534.0" width="254.0" height="6" fill="#007377" stroke="none"/>
+<text x="779.0" y="529.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="779.0" dy="0">analytics.harmonization_run</tspan></text>
+<line x1="652.0" y1="540.0" x2="906.0" y2="540.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="660.0" y="548.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="673.0" y="558.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="673.0" dy="0">PK</tspan></text>
+<text x="696.0" y="559.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">harmonization_id</tspan></text>
+<text x="896.0" y="559.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="653.0" y="563.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="577.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">mode</tspan></text>
+<text x="896.0" y="577.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(30)</tspan></text>
+<text x="696.0" y="595.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">system1_backend</tspan></text>
+<text x="896.0" y="595.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(80)</tspan></text>
+<rect x="653.0" y="599.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="613.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">system2_backend</tspan></text>
+<text x="896.0" y="613.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(80)</tspan></text>
+<text x="696.0" y="631.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">mapping_spec_json</tspan></text>
+<text x="896.0" y="631.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TEXT</tspan></text>
+<rect x="653.0" y="635.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="649.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">cdm_counts_json</tspan></text>
+<text x="896.0" y="649.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TEXT</tspan></text>
+<text x="696.0" y="667.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">status</tspan></text>
+<text x="896.0" y="667.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(20)</tspan></text>
+<rect x="652.0" y="508.0" width="254.0" height="168.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="652.0" y="710.0" width="254.0" height="150.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="652.0" y="710.0" width="254.0" height="150.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="652.0" y="710.0" width="254.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="652.0" y="736.0" width="254.0" height="6" fill="#007377" stroke="none"/>
+<text x="779.0" y="731.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="779.0" dy="0">analytics.event_log</tspan></text>
+<line x1="652.0" y1="742.0" x2="906.0" y2="742.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="660.0" y="750.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="673.0" y="760.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="673.0" dy="0">PK</tspan></text>
+<text x="696.0" y="761.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">id</tspan></text>
+<text x="896.0" y="761.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">BIGSERIAL</tspan></text>
+<rect x="653.0" y="765.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="779.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">ts</tspan></text>
+<text x="896.0" y="779.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TIMESTAMPTZ</tspan></text>
+<text x="696.0" y="797.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">level</tspan></text>
+<text x="896.0" y="797.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(16)</tspan></text>
+<rect x="653.0" y="801.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="815.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">source</tspan></text>
+<text x="896.0" y="815.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(40)</tspan></text>
+<rect x="660.0" y="822.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="673.0" y="832.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="673.0" dy="0">FK</tspan></text>
+<text x="696.0" y="833.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">run_id</tspan></text>
+<text x="896.0" y="833.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="653.0" y="837.0" width="252.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="696.0" y="851.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="696.0" dy="0">message</tspan></text>
+<text x="896.0" y="851.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="896.0" dy="0">TEXT</tspan></text>
+<rect x="652.0" y="710.0" width="254.0" height="150.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="944.0" y="122.0" width="250.0" height="150.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="944.0" y="122.0" width="250.0" height="150.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="944.0" y="122.0" width="250.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="944.0" y="148.0" width="250.0" height="6" fill="#007377" stroke="none"/>
+<text x="1069.0" y="143.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1069.0" dy="0">analytics.issue_group</tspan></text>
+<line x1="944.0" y1="154.0" x2="1194.0" y2="154.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="952.0" y="162.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="970.0" y="172.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="970.0" dy="0">PK,FK</tspan></text>
+<text x="988.0" y="173.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">run_id</tspan></text>
+<text x="1184.0" y="173.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="945.0" y="177.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="952.0" y="180.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="965.0" y="190.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="965.0" dy="0">PK</tspan></text>
+<text x="988.0" y="191.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">group_id</tspan></text>
+<text x="1184.0" y="191.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(40)</tspan></text>
+<text x="988.0" y="209.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">rule_id</tspan></text>
+<text x="1184.0" y="209.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(100)</tspan></text>
+<rect x="945.0" y="213.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="227.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">severity</tspan></text>
+<text x="1184.0" y="227.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(20)</tspan></text>
+<text x="988.0" y="245.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">issue_count</tspan></text>
+<text x="1184.0" y="245.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">INT</tspan></text>
+<rect x="945.0" y="249.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="263.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">person_count</tspan></text>
+<text x="1184.0" y="263.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">INT</tspan></text>
+<rect x="944.0" y="122.0" width="250.0" height="150.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="944.0" y="306.0" width="250.0" height="150.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="944.0" y="306.0" width="250.0" height="150.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="944.0" y="306.0" width="250.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="944.0" y="332.0" width="250.0" height="6" fill="#007377" stroke="none"/>
+<text x="1069.0" y="327.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1069.0" dy="0">analytics.cdm_proposal</tspan></text>
+<line x1="944.0" y1="338.0" x2="1194.0" y2="338.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="952.0" y="346.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="970.0" y="356.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="970.0" dy="0">PK,FK</tspan></text>
+<text x="988.0" y="357.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">run_id</tspan></text>
+<text x="1184.0" y="357.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="945.0" y="361.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="952.0" y="364.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="970.0" y="374.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="970.0" dy="0">PK,FK</tspan></text>
+<text x="988.0" y="375.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">group_id</tspan></text>
+<text x="1184.0" y="375.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(40)</tspan></text>
+<text x="988.0" y="393.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">status</tspan></text>
+<text x="1184.0" y="393.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">TEXT</tspan></text>
+<rect x="945.0" y="397.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="411.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">reviewer</tspan></text>
+<text x="1184.0" y="411.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">TEXT</tspan></text>
+<text x="988.0" y="429.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">sql_preview</tspan></text>
+<text x="1184.0" y="429.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">TEXT</tspan></text>
+<rect x="945.0" y="433.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="447.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">reviewed_at</tspan></text>
+<text x="1184.0" y="447.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">TIMESTAMPTZ</tspan></text>
+<rect x="944.0" y="306.0" width="250.0" height="150.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="944.0" y="484.0" width="250.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="944.0" y="484.0" width="250.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="944.0" y="484.0" width="250.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="944.0" y="510.0" width="250.0" height="6" fill="#007377" stroke="none"/>
+<text x="1069.0" y="505.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1069.0" dy="0">analytics.rule_run_summary</tspan></text>
+<line x1="944.0" y1="516.0" x2="1194.0" y2="516.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="952.0" y="524.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="970.0" y="534.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="970.0" dy="0">PK,FK</tspan></text>
+<text x="988.0" y="535.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">run_id</tspan></text>
+<text x="1184.0" y="535.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="945.0" y="539.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="952.0" y="542.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="965.0" y="552.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="965.0" dy="0">PK</tspan></text>
+<text x="988.0" y="553.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">rule_id</tspan></text>
+<text x="1184.0" y="553.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(100)</tspan></text>
+<text x="988.0" y="571.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">enabled</tspan></text>
+<text x="1184.0" y="571.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">BOOLEAN</tspan></text>
+<rect x="945.0" y="575.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="589.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">issue_count</tspan></text>
+<text x="1184.0" y="589.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">BIGINT</tspan></text>
+<text x="988.0" y="607.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">duration_ms</tspan></text>
+<text x="1184.0" y="607.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">DOUBLE</tspan></text>
+<rect x="944.0" y="484.0" width="250.0" height="132.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="944.0" y="644.0" width="250.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="944.0" y="644.0" width="250.0" height="132.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="944.0" y="644.0" width="250.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="944.0" y="670.0" width="250.0" height="6" fill="#007377" stroke="none"/>
+<text x="1069.0" y="665.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1069.0" dy="0">analytics.quality_metric</tspan></text>
+<line x1="944.0" y1="676.0" x2="1194.0" y2="676.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="952.0" y="684.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="970.0" y="694.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="970.0" dy="0">PK,FK</tspan></text>
+<text x="988.0" y="695.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">run_id</tspan></text>
+<text x="1184.0" y="695.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="945.0" y="699.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="952.0" y="702.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="965.0" y="712.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="965.0" dy="0">PK</tspan></text>
+<text x="988.0" y="713.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">table_name</tspan></text>
+<text x="1184.0" y="713.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(80)</tspan></text>
+<rect x="952.0" y="720.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="965.0" y="730.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="965.0" dy="0">PK</tspan></text>
+<text x="988.0" y="731.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">field_name</tspan></text>
+<text x="1184.0" y="731.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(80)</tspan></text>
+<rect x="945.0" y="735.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="749.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">row_count</tspan></text>
+<text x="1184.0" y="749.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">BIGINT</tspan></text>
+<text x="988.0" y="767.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">missing_rate</tspan></text>
+<text x="1184.0" y="767.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">DOUBLE</tspan></text>
+<rect x="944.0" y="644.0" width="250.0" height="132.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="944.0" y="804.0" width="250.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="944.0" y="804.0" width="250.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="944.0" y="804.0" width="250.0" height="32.0" rx="6" fill="#007377" stroke="none"/>
+<rect x="944.0" y="830.0" width="250.0" height="6" fill="#007377" stroke="none"/>
+<text x="1069.0" y="825.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1069.0" dy="0">analytics.rule_override</tspan></text>
+<line x1="944.0" y1="836.0" x2="1194.0" y2="836.0" stroke="#007377" stroke-width="1.3"/>
+<rect x="952.0" y="844.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="965.0" y="854.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="965.0" dy="0">PK</tspan></text>
+<text x="988.0" y="855.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">rule_id</tspan></text>
+<text x="1184.0" y="855.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">VARCHAR(100)</tspan></text>
+<rect x="945.0" y="859.0" width="248.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="988.0" y="873.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">enabled</tspan></text>
+<text x="1184.0" y="873.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">BOOLEAN</tspan></text>
+<text x="988.0" y="891.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="988.0" dy="0">updated_at</tspan></text>
+<text x="1184.0" y="891.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1184.0" dy="0">TIMESTAMPTZ</tspan></text>
+<rect x="944.0" y="804.0" width="250.0" height="96.0" rx="6" fill="none" stroke="#007377" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="1260.0" y="122.0" width="234.0" height="114.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1260.0" y="122.0" width="234.0" height="114.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="1260.0" y="122.0" width="234.0" height="32.0" rx="6" fill="#00843D" stroke="none"/>
+<rect x="1260.0" y="148.0" width="234.0" height="6" fill="#00843D" stroke="none"/>
+<text x="1377.0" y="143.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1377.0" dy="0">gold.omop_release</tspan></text>
+<line x1="1260.0" y1="154.0" x2="1494.0" y2="154.0" stroke="#00843D" stroke-width="1.3"/>
+<rect x="1268.0" y="162.0" width="36.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="1286.0" y="172.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="1286.0" dy="0">PK,FK</tspan></text>
+<text x="1304.0" y="173.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">run_id</tspan></text>
+<text x="1484.0" y="173.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="1261.0" y="177.0" width="232.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="1304.0" y="191.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">released_at</tspan></text>
+<text x="1484.0" y="191.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">TIMESTAMPTZ</tspan></text>
+<text x="1304.0" y="209.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">threshold</tspan></text>
+<text x="1484.0" y="209.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">INT</tspan></text>
+<rect x="1261.0" y="213.0" width="232.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<text x="1304.0" y="227.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">person_count</tspan></text>
+<text x="1484.0" y="227.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">INT</tspan></text>
+<rect x="1260.0" y="122.0" width="234.0" height="114.0" rx="6" fill="none" stroke="#00843D" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="1260.0" y="280.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1260.0" y="280.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="1260.0" y="280.0" width="234.0" height="32.0" rx="6" fill="#00843D" stroke="none"/>
+<rect x="1260.0" y="306.0" width="234.0" height="6" fill="#00843D" stroke="none"/>
+<text x="1377.0" y="301.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1377.0" dy="0">gold.omop_person</tspan></text>
+<line x1="1260.0" y1="312.0" x2="1494.0" y2="312.0" stroke="#00843D" stroke-width="1.3"/>
+<rect x="1268.0" y="320.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="1281.0" y="330.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="1281.0" dy="0">FK</tspan></text>
+<text x="1304.0" y="331.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">release_run_id</tspan></text>
+<text x="1484.0" y="331.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="1261.0" y="335.0" width="232.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="1268.0" y="338.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="1281.0" y="348.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="1281.0" dy="0">PK</tspan></text>
+<text x="1304.0" y="349.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">person_id</tspan></text>
+<text x="1484.0" y="349.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">INT</tspan></text>
+<text x="1304.0" y="367.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">gender, yob, ...</tspan></text>
+<text x="1484.0" y="367.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">snapshot</tspan></text>
+<rect x="1260.0" y="280.0" width="234.0" height="96.0" rx="6" fill="none" stroke="#00843D" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="1260.0" y="404.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1260.0" y="404.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="1260.0" y="404.0" width="234.0" height="32.0" rx="6" fill="#00843D" stroke="none"/>
+<rect x="1260.0" y="430.0" width="234.0" height="6" fill="#00843D" stroke="none"/>
+<text x="1377.0" y="425.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1377.0" dy="0">gold.omop_condition_occurrence</tspan></text>
+<line x1="1260.0" y1="436.0" x2="1494.0" y2="436.0" stroke="#00843D" stroke-width="1.3"/>
+<rect x="1268.0" y="444.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="1281.0" y="454.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="1281.0" dy="0">FK</tspan></text>
+<text x="1304.0" y="455.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">release_run_id</tspan></text>
+<text x="1484.0" y="455.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="1261.0" y="459.0" width="232.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="1268.0" y="462.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="1281.0" y="472.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="1281.0" dy="0">PK</tspan></text>
+<text x="1304.0" y="473.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">condition_occ_id</tspan></text>
+<text x="1484.0" y="473.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">INT</tspan></text>
+<text x="1304.0" y="491.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">person_id, icd, ...</tspan></text>
+<text x="1484.0" y="491.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">snapshot</tspan></text>
+<rect x="1260.0" y="404.0" width="234.0" height="96.0" rx="6" fill="none" stroke="#00843D" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="1260.0" y="528.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1260.0" y="528.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="1260.0" y="528.0" width="234.0" height="32.0" rx="6" fill="#00843D" stroke="none"/>
+<rect x="1260.0" y="554.0" width="234.0" height="6" fill="#00843D" stroke="none"/>
+<text x="1377.0" y="549.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1377.0" dy="0">gold.omop_measurement</tspan></text>
+<line x1="1260.0" y1="560.0" x2="1494.0" y2="560.0" stroke="#00843D" stroke-width="1.3"/>
+<rect x="1268.0" y="568.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="1281.0" y="578.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="1281.0" dy="0">FK</tspan></text>
+<text x="1304.0" y="579.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">release_run_id</tspan></text>
+<text x="1484.0" y="579.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="1261.0" y="583.0" width="232.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="1268.0" y="586.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="1281.0" y="596.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="1281.0" dy="0">PK</tspan></text>
+<text x="1304.0" y="597.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">measurement_id</tspan></text>
+<text x="1484.0" y="597.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">INT</tspan></text>
+<text x="1304.0" y="615.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">person_id, val, ...</tspan></text>
+<text x="1484.0" y="615.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">snapshot</tspan></text>
+<rect x="1260.0" y="528.0" width="234.0" height="96.0" rx="6" fill="none" stroke="#00843D" stroke-width="1.6"/>
+<g filter="url(#shadow)"><rect x="1260.0" y="652.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1260.0" y="652.0" width="234.0" height="96.0" rx="6" fill="#FFFFFF" stroke="none"/>
+<rect x="1260.0" y="652.0" width="234.0" height="32.0" rx="6" fill="#00843D" stroke="none"/>
+<rect x="1260.0" y="678.0" width="234.0" height="6" fill="#00843D" stroke="none"/>
+<text x="1377.0" y="673.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="11.8" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1377.0" dy="0">gold.omop_drug_exposure</tspan></text>
+<line x1="1260.0" y1="684.0" x2="1494.0" y2="684.0" stroke="#00843D" stroke-width="1.3"/>
+<rect x="1268.0" y="692.0" width="26.0" height="14.5" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/>
+<text x="1281.0" y="702.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="1281.0" dy="0">FK</tspan></text>
+<text x="1304.0" y="703.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">release_run_id</tspan></text>
+<text x="1484.0" y="703.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">VARCHAR(36)</tspan></text>
+<rect x="1261.0" y="707.0" width="232.0" height="18.0" fill="#F7F9FC" stroke="none"/>
+<rect x="1268.0" y="710.0" width="26.0" height="14.5" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/>
+<text x="1281.0" y="720.6" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="8.6" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="1281.0" dy="0">PK</tspan></text>
+<text x="1304.0" y="721.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" font-weight="bold" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">drug_exposure_id</tspan></text>
+<text x="1484.0" y="721.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">INT</tspan></text>
+<text x="1304.0" y="739.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="10.4" fill="#0F172A" text-anchor="start"><tspan x="1304.0" dy="0">person_id, drug, ...</tspan></text>
+<text x="1484.0" y="739.0" font-family="'DejaVu Sans Mono', 'Liberation Mono', monospace" font-size="9.6" fill="#475569" text-anchor="end"><tspan x="1484.0" dy="0">snapshot</tspan></text>
+<rect x="1260.0" y="652.0" width="234.0" height="96.0" rx="6" fill="none" stroke="#00843D" stroke-width="1.6"/>
+<rect x="1260.0" y="774.0" width="234.0" height="84" rx="6" fill="#FFFFFF" stroke="#00843D" stroke-width="1.6"/>
+<text x="1377.0" y="797.18" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.5" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1377.0" dy="0">Bản chụp Gold bất biến</tspan></text>
+<text x="1377.0" y="814.2" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.5" fill="#475569" text-anchor="middle"><tspan x="1377.0" dy="0">Chỉ phát hành bệnh nhân sạch</tspan><tspan x="1377.0" dy="12.54">(không còn lỗi mức REVIEW/HIGH)</tspan><tspan x="1377.0" dy="12.54">khi tỷ lệ đạt &gt;= ngưỡng cấu hình.</tspan></text>
+<rect x="16.0" y="974" width="1488.0" height="36.0" rx="6" fill="#F7F9FC" stroke="#CBD5E1" stroke-width="1.2"/>
+<text x="30.0" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.6" font-weight="bold" fill="#002855" text-anchor="start"><tspan x="30.0" dy="0">Chú giải Crow&#x27;s Foot:</tspan></text>
+<path d="M 178 992.0 L 240 992.0" fill="none" stroke="#00629B" stroke-width="1.55" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="250" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" fill="#0F172A" text-anchor="start"><tspan x="250" dy="0">1 : 0..* (Khóa ngoại FK)</tspan></text>
+<path d="M 430 992.0 L 492 992.0" fill="none" stroke="#007377" stroke-width="1.55" marker-start="url(#crow-one)" marker-end="url(#crow-zero-one)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="502" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" fill="#0F172A" text-anchor="start"><tspan x="502" dy="0">1 : 0..1 (Đề xuất / Phát hành)</tspan></text>
+<path d="M 715 992.0 L 777 992.0" fill="none" stroke="#53565A" stroke-width="1.55" stroke-dasharray="6,4" marker-start="url(#crow-one)" marker-end="url(#crow-zero-many)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="787" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" fill="#0F172A" text-anchor="start"><tspan x="787" dy="0">Liên kết logic / tùy chọn</tspan></text>
+<path d="M 985 992.0 L 1047 992.0" fill="none" stroke="#D96B16" stroke-width="1.55" stroke-dasharray="6,4" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="1057" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" fill="#0F172A" text-anchor="start"><tspan x="1057" dy="0">Luồng ETL / Snapshot</tspan></text>
+<rect x="1225" y="984" width="26" height="15" rx="3" fill="#FEF3C7" stroke="#F59E0B" stroke-width="0.9"/><text x="1238" y="995" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="8.8" font-weight="bold" fill="#B45309" text-anchor="middle"><tspan x="1238" dy="0">PK</tspan></text><text x="1258" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" fill="#0F172A" text-anchor="start"><tspan x="1258" dy="0">Khóa chính</tspan></text><rect x="1348" y="984" width="26" height="15" rx="3" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="0.9"/><text x="1361" y="995" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="8.8" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="1361" dy="0">FK</tspan></text><text x="1381" y="996" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" fill="#0F172A" text-anchor="start"><tspan x="1381" dy="0">Khóa ngoại</tspan></text>
+</svg>

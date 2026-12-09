@@ -1,0 +1,223 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1340" height="860" viewBox="0 0 1340 860" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif">
+  <defs>
+    <!-- Soft drop shadow ONLY applied to unstroked background fills -->
+    <filter id="shadow" x="-10%" y="-10%" width="124%" height="128%">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/>
+      <feOffset in="blur" dx="0" dy="1.8" result="offsetBlur"/>
+      <feComponentTransfer in="offsetBlur" result="fadedBlur">
+        <feFuncA type="linear" slope="0.10"/>
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="fadedBlur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Solid filled arrowhead (synchronous message / control flow / directed association) -->
+    <marker id="arrow-solid" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="7.5" markerHeight="7.5" orient="auto-start-reverse">
+      <path d="M 0.5 1.4 L 9 5 L 0.5 8.6 z" fill="context-stroke"/>
+    </marker>
+
+    <!-- Open V arrowhead (dependency / include / extend / async / return message) -->
+    <marker id="arrow-open" viewBox="0 0 10 10" refX="9" refY="5"
+            markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 1.2 1.4 L 9 5 L 1.2 8.6" fill="none" stroke="context-stroke"
+            stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Hollow triangle arrowhead (UML generalization / realization) -->
+    <marker id="arrow-inherit" viewBox="0 0 12 11" refX="10.5" refY="5.5"
+            markerWidth="9.5" markerHeight="9" orient="auto-start-reverse">
+      <polygon points="1,1.2 10.5,5.5 1,9.8" fill="#FFFFFF" stroke="context-stroke"
+               stroke-width="1.5" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Filled diamond (UML composition) -->
+    <marker id="comp-diamond" viewBox="0 0 14 10" refX="13" refY="5"
+            markerWidth="10.5" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="1,5 7,1.3 13,5 7,8.7" fill="context-stroke" stroke="context-stroke"
+               stroke-width="1.2" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- Hollow diamond (UML aggregation) -->
+    <marker id="aggr-diamond" viewBox="0 0 14 10" refX="13" refY="5"
+            markerWidth="10.5" markerHeight="8" orient="auto-start-reverse">
+      <polygon points="1,5 7,1.3 13,5 7,8.7" fill="#FFFFFF" stroke="context-stroke"
+               stroke-width="1.4" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Mandatory One (1..1) -->
+    <marker id="crow-one" viewBox="0 0 16 12" refX="15" refY="6"
+            markerWidth="11" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 15 6 M 11.5 1.8 L 11.5 10.2 M 7.5 1.8 L 7.5 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Optional One (0..1) -->
+    <marker id="crow-zero-one" viewBox="0 0 18 12" refX="17" refY="6"
+            markerWidth="12.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 8 6 L 17 6 M 13 1.8 L 13 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="4.8" cy="6" r="3" fill="#FFFFFF" stroke="context-stroke" stroke-width="1.4"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Mandatory Many (1..*) -->
+    <marker id="crow-many" viewBox="0 0 16 12" refX="15" refY="6"
+            markerWidth="11.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 0 6 L 15 6 M 7.5 6 L 15 1.5 M 7.5 6 L 15 10.5 M 6 1.8 L 6 10.2"
+            fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+
+    <!-- ERD Crow's Foot: Optional Many (0..*) -->
+    <marker id="crow-zero-many" viewBox="0 0 18 12" refX="17" refY="6"
+            markerWidth="12.5" markerHeight="9" orient="auto-start-reverse">
+      <path d="M 8 6 L 17 6 M 9.5 6 L 17 1.5 M 9.5 6 L 17 10.5"
+            fill="none" stroke="context-stroke" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="4.8" cy="6" r="3" fill="#FFFFFF" stroke="context-stroke" stroke-width="1.4"/>
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="1340" height="860" fill="#FFFFFF"/>
+  <rect x="0" y="0" width="1340" height="46" fill="#002855"/>
+  <rect x="0" y="43" width="1340" height="3" fill="#00629B"/>
+  <text x="22" y="29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="15.5" font-weight="bold" fill="#FFFFFF">Sơ đồ Hoạt động Liên làn (UML 2.5 Activity Swimlane) - Quy trình E2E từ Bảng phẳng đến Cổng Gold</text>
+  <text x="1318" y="28" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" fill="#DBEAFE" text-anchor="end">4 Làn trách nhiệm · Xử lý song song &amp; Duyệt vòng lặp HITL</text>
+<rect x="18" y="56" width="286" height="786" fill="#F7F9FC" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="18" y="56" width="286" height="40" fill="#002855" stroke="#002855" stroke-width="1.2"/>
+<text x="161.0" y="80.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="161.0" dy="0">Data Engineer / Steward</tspan></text>
+<rect x="304" y="56" width="336" height="786" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="304" y="56" width="336" height="40" fill="#00629B" stroke="#00629B" stroke-width="1.2"/>
+<text x="472.0" y="80.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="472.0" dy="0">Streamlit UI (3 Trang &amp; Ngăn kéo)</tspan></text>
+<rect x="640" y="56" width="374" height="786" fill="#F7F9FC" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="640" y="56" width="374" height="40" fill="#007377" stroke="#007377" stroke-width="1.2"/>
+<text x="827.0" y="80.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="827.0" dy="0">Harmonization &amp; DQ Engine</tspan></text>
+<rect x="1014" y="56" width="308" height="786" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.4"/>
+<rect x="1014" y="56" width="308" height="40" fill="#00843D" stroke="#00843D" stroke-width="1.2"/>
+<text x="1168.0" y="80.5" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="12.2" font-weight="bold" fill="#FFFFFF" text-anchor="middle"><tspan x="1168.0" dy="0">PostgreSQL (Medallion) &amp; Gold</tspan></text>
+<circle cx="161" cy="118" r="9.5" fill="#002855" stroke="none"/>
+<path d="M 161 128 L 161 150" fill="none" stroke="#002855" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="38" y="150" width="246" height="48" rx="12" fill="#FFFFFF" stroke="none"/></g>
+<rect x="38" y="150" width="246" height="48" rx="12" fill="#FFFFFF" stroke="#002855" stroke-width="1.6"/>
+<text x="161.0" y="167.6" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.6" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="161.0" dy="0">Chọn nguồn dữ liệu phẳng</tspan></text>
+<text x="161.0" y="185.56" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.0" fill="#475569" text-anchor="middle"><tspan x="161.0" dy="0">Tệp thực tế hoặc Preset giả lập</tspan></text>
+<path d="M 284 174 L 319 174" fill="none" stroke="#002855" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><polygon points="355,153 391,174 355,195 319,174" fill="#FFF7ED" stroke="none"/></g>
+<polygon points="355,153 391,174 355,195 319,174" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="355" y="177.57" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="355" dy="0">Nguồn?</tspan></text>
+<path d="M 355 153 L 355.0 139.0 Q 355 134 360.0 134.0 L 426 134" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="357.11" y="126.6" width="59.79" height="14.8" rx="4" fill="#FFFFFF" stroke="none"/><text x="387" y="137.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="387" dy="0">[Upload]</tspan></text>
+<g filter="url(#shadow)"><rect x="426" y="112" width="194" height="44" rx="11" fill="#EFF6FF" stroke="none"/></g>
+<rect x="426" y="112" width="194" height="44" rx="11" fill="#EFF6FF" stroke="#00629B" stroke-width="1.6"/>
+<text x="523.0" y="127.69" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.0" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="523.0" dy="0">Tải bảng phẳng bệnh viện</tspan></text>
+<text x="523.0" y="145.1" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.7" fill="#475569" text-anchor="middle"><tspan x="523.0" dy="0">Đọc tệp CSV / JSONL</tspan></text>
+<path d="M 355 195 L 355.0 207.0 Q 355 212 360.0 212.0 L 426 212" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="359.01" y="204.6" width="55.99" height="14.8" rx="4" fill="#FFFFFF" stroke="none"/><text x="387" y="215.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" font-weight="bold" fill="#00629B" text-anchor="middle"><tspan x="387" dy="0">[Preset]</tspan></text>
+<g filter="url(#shadow)"><rect x="426" y="190" width="194" height="44" rx="11" fill="#EFF6FF" stroke="none"/></g>
+<rect x="426" y="190" width="194" height="44" rx="11" fill="#EFF6FF" stroke="#00629B" stroke-width="1.6"/>
+<text x="523.0" y="205.69" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.0" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="523.0" dy="0">Sinh nguồn giả lập</tspan></text>
+<text x="523.0" y="223.1" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.7" fill="#475569" text-anchor="middle"><tspan x="523.0" dy="0">6 kịch bản &amp; tiêm lỗi GT</tspan></text>
+<path d="M 620 134 L 645.0 134.0 Q 650 134 650.0 139.0 L 650.0 160.0 Q 650 165 655.0 165.0 L 666 165" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 620 212 L 645.0 212.0 Q 650 212 650.0 207.0 L 650.0 188.0 Q 650 183 655.0 183.0 L 666 183" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="666" y="150" width="322" height="48" rx="12" fill="#F0FDFA" stroke="none"/></g>
+<rect x="666" y="150" width="322" height="48" rx="12" fill="#F0FDFA" stroke="#007377" stroke-width="1.6"/>
+<text x="827.0" y="167.65" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="827.0" dy="0">Điều phối Nạp &amp; Lập hồ sơ O(1)</tspan></text>
+<text x="827.0" y="185.47" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.9" fill="#475569" text-anchor="middle"><tspan x="827.0" dy="0">Lấy mẫu K = 1.000 dòng + Gợi ý cặp cột</tspan></text>
+<path d="M 988 174 L 1034 174" fill="none" stroke="#00843D" stroke-width="1.5" marker-start="url(#arrow-solid)" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="1034" y="150" width="268" height="48" rx="12" fill="#F0FDF4" stroke="none"/></g>
+<rect x="1034" y="150" width="268" height="48" rx="12" fill="#F0FDF4" stroke="#00843D" stroke-width="1.6"/>
+<text x="1168.0" y="167.63" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.4" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1168.0" dy="0">Lưu &amp; Đọc bronze.raw_source</tspan></text>
+<text x="1168.0" y="185.41" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.9" fill="#475569" text-anchor="middle"><tspan x="1168.0" dy="0">PostgreSQL COPY + source_upload</tspan></text>
+<path d="M 827 198 L 827 242" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="666" y="242" width="322" height="50" rx="12" fill="#EFF6FF" stroke="none"/></g>
+<rect x="666" y="242" width="322" height="50" rx="12" fill="#EFF6FF" stroke="#00629B" stroke-width="1.6"/>
+<text x="827.0" y="260.72" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="827.0" dy="0">Chấm điểm System-1 &amp; ConstraintSolver</tspan></text>
+<text x="827.0" y="278.45" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#475569" text-anchor="middle"><tspan x="827.0" dy="0">Hungarian (-log p) + Kiểm tra ràng buộc cặp cột</tspan></text>
+<path d="M 732 292 L 732 314" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><polygon points="732,314 810,344 732,374 654,344" fill="#FFF7ED" stroke="none"/></g>
+<polygon points="732,314 810,344 732,374 654,344" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="732" y="341.48" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.7" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="732" dy="0">p &gt;= 0.80 &amp;</tspan><tspan x="732" dy="11.83">biên &gt;= 0.20?</tspan></text>
+<path d="M 810 344 L 834 344" fill="none" stroke="#D96B16" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="789.89" y="302.75" width="52.22" height="14.5" rx="4" fill="#FFFFFF" stroke="none"/><text x="816" y="313.25" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.3" font-weight="bold" fill="#D96B16" text-anchor="middle"><tspan x="816" dy="0">[Mơ hồ]</tspan></text>
+<g filter="url(#shadow)"><rect x="834" y="318" width="168" height="52" rx="11" fill="#FFF7ED" stroke="none"/></g>
+<rect x="834" y="318" width="168" height="52" rx="11" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6"/>
+<text x="918.0" y="337.85" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.8" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="918.0" dy="0">Escalate Gemini LLM</tspan></text>
+<text x="918.0" y="354.91" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" fill="#475569" text-anchor="middle"><tspan x="918.0" dy="0">System-2 + Hậu kiểm khe</tspan></text>
+<polygon points="732,397 743,408 732,419 721,408" fill="#FFFFFF" stroke="#007377" stroke-width="1.6" stroke-linejoin="round"/>
+<path d="M 732 374 L 732 397" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="647.08" y="377.7" width="73.84" height="14.6" rx="4" fill="#FFFFFF" stroke="none"/><text x="684" y="388.29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" font-weight="bold" fill="#007377" text-anchor="middle"><tspan x="684" dy="0">[Đạt chuẩn]</tspan></text>
+<path d="M 918 370 L 918.0 403.0 Q 918 408 913.0 408.0 L 743 408" fill="none" stroke="#D96B16" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 721 408 L 618 408" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="326" y="384" width="292" height="48" rx="12" fill="#FFFFFF" stroke="none"/></g>
+<rect x="326" y="384" width="292" height="48" rx="12" fill="#FFFFFF" stroke="#00629B" stroke-width="1.6"/>
+<text x="472.0" y="401.72" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="472.0" dy="0">Duyệt &amp; Chỉnh sửa Mapping (HITL)</tspan></text>
+<text x="472.0" y="419.45" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#475569" text-anchor="middle"><tspan x="472.0" dy="0">Bảng ánh xạ, đơn vị, ngày &amp; đối chiếu GT</tspan></text>
+<g filter="url(#shadow)"><rect x="38" y="384" width="246" height="48" rx="12" fill="#FFFFFF" stroke="none"/></g>
+<rect x="38" y="384" width="246" height="48" rx="12" fill="#FFFFFF" stroke="#002855" stroke-width="1.6"/>
+<text x="161.0" y="401.65" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="161.0" dy="0">Rà soát &amp; Phê duyệt Ánh xạ</tspan></text>
+<text x="161.0" y="419.47" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.9" fill="#475569" text-anchor="middle"><tspan x="161.0" dy="0">Hiệu chỉnh khe OMOP nếu cần</tspan></text>
+<path d="M 284 408 L 326 408" fill="none" stroke="#002855" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 472 432 L 472 449" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><polygon points="472,449 524,470 472,491 420,470" fill="#FFF7ED" stroke="none"/></g>
+<polygon points="472,449 524,470 472,491 420,470" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="472" y="473.61" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.3" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="472" dy="0">Hợp lệ?</tspan></text>
+<path d="M 420 470 L 166.0 470.0 Q 161 470 161.0 465.0 L 161 432" fill="none" stroke="#C62828" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="261.42" y="462.6" width="85.16" height="14.8" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="304" y="473.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" font-weight="bold" fill="#C62828" text-anchor="middle"><tspan x="304" dy="0">[Chưa hợp lệ]</tspan></text>
+<path d="M 524 470 L 666 470" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="566.44" y="462.6" width="57.12" height="14.8" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="595" y="473.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" font-weight="bold" fill="#007377" text-anchor="middle"><tspan x="595" dy="0">[Hợp lệ]</tspan></text>
+<g filter="url(#shadow)"><rect x="666" y="446" width="322" height="48" rx="12" fill="#F0FDFA" stroke="none"/></g>
+<rect x="666" y="446" width="322" height="48" rx="12" fill="#F0FDFA" stroke="#007377" stroke-width="1.6"/>
+<text x="827.0" y="463.72" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.5" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="827.0" dy="0">Dry-run (pg_temp) &amp; Biên dịch SQL</tspan></text>
+<text x="827.0" y="481.45" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#475569" text-anchor="middle"><tspan x="827.0" dy="0">200 dòng thử cô lập -&gt; Bảo toàn tín hiệu lỗi</tspan></text>
+<path d="M 988 470 L 1034 470" fill="none" stroke="#00843D" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="1034" y="444" width="268" height="52" rx="12" fill="#F0FDF4" stroke="none"/></g>
+<rect x="1034" y="444" width="268" height="52" rx="12" fill="#F0FDF4" stroke="#00843D" stroke-width="1.6"/>
+<text x="1168.0" y="463.7" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.4" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1168.0" dy="0">Nạp 4 bảng chuẩn cdm.*</tspan></text>
+<text x="1168.0" y="481.39" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#475569" text-anchor="middle"><tspan x="1168.0" dy="0">person, condition, measurement, drug</tspan></text>
+<path d="M 1168 496 L 1168.0 508.0 Q 1168 513 1163.0 513.0 L 832.0 513.0 Q 827 513 827.0 518.0 L 827 528" fill="none" stroke="#002855" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="430" y="528" width="560" height="6" rx="2.5" fill="#002855" stroke="none"/>
+<path d="M 472 534 L 472 558" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="326" y="558" width="292" height="64" rx="12" fill="#EFF6FF" stroke="none"/></g>
+<rect x="326" y="558" width="292" height="64" rx="12" fill="#EFF6FF" stroke="#00629B" stroke-width="1.6"/>
+<text x="472.0" y="577.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.4" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="472.0" dy="0">Dashboard &amp; Nhật ký động (Live 3s)</tspan></text>
+<text x="472.0" y="594.97" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.7" fill="#475569" text-anchor="middle"><tspan x="472.0" dy="0">Truy vấn SELECT analytics.event_log mỗi 3s</tspan><tspan x="472.0" dy="12.8">Cập nhật Stepper 6 bước &amp; 5 thẻ KPI</tspan></text>
+<path d="M 472 622 L 472 650" fill="none" stroke="#00629B" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 827 534 L 827 556" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="666" y="556" width="322" height="68" rx="12" fill="#F0FDFA" stroke="none"/></g>
+<rect x="666" y="556" width="322" height="68" rx="12" fill="#F0FDFA" stroke="#007377" stroke-width="1.6"/>
+<text x="827.0" y="577.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.4" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="827.0" dy="0">Luồng Kiểm định DQ nền (Async)</tspan></text>
+<text x="827.0" y="594.97" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.7" fill="#475569" text-anchor="middle"><tspan x="827.0" dy="0">Hợp nhất rule_override + 33 Luật SQL + Đơn vị</tspan><tspan x="827.0" dy="12.8">Chạy IQR / PSI / Isolation Forest &amp; Sinh đề xuất</tspan></text>
+<path d="M 988 590 L 1034 590" fill="none" stroke="#00843D" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="1034" y="558" width="268" height="64" rx="12" fill="#FFFFFF" stroke="none"/></g>
+<rect x="1034" y="558" width="268" height="64" rx="12" fill="#FFFFFF" stroke="#00843D" stroke-width="1.6"/>
+<text x="1168.0" y="577.48" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.3" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1168.0" dy="0">Lưu kết quả &amp; Nhật ký analytics.*</tspan></text>
+<text x="1168.0" y="594.95" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" fill="#475569" text-anchor="middle"><tspan x="1168.0" dy="0">dq_run, issue_detail, cdm_proposal,</tspan><tspan x="1168.0" dy="12.67">rule_run_summary &amp; INSERT event_log</tspan></text>
+<path d="M 827 624 L 827 650" fill="none" stroke="#007377" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 1168 622 L 1168.0 633.0 Q 1168 638 1163.0 638.0 L 954.8 638.0 Q 950 638 950.0 642.8 L 950 650" fill="none" stroke="#00843D" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="430" y="650" width="560" height="6" rx="2.5" fill="#002855" stroke="none"/>
+<path d="M 472 656 L 472 682" fill="none" stroke="#002855" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><polygon points="472,682 568,712 472,742 376,712" fill="#FFF7ED" stroke="none"/></g>
+<polygon points="472,682 568,712 472,742 376,712" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6" stroke-linejoin="round"/>
+<text x="472" y="709.37" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="10.1" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="472" dy="0">Đạt ngưỡng Gold &amp;</tspan><tspan x="472" dy="12.32">Hết chờ duyệt?</tspan></text>
+<path d="M 376 712 L 284 712" fill="none" stroke="#D96B16" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="296.2" y="704.7" width="67.6" height="14.6" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="330" y="715.29" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.4" font-weight="bold" fill="#D96B16" text-anchor="middle"><tspan x="330" dy="0">[Chưa đạt]</tspan></text>
+<g filter="url(#shadow)"><rect x="38" y="684" width="246" height="56" rx="12" fill="#FFF7ED" stroke="none"/></g>
+<rect x="38" y="684" width="246" height="56" rx="12" fill="#FFF7ED" stroke="#D96B16" stroke-width="1.6"/>
+<text x="161.0" y="699.46" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.2" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="161.0" dy="0">Duyệt đề xuất &amp; Bật/tắt 33 Luật</tspan></text>
+<text x="161.0" y="716.88" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" fill="#475569" text-anchor="middle"><tspan x="161.0" dy="0">Ngăn kéo Duyệt (Approve / Reject)</tspan><tspan x="161.0" dy="12.67">&amp; Cấu hình rule_override</tspan></text>
+<path d="M 161 684 L 161.0 536.0 Q 161 531 166.0 531.0 L 430 531" fill="none" stroke="#D96B16" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="69.49" y="594.57" width="183.03" height="26.86" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="161" y="605.25" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.5" font-weight="bold" fill="#D96B16" text-anchor="middle"><tspan x="161" dy="0">Cập nhật đề xuất / rule_override</tspan><tspan x="161" dy="12.16">-&gt; Kích hoạt kiểm tra lại</tspan></text>
+<path d="M 472 742 L 472.0 781.0 Q 472 786 477.0 786.0 L 666 786" fill="none" stroke="#00843D" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="504.08" y="778.6" width="129.84" height="14.8" rx="4" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.0"/><text x="569" y="789.36" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" font-weight="bold" fill="#00843D" text-anchor="middle"><tspan x="569" dy="0">[Đạt Gold &amp; Đã duyệt]</tspan></text>
+<g filter="url(#shadow)"><rect x="666" y="760" width="322" height="52" rx="12" fill="#F0FDF4" stroke="none"/></g>
+<rect x="666" y="760" width="322" height="52" rx="12" fill="#F0FDF4" stroke="#00843D" stroke-width="1.6"/>
+<text x="827.0" y="779.7" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.4" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="827.0" dy="0">Phát hành Cổng Gold (publish_gold)</tspan></text>
+<text x="827.0" y="797.39" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.8" fill="#475569" text-anchor="middle"><tspan x="827.0" dy="0">Khóa SHARE cdm.* &amp; lọc người bệnh sạch (!= INFO)</tspan></text>
+<path d="M 988 786 L 1028 786" fill="none" stroke="#00843D" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<g filter="url(#shadow)"><rect x="1028" y="760" width="224" height="52" rx="12" fill="#F0FDF4" stroke="none"/></g>
+<rect x="1028" y="760" width="224" height="52" rx="12" fill="#F0FDF4" stroke="#00843D" stroke-width="1.6"/>
+<text x="1140.0" y="779.81" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="11.3" font-weight="bold" fill="#0F172A" text-anchor="middle"><tspan x="1140.0" dy="0">Lưu Gold Snapshot</tspan></text>
+<text x="1140.0" y="797.28" font-family="'DejaVu Sans', 'Liberation Sans', sans-serif" font-size="9.6" fill="#475569" text-anchor="middle"><tspan x="1140.0" dy="0">gold.omop_release &amp; gold.omop_*</tspan></text>
+<path d="M 1252 786 L 1282 786" fill="none" stroke="#00843D" stroke-width="1.5" marker-end="url(#arrow-solid)" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="1297" cy="786" r="12.5" fill="#FFFFFF" stroke="#00843D" stroke-width="2.0"/><circle cx="1297" cy="786" r="7.25" fill="#00843D" stroke="none"/>
+</svg>
