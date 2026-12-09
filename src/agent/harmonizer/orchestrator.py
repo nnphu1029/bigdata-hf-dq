@@ -234,9 +234,11 @@ def create_orchestrator_from_env(
     *,
     decision_backend_name: str | None = None,
     decision_api_url: str | None = None,
+    decision_api_key: str | None = None,
     decision_model: str | None = None,
     llm_backend_name: str | None = None,
     llm_api_url: str | None = None,
+    llm_api_key: str | None = None,
     llm_model: str | None = None,
     conf_threshold: float | None = None,
     margin_threshold: float | None = None,
@@ -244,7 +246,7 @@ def create_orchestrator_from_env(
     """Construct an orchestrator using environment variables with optional runtime overrides."""
     dec_name = (decision_backend_name or os.getenv("DECISION_BACKEND", "heuristic")).strip().lower()
     dec_url = (decision_api_url if decision_api_url is not None else os.getenv("DECISION_API_URL", "")).strip()
-    dec_key = os.getenv("DECISION_API_KEY", "").strip()
+    dec_key = decision_api_key.strip() if decision_api_key and decision_api_key.strip() else os.getenv("DECISION_API_KEY", "").strip()
     dec_mod = (decision_model if decision_model is not None else os.getenv("DECISION_MODEL", "")).strip()
 
     if dec_name == "kaggle_http" and dec_url:
@@ -259,8 +261,9 @@ def create_orchestrator_from_env(
     l_name = (llm_backend_name or os.getenv("LLM_BACKEND", "google_ai_studio")).strip().lower()
     l_url = (llm_api_url if llm_api_url is not None else os.getenv("LLM_API_URL", "")).strip()
     l_mod = (llm_model if llm_model is not None else os.getenv("LLM_MODEL", "gemini-3.5-flash-lite")).strip()
-    google_key = os.getenv("GOOGLE_AI_STUDIO_API_KEY", "").strip()
-    llm_key = os.getenv("LLM_API_KEY", "").strip()
+    override_llm_key = llm_api_key.strip() if llm_api_key and llm_api_key.strip() else ""
+    google_key = override_llm_key if (override_llm_key and l_name == "google_ai_studio") else os.getenv("GOOGLE_AI_STUDIO_API_KEY", "").strip()
+    llm_key = override_llm_key if (override_llm_key and l_name == "openai_compatible") else os.getenv("LLM_API_KEY", "").strip()
 
     llm_backend: LLMBackend | None = None
     if l_name == "google_ai_studio" and google_key:

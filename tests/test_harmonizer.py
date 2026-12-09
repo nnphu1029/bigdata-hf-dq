@@ -1,14 +1,19 @@
 """Offline unit tests for Harmonization Agent (profiler, solver, orchestrator, SQL compiler)."""
 from __future__ import annotations
 
+import os
 import unittest
+from unittest.mock import patch
 
 import pandas as pd
 
 from agent.harmonizer.backends.base import LLMRefineResult
+from agent.harmonizer.backends.decision_http import JevDecisionBackend
+from agent.harmonizer.backends.heuristic import HeuristicDecisionBackend
+from agent.harmonizer.backends.llm_backends import GoogleAIStudioLLMBackend, OpenAICompatibleLLMBackend
 from agent.harmonizer.catalog import normalize_ascii_unit
 from agent.harmonizer.models import ColumnMapping, HarmonizationMetrics, MappingSpec
-from agent.harmonizer.orchestrator import HarmonizationOrchestrator
+from agent.harmonizer.orchestrator import HarmonizationOrchestrator, create_orchestrator_from_env
 from agent.harmonizer.profiler import profile_dataframe
 from agent.harmonizer.solver import solve_table_assignment
 from agent.harmonizer.sql_compiler import compile_bronze_to_cdm_sql, validate_mapping_spec
@@ -153,6 +158,46 @@ class SQLCompilerSafetyTests(unittest.TestCase):
         )
         errs = validate_mapping_spec(spec, ["col_a", "col_b"])
         self.assertGreaterEqual(len(errs), 3)
+
+
+class OrchestratorFactoryTests(unittest.TestCase):
+    def test_create_orchestrator_accepts_runtime_api_key_overrides(self):
+        clean_env = {
+            "DECISION_BACKEND": "heuristic",
+            "DECISION_API_URL": "",
+            "DECISION_API_KEY": "",
+            "LLM_BACKEND": "google_ai_studio",
+            "LLM_API_URL": "",
+            "GOOGLE_AI_STUDIO_API_KEY": "",
+            "LLM_API_KEY": "",
+        }
+        with patch.dict(os.environ, clean_env, clear=False):
+            orch_default = create_orchestrator_from_env()
+            self.assertIsInstance(orch_default.decision_backend, HeuristicDecisionBackend)
+            self.assertIsNone(orch_default.llm_backend)
+
+            orch_google = create_orchestrator_from_env(
+                decision_backend_name="liquid_api",
+                decision_api_url="https://api.liquid.ai/decisions/v1/systemone",
+                decision_api_key="test-dec-key",
+                decision_model="d1.3-ultra",
+                llm_backend_name="google_ai_studio",
+                llm_api_key="test-google-key",
+                llm_model="gemini-3.5-flash-lite",
+            )
+            self.assertIsInstance(orch_google.decision_backend, JevDecisionBackend)
+            self.assertEqual(orch_google.decision_backend.api_key, "test-dec-key")
+            self.assertIsInstance(orch_google.llm_backend, GoogleAIStudioLLMBackend)
+            self.assertEqual(orch_google.llm_backend.api_key, "test-google-key")
+
+            orch_oai = create_orchestrator_from_env(
+                llm_backend_name="openai_compatible",
+                llm_api_url="https://example.invalid/v1",
+                llm_api_key="test-oai-key",
+                llm_model="Gemma-4-31B-it",
+            )
+            self.assertIsInstance(orch_oai.llm_backend, OpenAICompatibleLLMBackend)
+            self.assertEqual(orch_oai.llm_backend.api_key, "test-oai-key")
 
 
 if __name__ == "__main__":

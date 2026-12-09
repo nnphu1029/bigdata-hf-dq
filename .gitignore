@@ -4,7 +4,15 @@ __pycache__/
 .venv/
 *.pyc
 /logs/*.log
-/outputs/runs/
+/outputs/runs/*
+!/outputs/runs/scalability_benchmark/
+/outputs/runs/scalability_benchmark/*
+!/outputs/runs/scalability_benchmark/scalability_20261209_022017.csv
+!/outputs/runs/harmonization_benchmark/
+/outputs/runs/harmonization_benchmark/*
+!/outputs/runs/harmonization_benchmark/summary_20261209_021622.csv
+!/outputs/runs/harmonization_benchmark/summary_20261209_021711.csv
+!/outputs/runs/harmonization_benchmark/summary_20261209_021823.csv
 *.egg-info/
 build/
 dist/

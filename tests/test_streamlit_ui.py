@@ -129,6 +129,9 @@ render_benchmark()
             tab_labels = [t.label for t in at.tabs]
             self.assertIn("Khả năng mở rộng (Scalability)", tab_labels)
             self.assertIn("Độ chính xác Harmonization Agent", tab_labels)
+            metric_labels = [m.label for m in at.metric]
+            self.assertIn("Quy mô lớn nhất", metric_labels)
+            self.assertIn("Mean Slot Acc", metric_labels)
 
         _assert_no_ucw_warnings(caught)
 

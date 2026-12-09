@@ -244,11 +244,24 @@ def _render_step3(engine: Any) -> None:
         is_api = dec_b in ("liquid_api", "jev_api")
         dec_url = u1.text_input("Endpoint URL", value=(os.getenv("DECISION_API_URL") or ("https://api.liquid.ai/decisions/v1/systemone" if is_api else "")), disabled=(dec_b == "heuristic"), key="cdm_dec_url")
         dec_mod = u2.text_input("Model System-1", value=(os.getenv("DECISION_MODEL") or ("d1.2" if is_api else "LiquidAI/d1-2B")), disabled=(dec_b == "heuristic"), key="cdm_dec_model")
+        k1, k2 = st.columns(2)
+        dec_key_in = k1.text_input("System-1 API Key (tùy chọn)", value="", type="password", placeholder="Đang dùng .env" if os.getenv("DECISION_API_KEY", "").strip() else "Chưa đặt trong .env", disabled=(dec_b == "heuristic"), key="cdm_dec_api_key")
+        llm_env_set = bool(os.getenv("GOOGLE_AI_STUDIO_API_KEY", "").strip() if llm_b == "google_ai_studio" else os.getenv("LLM_API_KEY", "").strip())
+        llm_key_in = k2.text_input("System-2 LLM API Key (tùy chọn)", value="", type="password", placeholder="Đang dùng .env" if llm_env_set else "Chưa đặt trong .env", disabled=(llm_b == "none"), key="cdm_llm_api_key")
+        st.caption("API key nhập ở đây chỉ giữ tạm trong phiên trình duyệt (RAM), không ghi ra đĩa hay Git.")
 
     if run_clicked:
         try:
             with st.spinner("Harmonization Agent đang phân tích phân bố cột và suy luận ánh xạ OMOP..."):
-                orch = create_orchestrator_from_env(decision_backend_name=dec_b, decision_api_url=(dec_url.strip() or None) if dec_b != "heuristic" else None, decision_model=(dec_mod.strip() or None) if dec_b != "heuristic" else None, llm_backend_name=llm_b, llm_model=llm_m.strip() or None)
+                orch = create_orchestrator_from_env(
+                    decision_backend_name=dec_b,
+                    decision_api_url=(dec_url.strip() or None) if dec_b != "heuristic" else None,
+                    decision_api_key=(dec_key_in.strip() or None) if dec_b != "heuristic" else None,
+                    decision_model=(dec_mod.strip() or None) if dec_b != "heuristic" else None,
+                    llm_backend_name=llm_b,
+                    llm_api_key=(llm_key_in.strip() or None) if llm_b != "none" else None,
+                    llm_model=llm_m.strip() or None,
+                )
                 spec = orch.propose_mapping(prof, mode=mode, source_table="bronze.raw_source")  # type: ignore[arg-type]
         except Exception as exc:
             _safe_log(engine, f"Lỗi Harmonization Agent: {exc}", level="ERROR", source="harmonizer")
