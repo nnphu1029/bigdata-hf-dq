@@ -9,7 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.engine import Connection, Engine
 from sqlalchemy.exc import SQLAlchemyError
 
-from .db import ROOT
+from .db import SOURCE_ROOT
 from .gold import assess as assess_gold, demo_revision as get_demo_revision
 
 logger = logging.getLogger(__name__)
@@ -60,7 +60,7 @@ def _read_df(conn: Connection, sql: str, cols: list[str], params: dict[str, Any]
 
 
 def _effective_rules_conn(conn: Connection, has_override: bool | None = None) -> pd.DataFrame:
-    df = pd.read_csv(ROOT / "rules" / "rule_catalog.csv", dtype=str, keep_default_na=False)
+    df = pd.read_csv(SOURCE_ROOT / "rules" / "rule_catalog.csv", dtype=str, keep_default_na=False)
     exists = _tables_exist(conn, "analytics.rule_override")["analytics.rule_override"] if has_override is None else has_override
     ov = {str(r["rule_id"]): bool(r["enabled"]) for r in conn.execute(text("SELECT rule_id, enabled FROM analytics.rule_override")).mappings()} if exists else {}
     df["severity"], df["scope"] = df["severity"].str.upper(), df["scope"].str.upper()

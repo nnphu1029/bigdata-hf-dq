@@ -12,7 +12,7 @@ from pathlib import Path
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
 
-from .db import ROOT
+from .db import ROOT, SOURCE_ROOT
 
 
 def _sha256(path: Path) -> str:
@@ -152,7 +152,7 @@ def validate_configuration(engine: Engine) -> dict:
 
     # Hashes make each run traceable to the exact rule and mapping release.
     config_files = {
-        "rule_catalog_sha256": ROOT / "rules" / "rule_catalog.csv",
+        "rule_catalog_sha256": SOURCE_ROOT / "rules" / "rule_catalog.csv",
         "measurement_definitions_sha256": ROOT / "config" / "measurement_definitions.csv",
         "unit_mapping_sha256": ROOT / "config" / "unit_mapping.csv",
     }
@@ -168,7 +168,7 @@ def validate_configuration(engine: Engine) -> dict:
     combined_db_digest = hashlib.sha256(
         (definition_db_digest + unit_db_digest).encode("ascii")
     ).hexdigest()
-    rule_files = sorted((ROOT / "rules" / "sql").glob("*.sql"))
+    rule_files = sorted((SOURCE_ROOT / "rules" / "sql").glob("*.sql"))
     rule_bundle_digest = hashlib.sha256()
     for rule_file in rule_files:
         rule_bundle_digest.update(rule_file.name.encode("utf-8"))

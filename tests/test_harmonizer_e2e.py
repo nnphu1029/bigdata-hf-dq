@@ -12,7 +12,8 @@ import pathlib
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+SOURCE_ROOT = ROOT / "src"
+sys.path.insert(0, str(SOURCE_ROOT))
 TEST_DB = "hfregistry_harmonizer_test"
 os.environ["POSTGRES_DB"] = TEST_DB
 
@@ -53,7 +54,7 @@ def _create_test_db() -> None:
 
     conn = psycopg2.connect(**_pg_cfg(TEST_DB))
     conn.autocommit = True
-    conn.cursor().execute((ROOT / "sql" / "init.sql").read_text(encoding="utf-8"))
+    conn.cursor().execute((SOURCE_ROOT / "sql" / "init.sql").read_text(encoding="utf-8"))
     conn.close()
 
 
@@ -68,7 +69,7 @@ def main() -> None:
     _create_test_db()
     engine = get_engine()
     try:
-        execute_sql_file(engine, ROOT / "sql" / "00_schema.sql")
+        execute_sql_file(engine, SOURCE_ROOT / "sql" / "00_schema.sql")
         ds = build_single_source_dataset(n=300, seed=42, preset="unseen_vn_abbrev")
         upload_info = load_single_source_dataframe(
             ds["df"], "unseen_vn_abbrev.csv", engine=engine, truth=ds["truth"], clean=ds["clean"]

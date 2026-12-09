@@ -9,7 +9,7 @@ Bộ SQL này là lớp kiểm tra xác định (deterministic data-quality rule
 - `cdm.measurement`
 - `cdm.drug_exposure`
 
-Mỗi rule là một file độc lập trong `rules/sql/`, được khai báo tại `rules/rule_catalog.csv`. Python đọc catalog, kiểm tra file và thực thi các rule đang bật. Các SQL không `INSERT`, `UPDATE` hoặc `DELETE` dữ liệu lâm sàng.
+Mỗi rule là một file độc lập trong `src/rules/sql/`, được khai báo tại `src/rules/rule_catalog.csv`. Python đọc catalog, kiểm tra file và thực thi các rule đang bật. Các SQL không `INSERT`, `UPDATE` hoặc `DELETE` dữ liệu lâm sàng.
 
 ## Hợp đồng đầu ra của mỗi SQL
 
@@ -106,7 +106,7 @@ Với luật tìm trùng, concept ID chưa ánh xạ dùng mã hoặc tên ngu�
 Kiểm tra tĩnh danh mục và phạm vi SQL:
 
 ```bash
-python scripts/validate_project.py
+python src/scripts/validate_project.py
 ```
 
 Kiểm tra Python core tests:
@@ -118,8 +118,8 @@ python -m unittest discover -s tests -v
 Chạy toàn bộ rules với PostgreSQL thật:
 
 ```bash
-python scripts/validate_schema.py
-python scripts/run_pipeline.py
+python src/scripts/validate_schema.py
+python src/scripts/run_pipeline.py
 ```
 
 Các kiểm tra tĩnh không thay thế kiểm thử SQL runtime trên PostgreSQL. Trước khi đưa vào registry chính thức, cần tạo fixture pass/fail/boundary cho từng rule, chạy regression trên database có cùng phiên bản PostgreSQL và kiểm tra kế hoạch thực thi với quy mô dữ liệu mục tiêu.

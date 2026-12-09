@@ -54,7 +54,7 @@ Module hiện chỉ đọc `PERSON`, `CONDITION_OCCURRENCE`, `MEASUREMENT`, `DRU
 Bản demo đã tách các bước và có thể thay ngưỡng/cấu hình, nhưng cần lưu ý các giới hạn triển khai cụ thể:
 
 - `profiling.py` thực hiện một aggregate scan cho mỗi bảng; với dữ liệu lớn, xác nhận `EXPLAIN (ANALYZE, BUFFERS)` và cân nhắc partitioning hoặc thống kê incremental.
-- `rules/omop.py` hiện thu kết quả từng rule vào bộ nhớ Python trước khi chuẩn hóa. Khi số finding lớn, cần phân trang/cursor hoặc ghi theo batch vào bảng staging kết quả.
+- `src/rules/omop.py` hiện thu kết quả từng rule vào bộ nhớ Python trước khi chuẩn hóa. Khi số finding lớn, cần phân trang/cursor hoặc ghi theo batch vào bảng staging kết quả.
 - `phase2_prepare.py` hiện tải toàn bộ `MEASUREMENT`, PERSON và các sự kiện được dùng vào Pandas. Trước khi dùng quy mô registry, cần chuyển tổng hợp/đặc trưng sang SQL theo phân vùng thời gian hoặc xử lý theo batch; không chạy toàn bộ dataset trên một máy Streamlit.
 - IQR/PSI và Isolation Forest hiện fit/score dữ liệu trong bộ nhớ. Cần đo số hàng và RAM thực tế; dùng batch scoring, giới hạn feature đã duyệt và lưu model artifact theo phiên bản.
 - Các query của từng phase mở connection riêng. Nếu dữ liệu CDM vẫn đang được nạp đồng thời, các phase có thể quan sát những trạng thái dữ liệu khác nhau. Production phải chạy trên snapshot bất biến/release table hoặc điều phối bằng transaction/snapshot nhất quán.

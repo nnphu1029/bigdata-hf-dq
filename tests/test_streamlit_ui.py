@@ -45,7 +45,7 @@ class StreamlitUISmokeTests(unittest.TestCase):
     def test_dashboard_and_drawers_smoke(self):
         with warnings.catch_warnings(record=True) as caught:
             warnings.simplefilter("always")
-            at = AppTest.from_file(str(ROOT / "apps" / "review_app.py"), default_timeout=20)
+            at = AppTest.from_file(str(ROOT / "src" / "apps" / "review_app.py"), default_timeout=20)
             at.run()
             self.assertFalse(at.exception, f"Initial dashboard run failed: {at.exception}")
             self.assertTrue(
@@ -133,7 +133,7 @@ render_benchmark()
         _assert_no_ucw_warnings(caught)
 
     def test_static_apps_hygiene(self):
-        ucw_targets = list((ROOT / "apps" / "views").glob("*.py")) + [ROOT / "apps" / "review_app.py"]
+        ucw_targets = list((ROOT / "src" / "apps" / "views").glob("*.py")) + [ROOT / "src" / "apps" / "review_app.py"]
         for path in ucw_targets:
             text = path.read_text(encoding="utf-8")
             self.assertNotIn(
@@ -142,7 +142,7 @@ render_benchmark()
                 f"{path.relative_to(ROOT)} must use st_stretch_kwargs() instead of use_container_width",
             )
 
-        for path in (ROOT / "apps").rglob("*.py"):
+        for path in (ROOT / "src" / "apps").rglob("*.py"):
             text = path.read_text(encoding="utf-8")
             self.assertNotIn(
                 "\u2014",

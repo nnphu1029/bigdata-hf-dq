@@ -14,7 +14,7 @@ Kiểm tra:
 """
 import argparse, os, pathlib, sys, tempfile
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "src"))
 TEST_DB = "hfregistry_test"
 os.environ["POSTGRES_DB"] = TEST_DB      # đặt trước khi import: các script con kế thừa biến này
 import psycopg2
@@ -49,7 +49,7 @@ def create_test_db():
     cur.execute(f"CREATE DATABASE {TEST_DB}")
     c.close()
     c = psycopg2.connect(**cfg(TEST_DB)); c.autocommit = True
-    c.cursor().execute((ROOT / "sql" / "init.sql").read_text(encoding="utf-8"))
+    c.cursor().execute((ROOT / "src" / "sql" / "init.sql").read_text(encoding="utf-8"))
     c.close()
 
 

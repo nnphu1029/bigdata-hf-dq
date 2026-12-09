@@ -21,5 +21,11 @@ dependencies = [
 ]
 
 [tool.setuptools]
-packages = ["hf_omop_demo", "generator", "ml", "rules", "agent", "agent.harmonizer", "agent.harmonizer.backends"]
-package-dir = {hf_omop_demo = "src/hf_omop_demo"}
+packages = [
+    "agent", "agent.harmonizer", "agent.harmonizer.backends",
+    "apps", "apps.components", "apps.views",
+    "benchmark", "benchmark.harmonization",
+    "evaluation", "execution", "generator", "hf_omop_demo",
+    "loader", "ml", "pipeline", "rules", "scripts",
+]
+package-dir = {"" = "src"}
