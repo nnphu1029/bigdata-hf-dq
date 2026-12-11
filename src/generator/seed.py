@@ -14,7 +14,7 @@ import pandas as pd
 from sqlalchemy import text
 
 from hf_omop_demo.config_loader import load_configuration
-from hf_omop_demo.db import ROOT, execute_sql_file, get_engine
+from hf_omop_demo.db import SOURCE_ROOT, execute_sql_file, get_engine
 from hf_omop_demo.gold import set_demo_revision
 from hf_omop_demo.schema_validation import validate_schema
 
@@ -409,7 +409,7 @@ def seed_demo() -> None:
         )
 
     engine = get_engine()
-    execute_sql_file(engine, ROOT / "sql" / "00_schema.sql")
+    execute_sql_file(engine, SOURCE_ROOT / "sql" / "00_schema.sql")
 
     # CREATE TABLE IF NOT EXISTS does not migrate an older schema. Validate
     # before truncating anything, so an incompatible legacy database fails

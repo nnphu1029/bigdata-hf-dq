@@ -279,3 +279,8 @@ Chạy kiểm tra cấu trúc dự án, unit test, E2E test và benchmark harmon
 # Benchmark đánh giá độ chính xác ánh xạ Harmonization Agent
 .venv/bin/python src/benchmark/harmonization/eval_harmonizer.py
 ```
+
+
+## Agent sửa lỗi
+
+Xem `docs/CORRECTION_AGENT_VI.md`: đề xuất sửa kèm giải thích, duyệt & áp dụng vào `cdm.*` có sổ cái `analytics.cdm_correction` và hoàn tác. Test: `python -m unittest test_correction_agent` (cần PostgreSQL đã seed).

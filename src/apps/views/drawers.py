@@ -8,10 +8,9 @@ import pandas as pd
 import streamlit as st
 from sqlalchemy.engine import Engine
 
-from agent.cdm_stub import review_proposal
-from apps.components.db import safe_query
 from apps.components.state import DEFAULT_GOLD_THRESHOLD, GOLD_THRESHOLD_KEY, open_drawer
 from apps.components.ui_style import st_stretch_kwargs
+from apps.views.dq_review import render_dq_review_tab, render_harmonization_tab
 from hf_omop_demo.dashboard_data import get_rule_summaries
 from hf_omop_demo.gold import publish as publish_gold
 from hf_omop_demo.ui_backend import (
@@ -19,14 +18,6 @@ from hf_omop_demo.ui_backend import (
 )
 
 _SEV_BADGE = {"ERROR": "dq-badge-error", "WARNING": "dq-badge-warn", "REVIEW": "dq-badge-review", "INFO": "dq-badge-info"}
-_STATUS_VI = {"pending": "Chờ duyệt", "approved": "Đã duyệt", "rejected": "Từ chối"}
-_PROPOSAL_SQL = """
-SELECT p.run_id, p.group_id, g.rule_id, g.severity, g.table_name, g.issue_count,
-       p.recommendation, p.status, p.reviewer, p.reviewed_at, to_jsonb(p) ->> 'sql_preview' AS sql_preview
-FROM analytics.cdm_proposal p JOIN analytics.issue_group g USING (run_id, group_id)
-WHERE p.run_id = :run_id
-ORDER BY (p.status = 'pending') DESC, (to_jsonb(p) ->> 'sql_preview' IS NOT NULL) DESC, g.issue_count DESC, g.rule_id, p.group_id
-"""
 
 
 def _latest_completed_run_id(overview: dict[str, Any]) -> str | None:
@@ -110,55 +101,12 @@ def render_review_drawer(engine: Engine, overview: dict[str, Any]) -> None:
     stretch = st_stretch_kwargs()
     _render_drawer_header("✅ Duyệt & Gold", "drawer_review_close")
     with st.container(height=600, border=False):
-        st.markdown("**Đề xuất chất lượng dữ liệu**")
         latest_id = _latest_completed_run_id(overview)
-        props = safe_query(_PROPOSAL_SQL, {"run_id": latest_id}) if latest_id else None
-        if not latest_id:
-            st.info("Chưa có lần kiểm tra hoàn tất nào để xem đề xuất.")
-        elif props is None or props.empty:
-            st.info("Lần kiểm tra gần nhất chưa có đề xuất nào.")
-        else:
-            p_cnt, a_cnt, r_cnt = int((props["status"] == "pending").sum()), int((props["status"] == "approved").sum()), int((props["status"] == "rejected").sum())
-            st.html(f'<div class="dq-chip-bar"><span>Chờ: {p_cnt}</span><span>|</span><span>Duyệt: {a_cnt}</span><span>|</span><span>Từ chối: {r_cnt}</span></div>')
-            vis = props.loc[props["status"] == "pending"] if st.toggle("Chỉ hiện chờ duyệt", value=True, key="drawer_review_pending_only") else props
-            if vis.empty:
-                st.success("Tất cả đề xuất của lần chạy mới nhất đã được xử lý.")
-            else:
-                idx = vis.set_index("group_id")
-                sel = st.selectbox("Chọn đề xuất", idx.index.tolist(), format_func=lambda g: f"{idx.loc[g, 'rule_id']} · {idx.loc[g, 'table_name']} · {int(idx.loc[g, 'issue_count']):,} · [{_STATUS_VI.get(str(idx.loc[g, 'status']), str(idx.loc[g, 'status']))}]", key="drawer_review_selected_group")
-                if sel in idx.index:
-                    prop = idx.loc[sel]
-                    st.write(str(prop["recommendation"]))
-                    sql_prev = prop.get("sql_preview")
-                    if sql_prev and pd.notna(sql_prev) and str(sql_prev).strip():
-                        with st.expander("Xem trước SQL sửa lỗi", expanded=False):
-                            st.code(str(sql_prev), language="sql")
-                            st.caption("SQL tham khảo - luồng thực thi sửa lỗi sẽ tích hợp ở bước tiếp theo.")
-                    else:
-                        st.caption("Cần đối chiếu hồ sơ nguồn trước khi lập lệnh sửa.")
-
-                    if str(prop["status"]) == "pending":
-                        st.session_state.setdefault("drawer_reviewer", "bacsi01")
-                        reviewer = st.text_input("Người duyệt", key="drawer_reviewer")
-                        can_ok = bool(reviewer.strip())
-                        b1, b2 = st.columns(2, gap="small")
-                        ok_btn = b1.button("Duyệt", key=f"drawer_approve_{latest_id}_{sel}", type="primary", disabled=not can_ok, **stretch)
-                        rej_btn = b2.button("Từ chối", key=f"drawer_reject_{latest_id}_{sel}", disabled=not can_ok, **stretch)
-                        if ok_btn or rej_btn:
-                            try:
-                                saved = review_proposal(engine, latest_id, sel, reviewer.strip(), "approved" if ok_btn else "rejected")
-                            except Exception as exc:
-                                st.error(f"Lưu quyết định thất bại: {exc}")
-                            else:
-                                if saved:
-                                    act = "đã duyệt" if ok_btn else "đã từ chối"
-                                    log_event(engine, f"Người duyệt '{reviewer.strip()}' {act} đề xuất {prop['rule_id']} ({prop['table_name']}).", level="INFO", source="review", run_id=latest_id)
-                                    st.toast(f"Đã ghi nhận: {act} {prop['rule_id']}.")
-                                else:
-                                    st.warning("Đề xuất đã được xử lý trước đó hoặc không còn hợp lệ.")
-                                st.rerun()
-                    else:
-                        st.caption(f"Trạng thái: **{_STATUS_VI.get(str(prop['status']), str(prop['status']))}** · Người duyệt: `{prop.get('reviewer') or '-'}`")
+        tab_hm, tab_dq = st.tabs(["Harmonization", "Duyệt Data Quality"])
+        with tab_hm:
+            render_harmonization_tab(overview)
+        with tab_dq:
+            render_dq_review_tab(engine, latest_id)
 
         st.divider()
         st.markdown("**Cổng Gold & Phát hành**")

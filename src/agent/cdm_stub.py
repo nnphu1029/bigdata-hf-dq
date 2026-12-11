@@ -1,73 +1,11 @@
-"""Generate review-only proposals for OMOP quality issue groups."""
-import json
+"""Create correction proposals (via agent.correction) for OMOP quality issue groups and record reviews."""
 
 from sqlalchemy import text
 from hf_omop_demo.gold import lock_demo_source, prepare_demo_revision
+from agent.correction import build_proposals, ensure_correction_tables
 
 
 REVIEW_LOCK = 482621
-
-
-# Templates preserve the raw source fields so reviewers can recover the correct value.
-SQL_TEMPLATES = {
-    "CONCEPT_ID_NEGATIVE": ("condition_occurrence", ("condition_concept_id",)),
-    "DRUG_NEGATIVE_REFILLS": ("drug_exposure", ("refills",)),
-    "DRUG_NEGATIVE_DAYS_SUPPLY": ("drug_exposure", ("days_supply",)),
-    "DRUG_NONFINITE_QUANTITY": ("drug_exposure", ("quantity",)),
-    "MEASUREMENT_NONFINITE_VALUE": ("measurement", ("value_as_number", "range_low", "range_high")),
-}
-NONFINITE = ("NaN", "Infinity", "-Infinity")
-
-
-def build_sql_preview(rule_id, findings):
-    """Build an evidence-guarded UPDATE preview from a fixed set of templates."""
-    table, columns = SQL_TEMPLATES[rule_id]
-    record_key = f"{table}_id"
-    replacement = "0" if rule_id == "CONCEPT_ID_NEGATIVE" else "NULL"
-    statements = []
-    for column in columns:
-        records = []
-        for record_id, evidence in findings:
-            try:
-                record_id = int(record_id)
-            except (TypeError, ValueError):
-                continue
-            nonfinite = evidence.get(f"{column}_text")
-            value = evidence.get(column)
-            if rule_id == "CONCEPT_ID_NEGATIVE":
-                value = evidence.get("concept_id")
-                if evidence.get("field_name") != column or type(value) is not int or value >= 0:
-                    continue
-                expected = str(value)
-            elif column in ("refills", "days_supply") and type(value) is int and value < 0:
-                expected = str(value)
-            elif column not in ("refills", "days_supply") and nonfinite in NONFINITE:
-                expected = f"'{nonfinite}'::double precision"
-            else:
-                continue
-            records.append(f"    ({record_id}, {expected})")
-        if records:
-            values = ",\n".join(records)
-            statements.append(
-                f"UPDATE cdm.{table} AS target\n"
-                f"SET {column} = {replacement}\n"
-                f"FROM (VALUES\n{values}\n) AS fixes(record_id, old_value)\n"
-                f"WHERE target.{record_key} = fixes.record_id\n"
-                f"  AND target.{column} = fixes.old_value;"
-            )
-    return "\n\n".join(statements) or None
-
-
-RECOMMENDATIONS = {
-    "COMPLETENESS": "Đối chiếu hồ sơ nguồn để bổ sung trường bị thiếu.",
-    "CONSISTENCY": "Đối chiếu các trường mâu thuẫn với hồ sơ nguồn trước khi chỉnh.",
-    "DUPLICATE": "So sánh mã nguồn và thời điểm ghi nhận trước khi hợp nhất bản ghi.",
-    "HARMONIZATION": "Kiểm tra mã và đơn vị nguồn rồi cập nhật bảng ánh xạ nếu có căn cứ.",
-    "RELATIONSHIP": "Đối chiếu mã người bệnh và liên kết bản ghi với dữ liệu nguồn.",
-    "STATISTICAL": "Rà soát bằng chứng bất thường cùng dữ liệu nguồn trước khi quyết định sửa.",
-    "TEMPORAL": "Xác nhận các mốc ngày trong hồ sơ nguồn trước khi chỉnh.",
-    "VALIDITY": "Đối chiếu giá trị bị gắn cờ và xác nhận giá trị đúng từ nguồn.",
-}
 
 
 def run_demo_check(engine, run_pipeline, *, report):
@@ -98,7 +36,12 @@ def run_demo_check(engine, run_pipeline, *, report):
     return result, count
 
 
-def create_proposals(conn, run_id, previous_run_id=None):
+def create_proposals(conn, run_id, previous_run_id=None, *, llm=True):
+    """Ask the correction agent for one proposal per issue group of ``run_id`` and store them.
+
+    Review state (status/reviewer) is carried over from the previous run only when the group's
+    evidence AND the proposed operations are unchanged. ``llm=True`` uses the LLM from env if configured.
+    """
     conn.exec_driver_sql("""
             CREATE TABLE IF NOT EXISTS analytics.cdm_proposal (
                 run_id VARCHAR(36) NOT NULL,
@@ -114,21 +57,8 @@ def create_proposals(conn, run_id, previous_run_id=None):
             )
     """)
     conn.exec_driver_sql("ALTER TABLE analytics.cdm_proposal ADD COLUMN IF NOT EXISTS sql_preview TEXT")
-    repair_findings = {}
-    for row in conn.execute(text("""
-        SELECT g.group_id, d.record_id, d.evidence_json
-        FROM analytics.issue_group g
-        JOIN analytics.issue_detail d ON d.run_id = g.run_id
-          AND ROW(d.engine, d.category, d.issue_type, d.rule_id, d.severity, d.table_name)
-              IS NOT DISTINCT FROM
-              ROW(g.engine, g.category, g.issue_type, g.rule_id, g.severity, g.table_name)
-        WHERE g.run_id = :run_id AND g.engine = 'CUSTOM_SQL' AND g.rule_id = ANY(:rules)
-          AND (g.rule_id <> 'CONCEPT_ID_NEGATIVE' OR g.table_name = 'CONDITION_OCCURRENCE')
-        ORDER BY d.record_id, d.issue_id
-    """), {"run_id": run_id, "rules": list(SQL_TEMPLATES)}).mappings():
-        repair_findings.setdefault(row["group_id"], []).append(
-            (row["record_id"], json.loads(row["evidence_json"] or "{}"))
-        )
+    ensure_correction_tables(conn)
+    agent_proposals = {p.group_id: p for p in build_proposals(conn, run_id, llm=llm)}
     groups = conn.execute(text("""
         WITH findings AS (
             SELECT g.run_id, g.group_id,
@@ -142,8 +72,8 @@ def create_proposals(conn, run_id, previous_run_id=None):
             WHERE g.run_id IN (:run_id, :previous_run_id)
             GROUP BY g.run_id, g.group_id
         )
-        SELECT g.group_id, g.engine, g.rule_id, g.category, p.recommendation AS previous_recommendation,
-               p.sql_preview AS previous_sql_preview, p.status, p.reviewer, p.reviewed_at
+        SELECT g.group_id, p.recommendation AS previous_recommendation, p.ops_json AS previous_ops,
+               p.status, p.reviewer, p.reviewed_at
         FROM analytics.issue_group g
         LEFT JOIN findings current ON current.run_id = g.run_id AND current.group_id = g.group_id
         LEFT JOIN findings previous ON previous.run_id = :previous_run_id
@@ -151,44 +81,34 @@ def create_proposals(conn, run_id, previous_run_id=None):
         LEFT JOIN analytics.cdm_proposal p ON p.run_id = previous.run_id AND p.group_id = previous.group_id
         WHERE g.run_id = :run_id
     """), {"run_id": run_id, "previous_run_id": previous_run_id}).mappings()
-    proposals = []
+    rows = []
     for group in groups:
-        recommendation = (
-            "Kiểm tra thay đổi nguồn và quy trình ghi nhận giữa hai kỳ."
-            if group["engine"] == "PSI"
-            else RECOMMENDATIONS.get(group["category"], "Đối chiếu bằng chứng với dữ liệu nguồn.")
-        )
-        findings = repair_findings.get(group["group_id"])
-        sql_preview = build_sql_preview(group["rule_id"], findings) if findings else None
-        if sql_preview and group["rule_id"] == "CONCEPT_ID_NEGATIVE":
-            recommendation = (
-                "Đề xuất đặt mã chẩn đoán OMOP âm về 0 (chưa ánh xạ). "
-                "Giữ nguyên mã nguồn để rà soát và ánh xạ lại."
-            )
-        elif sql_preview:
-            recommendation = (
-                "Đề xuất đặt trường tùy chọn có giá trị không hợp lệ về NULL. "
-                "Đối chiếu hồ sơ nguồn trước khi bổ sung giá trị đúng."
-            )
+        prop = agent_proposals.get(group["group_id"])
+        if prop is None:
+            continue
         unchanged = (
-            recommendation == group["previous_recommendation"]
-            and sql_preview == group["previous_sql_preview"]
+            prop.recommendation == group["previous_recommendation"]
+            and (prop.ops_json() if prop.ops else None) == (group["previous_ops"] if group["previous_ops"] not in (None, "[]") else None)
         )
-        proposals.append({
-            "run_id": run_id, "group_id": group["group_id"], "recommendation": recommendation,
-            "sql_preview": sql_preview,
-            "status": group["status"] if unchanged else "pending",
+        rows.append({
+            "run_id": run_id, "group_id": prop.group_id, "recommendation": prop.recommendation,
+            "sql_preview": prop.sql_preview, "explanation": prop.explanation, "fix_type": prop.fix_type,
+            "confidence": prop.confidence, "risk": prop.risk, "source": prop.source,
+            "ops_json": prop.ops_json() if prop.ops else None, "affected_rows": prop.affected_rows,
+            "status": group["status"] if unchanged and group["status"] else "pending",
             "reviewer": group["reviewer"] if unchanged else None,
             "reviewed_at": group["reviewed_at"] if unchanged else None,
         })
-    if proposals:
+    if rows:
         conn.execute(text("""
             INSERT INTO analytics.cdm_proposal
-                (run_id, group_id, recommendation, sql_preview, status, reviewer, reviewed_at)
-            VALUES (:run_id, :group_id, :recommendation, :sql_preview, :status, :reviewer, :reviewed_at)
+                (run_id, group_id, recommendation, sql_preview, explanation, fix_type, confidence, risk, source,
+                 ops_json, affected_rows, status, reviewer, reviewed_at)
+            VALUES (:run_id, :group_id, :recommendation, :sql_preview, :explanation, :fix_type, :confidence, :risk,
+                    :source, :ops_json, :affected_rows, :status, :reviewer, :reviewed_at)
             ON CONFLICT (run_id, group_id) DO NOTHING
-        """), proposals)
-    return len(proposals)
+        """), rows)
+    return len(rows)
 
 
 def review_proposal(engine, run_id, group_id, reviewer, decision):

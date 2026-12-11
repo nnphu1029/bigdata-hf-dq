@@ -8,6 +8,7 @@ DEMO_TABLES = (
     "eval.clean_truth", "eval.ground_truth",
     "silver.stg_records", "silver.care_site", "silver.person", "silver.visit_occurrence",
     "silver.condition_occurrence", "silver.measurement", "silver.observation", "silver.death",
+    "analytics.cdm_correction",
     "gold.releases", "gold.person", "gold.visit_occurrence", "gold.condition_occurrence",
     "gold.measurement", "gold.observation", "gold.death", "gold.omop_release",
     *(f"gold.omop_{table}" for table in SCHEMA_SPEC),
