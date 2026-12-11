@@ -60,14 +60,36 @@ def _eligible_count(conn, run_id):
 def assess(conn, threshold):
     revision = demo_revision(conn)
     latest = conn.exec_driver_sql("""
-        SELECT run_id, status, summary_json FROM analytics.dq_run
+        SELECT run_id, status, summary_json, finished_at FROM analytics.dq_run
         WHERE summary_json::jsonb ->> 'purpose' IS DISTINCT FROM 'measurement'
         ORDER BY started_at DESC, run_id DESC LIMIT 1
     """).mappings().first()
-    if not revision or not latest or latest["status"] != "COMPLETED":
+    if not revision or not latest or latest["status"] != "COMPLETED" or latest["finished_at"] is None:
         return None
     summary = json.loads(latest["summary_json"] or "{}")
     if summary.get("demo_revision") != revision:
+        return None
+    # A successful correction or rollback invalidates the PREVIOUS DQ result.
+    # Dashboard session state alone is not an integrity gate (it may be lost on
+    # browser refresh/server restart). Ledger timestamps are durable in PostgreSQL.
+    ledger_exists = conn.exec_driver_sql(
+        "SELECT to_regclass('analytics.cdm_correction') IS NOT NULL").scalar_one()
+    if ledger_exists and conn.execute(text("""
+        SELECT EXISTS (
+            SELECT 1 FROM analytics.cdm_correction c
+            WHERE c.applied_at >= :checked_at
+               OR (c.rolled_back_at IS NOT NULL AND c.rolled_back_at >= :checked_at)
+        )
+    """), {"checked_at": latest["finished_at"]}).scalar_one():
+        return None
+    # A run-wide ERROR/CRITICAL with no patient association cannot be removed
+    # by filtering particular patients from Gold.
+    if conn.execute(text("""
+        SELECT EXISTS (
+            SELECT 1 FROM analytics.issue_detail i WHERE i.run_id = :r
+              AND i.person_id IS NULL AND i.severity IN ('ERROR','CRITICAL')
+        )
+    """), {"r": latest["run_id"]}).scalar_one():
         return None
     total = conn.exec_driver_sql("SELECT count(*) FROM cdm.person").scalar_one()
     eligible = _eligible_count(conn, latest["run_id"])

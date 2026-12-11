@@ -126,10 +126,12 @@ class CorrectionUiTests(unittest.TestCase):
 
     def test_review_drawer_tabs_and_preview(self):
         import pathlib
-        from streamlit.testing.v1 import AppTest
-
         if _engine_with_data() is None:
             self.skipTest("needs PostgreSQL with the seeded demo dataset")
+        try:
+            from streamlit.testing.v1 import AppTest
+        except ImportError:
+            self.skipTest("needs Streamlit for UI tests")
         app = pathlib.Path(__file__).resolve().parents[1] / "src" / "apps" / "review_app.py"
         at = AppTest.from_file(str(app), default_timeout=60)
         at.run()
