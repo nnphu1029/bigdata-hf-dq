@@ -19,7 +19,11 @@ os.environ["POSTGRES_DB"] = TEST_DB
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / ".env")
-import psycopg2
+try:
+    import psycopg2
+except ImportError:
+    import unittest
+    raise unittest.SkipTest("requires psycopg2 and a local PostgreSQL 16 test server")
 
 from agent.cdm_stub import run_demo_check
 from agent.harmonizer.orchestrator import create_orchestrator_from_env

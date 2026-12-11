@@ -22,7 +22,7 @@ dependencies = [
 
 [tool.setuptools]
 packages = [
-    "agent", "agent.harmonizer", "agent.harmonizer.backends",
+    "agent", "agent.correction", "agent.harmonizer", "agent.harmonizer.backends",
     "apps", "apps.components", "apps.views",
     "benchmark", "benchmark.harmonization",
     "evaluation", "execution", "generator", "hf_omop_demo",

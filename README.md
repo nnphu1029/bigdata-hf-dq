@@ -284,3 +284,13 @@ Chạy kiểm tra cấu trúc dự án, unit test, E2E test và benchmark harmon
 ## Agent sửa lỗi
 
 Xem `docs/CORRECTION_AGENT_VI.md`: đề xuất sửa kèm giải thích, duyệt & áp dụng vào `cdm.*` có sổ cái `analytics.cdm_correction` và hoàn tác. Test: `python -m unittest test_correction_agent` (cần PostgreSQL đã seed).
+
+
+## Correction Agent — Bản vá an toàn
+
+Xem [báo cáo các thay đổi và hướng dẫn kiểm thử](docs/CORRECTION_HARDENING_VI.md).
+Đề xuất xóa trùng cũ không có snapshot sẽ bị từ chối: phải chạy lại DQ.
+Phân biệt `accepted_risk` (chưa sửa), `applied_partial` (sửa một phần)
+và dữ liệu đã qua lần DQ kiểm tra lại. AI chỉ giải thích theo mặc định;
+chế độ thử nghiệm tạo phép sửa từ LLM cần bật `CORRECTION_ALLOW_LLM_EDITS=1`
+và không được dùng cho dữ liệu y tế thật.

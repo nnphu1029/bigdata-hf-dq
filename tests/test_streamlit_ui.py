@@ -6,7 +6,10 @@ import sys
 import unittest
 import warnings
 
-from streamlit.testing.v1 import AppTest
+try:
+    from streamlit.testing.v1 import AppTest
+except ImportError:
+    raise unittest.SkipTest("Streamlit is not installed in this test environment")
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 for _p in (str(ROOT / "src"), str(ROOT)):

@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 from typing import Any
 
 from sqlalchemy import text
 
 from .fixers import FIXERS, MANUAL_REASONS, Ctx, FixResult, fetch_rows
 from .llm import MAX_SAMPLES, CorrectionLLM, validate_llm_ops
-from .models import CDM_TABLES, PK, FixOp, Proposal
+from .models import CDM_TABLES, PK, FixOp, Proposal, validate_proposal_ops
 from .preview import render_sql_preview
 
 logger = logging.getLogger(__name__)
@@ -75,7 +76,21 @@ def build_proposal(conn, group: dict[str, Any], llm: CorrectionLLM | None = None
         return _manual(group)
     fixer = FIXERS.get(rule_id)
     if fixer:
-        prop = _to_proposal(group, table, fixer(Ctx(conn, table, rule_id, findings)))
+        try:
+            prop = _to_proposal(group, table, fixer(Ctx(conn, table, rule_id, findings)))
+            # A duplicate issue finding can refer to the same cell multiple times;
+            # deduplicate identical operations, but refuse conflicting proposals.
+            unique = {}
+            for op in prop.ops:
+                key = (op.table, op.record_id, op.column if op.kind == "update" else None)
+                if key in unique and unique[key] != op:
+                    raise ValueError(f"Thay đổi mâu thuẫn trên {key}")
+                unique[key] = op
+            prop.ops = list(unique.values())
+            validate_proposal_ops(prop.ops)
+        except (ValueError, KeyError, TypeError, OverflowError) as exc:
+            logger.warning("Unsafe correction rule %s: %s", rule_id, exc)
+            prop = _manual(group, f"Quy tắc không đủ điều kiện áp dụng an toàn: {exc}")
     else:
         prop = _manual(group)
     if llm is not None:
@@ -85,7 +100,12 @@ def build_proposal(conn, group: dict[str, Any], llm: CorrectionLLM | None = None
 
 def _apply_llm(conn, llm: CorrectionLLM, group: dict[str, Any], table: str, prop: Proposal) -> None:
     samples = [{"record_id": rid, **ev} for rid, ev in group["findings"][:MAX_SAMPLES]]
-    draft = None if not prop.auto_fixable else {"fix_type": prop.fix_type, "recommendation": prop.recommendation}
+    # Free-form model-generated clinical values are disabled by default.
+    # Opt-in only for synthetic, supervised experiments.
+    allow_llm_ops = os.getenv("CORRECTION_ALLOW_LLM_EDITS", "0") == "1"
+    draft = None if (allow_llm_ops and not prop.auto_fixable) else {
+        "fix_type": prop.fix_type, "recommendation": prop.recommendation
+    }
     try:
         if draft is None:
             cols = [c for c in conn_columns(table)]
@@ -98,7 +118,8 @@ def _apply_llm(conn, llm: CorrectionLLM, group: dict[str, Any], table: str, prop
         logger.warning("LLM correction advice failed for %s: %s", prop.rule_id, exc)
         return
     if advice.explanation:
-        prop.explanation = (advice.explanation if draft else f"{advice.explanation}") + f"\n\n(Giải thích bởi LLM: {advice.backend})"
+        # Keep the deterministic explanation; untrusted LLM prose is supplemental.
+        prop.explanation += f"\\n\\n(Tham khảo LLM {advice.backend}, chưa xác minh): {advice.explanation}"
     if draft is None and advice.ops:
         ids = {rid for rid, _ in group["findings"]}
         cols = sorted({str(o.get("column")) for o in advice.ops if isinstance(o, dict)})

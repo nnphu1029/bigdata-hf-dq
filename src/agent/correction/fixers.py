@@ -83,7 +83,7 @@ def fix_concept_negative(ctx: Ctx) -> FixResult:
             ops.append(_upd(ctx.table, rid, col, cur, "0"))
         else:
             skipped += 1
-    return FixResult(ops, "SET_CONCEPT_ZERO", 0.9, "low",
+    return FixResult(ops, "SET_CONCEPT_ZERO", 0.8, "medium",
                      "Mã concept âm không tồn tại trong OMOP. Đặt về 0 (\"No matching concept\") – giá trị chuẩn cho mã chưa ánh xạ; giá trị nguồn vẫn còn ở cột *_source_value để ánh xạ lại.",
                      "Đặt mã concept âm về 0 (chưa ánh xạ).", skipped)
 
@@ -99,7 +99,7 @@ def fix_negative_to_null(column: str, label: str) -> Callable[[Ctx], FixResult]:
                 ops.append(_upd(ctx.table, rid, column, cur, None))
             else:
                 skipped += 1
-        return FixResult(ops, "SET_NULL", 0.85, "low",
+        return FixResult(ops, "SET_NULL", 0.7, "medium",
                          f"{label} không thể âm. Đặt về NULL (trường tùy chọn) để không đưa số liệu sai vào phân tích; cần đối chiếu hồ sơ nguồn nếu muốn bổ sung giá trị đúng.",
                          f"Đặt {column} âm về NULL.", skipped)
     return _fix
@@ -109,26 +109,20 @@ def fix_nonfinite(columns: tuple[str, ...]) -> Callable[[Ctx], FixResult]:
     def _fix(ctx: Ctx) -> FixResult:
         extra = ["value_source_value"] if ctx.table == "measurement" else []
         rows = fetch_rows(ctx.conn, ctx.table, _ids(ctx), [*columns, *extra])
-        ops, recovered, skipped = [], 0, 0
+        ops, skipped = [], 0
         for rid in _ids(ctx):
             row, touched = rows.get(rid, {}), False
             for col in columns:
                 cur = row.get(col)
                 if cur not in NONFINITE:
                     continue
-                new = None
-                if col == "value_as_number":                       # recover the raw source value when it is a clean number
-                    src = _parse_finite(row.get("value_source_value"))
-                    if src is not None:
-                        new, recovered = _fmt_num(src), recovered + 1
-                ops.append(_upd(ctx.table, rid, col, cur, new))
+                # Do not infer units/meaning from value_source_value; only remove nonfinite value.
+                ops.append(_upd(ctx.table, rid, col, cur, None))
                 touched = True
             skipped += 0 if touched else 1
-        conf = 0.9 if recovered else 0.85
-        why = "Giá trị NaN/Infinity không phải số hợp lệ trong CDM. "
-        why += (f"{recovered} dòng khôi phục được từ value_source_value (giá trị gốc hợp lệ); " if recovered else "")
-        why += "các dòng còn lại đặt NULL để không làm sai thống kê."
-        return FixResult(ops, "RECOVER_OR_NULL", conf, "low", why, "Thay NaN/Infinity bằng giá trị gốc hoặc NULL.", skipped)
+        return FixResult(ops, "NONFINITE_TO_NULL", 0.7, "medium",
+                         "NaN/Infinity được đặt NULL để tránh sai thống kê. Không khôi phục từ value_source_value vì chưa có bằng chứng về đơn vị và định dạng nguồn.",
+                         "Đặt giá trị không hữu hạn về NULL, yêu cầu tra cứu nguồn nếu cần.", skipped)
     return _fix
 
 
@@ -142,7 +136,7 @@ def fix_range_order(ctx: Ctx) -> FixResult:
             ops += [_upd("measurement", rid, "range_low", lo, hi), _upd("measurement", rid, "range_high", hi, lo)]
         else:
             skipped += 1
-    return FixResult(ops, "SWAP_RANGE", 0.92, "low",
+    return FixResult(ops, "SWAP_RANGE", 0.35, "high",
                      "Cận dưới lớn hơn cận trên – dấu hiệu nhập đảo vị trí. Hoán đổi range_low và range_high (giá trị không đổi, chỉ đúng chỗ).",
                      "Hoán đổi range_low/range_high.", skipped)
 
@@ -156,7 +150,7 @@ def fix_result_conflict(ctx: Ctx) -> FixResult:
             ops.append(_upd("measurement", rid, "value_as_concept_id", "0", None))
         else:
             skipped += 1
-    return FixResult(ops, "CLEAR_PLACEHOLDER_CONCEPT", 0.9, "low",
+    return FixResult(ops, "CLEAR_PLACEHOLDER_CONCEPT", 0.6, "medium",
                      "Đã có kết quả số nhưng value_as_concept_id = 0 (placeholder “không có concept”) gây mâu thuẫn. Xóa placeholder (NULL), giữ kết quả số.",
                      "Xóa value_as_concept_id=0 khi đã có value_as_number.", skipped)
 
@@ -171,7 +165,7 @@ def fix_result_missing(ctx: Ctx) -> FixResult:
             ops.append(_upd("measurement", rid, "value_as_number", None, _fmt_num(src)))
         else:
             skipped += 1
-    return FixResult(ops, "RECOVER_FROM_SOURCE", 0.9, "low",
+    return FixResult(ops, "RECOVER_FROM_SOURCE", 0.45, "high",
                      f"Chỉ sửa các dòng còn giá trị gốc dạng số ở value_source_value ({len(ops)} dòng). {skipped} dòng còn lại không có giá trị nguồn – agent không tự bịa số, cần bổ sung từ hồ sơ nguồn.",
                      "Khôi phục value_as_number từ value_source_value.", skipped)
 
@@ -212,7 +206,7 @@ def fix_datetime_mismatch(ctx: Ctx) -> FixResult:
                 ops.append(_upd(ctx.table, rid, tcol, r[tcol], new))
                 touched = True
         skipped += 0 if touched else 1
-    return FixResult(ops, "ALIGN_DATETIME", 0.8, "medium",
+    return FixResult(ops, "ALIGN_DATETIME", 0.4, "high",
                      "Phần ngày của *_datetime lệch so với cột *_date. Agent coi cột *_date (bắt buộc, dùng cho mọi luật/giai đoạn phân tích) là chuẩn và dời *_datetime về cùng ngày, giữ nguyên giờ-phút. Nếu thực tế *_datetime mới đúng, hãy Từ chối đề xuất này.",
                      "Căn *_datetime theo *_date (giữ giờ).", skipped)
 
@@ -237,7 +231,7 @@ def _order_fix(table: str, start: str, end: str, sdt: str, edt: str) -> Callable
                 if r.get(col) != val:
                     ops.append(_upd(table, rid, col, r.get(col), val))
             skipped += 0 if new else 1
-        return FixResult(ops, "SWAP_DATES", 0.7, "medium",
+        return FixResult(ops, "SWAP_DATES", 0.3, "high",
                          "Ngày kết thúc sớm hơn ngày bắt đầu – thường do nhập đảo hai mốc. Agent hoán đổi hai mốc (và căn lại giờ nếu có). Nếu một trong hai mốc là nhập sai thật sự (không chỉ đảo), hãy Từ chối và đối chiếu nguồn.",
                          "Hoán đổi ngày bắt đầu/kết thúc bị đảo.", skipped)
     return _fix
@@ -254,7 +248,7 @@ def fix_duration_mismatch(ctx: Ctx) -> FixResult:
             ops.append(_upd("drug_exposure", rid, "days_supply", r.get("days_supply"), str((e - s).days + 1)))
         else:
             skipped += 1
-    return FixResult(ops, "RECOMPUTE_DAYS_SUPPLY", 0.65, "medium",
+    return FixResult(ops, "RECOMPUTE_DAYS_SUPPLY", 0.35, "high",
                      "days_supply lệch quá 1 ngày so với khoảng start–end (tính cả hai đầu). Agent tính lại days_supply từ hai mốc ngày. Chỉ hợp lý nếu hai mốc ngày đúng; với thuốc có refill hoặc dùng ngắt quãng, days_supply có thể khác khoảng ngày một cách hợp lệ → cần người duyệt xác nhận.",
                      "Tính lại days_supply theo khoảng ngày.", skipped)
 
@@ -268,8 +262,12 @@ def fix_birth_components(ctx: Ctx) -> FixResult:
     for rid in _ids(ctx):
         r = rows.get(rid, {})
         y = int(r["year_of_birth"]) if (r.get("year_of_birth") or "").isdigit() else None
-        m = int(r["month_of_birth"]) if r.get("month_of_birth") not in (None, "") else None
-        d = int(r["day_of_birth"]) if r.get("day_of_birth") not in (None, "") else None
+        m_raw, d_raw = r.get("month_of_birth"), r.get("day_of_birth")
+        m = int(m_raw) if m_raw and str(m_raw).lstrip("+-").isdigit() else None
+        d = int(d_raw) if d_raw and str(d_raw).lstrip("+-").isdigit() else None
+        if (m_raw not in (None, "") and m is None) or (d_raw not in (None, "") and d is None):
+            skipped += 1
+            continue  # malformed source: do not silently turn into a plausible date
         new: dict[str, str | None] = {}
         if m is not None and not 1 <= m <= 12:
             new["month_of_birth"] = None
@@ -280,7 +278,7 @@ def fix_birth_components(ctx: Ctx) -> FixResult:
         for col, val in new.items():
             ops.append(_upd("person", rid, col, r.get(col), val))
         skipped += 0 if new else 1
-    return FixResult(ops, "NULL_INVALID_BIRTH_PART", 0.85, "low",
+    return FixResult(ops, "NULL_INVALID_BIRTH_PART", 0.7, "medium",
                      "Tháng/ngày sinh không tồn tại trên lịch. OMOP cho phép thiếu tháng/ngày nên agent đặt phần sai về NULL, không đoán giá trị (tránh bịa ngày sinh). Năm sinh được giữ nguyên.",
                      "Đặt tháng/ngày sinh không hợp lệ về NULL.", skipped)
 
@@ -304,7 +302,7 @@ def fix_birth_datetime_mismatch(ctx: Ctx) -> FixResult:
                 ops.append(_upd("person", rid, col, cur, val))
                 touched = True
         skipped += 0 if touched else 1
-    return FixResult(ops, "ALIGN_BIRTH_PARTS", 0.7, "medium",
+    return FixResult(ops, "ALIGN_BIRTH_PARTS", 0.4, "high",
                      "Năm/tháng/ngày sinh mâu thuẫn với birth_datetime. Agent coi birth_datetime (đầy đủ ngày-giờ) là nguồn chính xác hơn và căn các thành phần theo nó. Nếu bản ghi nguồn cho thấy các thành phần mới đúng, hãy Từ chối. Sau khi duyệt hãy chạy lại kiểm tra vì các luật 'trước ngày sinh' phụ thuộc vào ngày sinh.",
                      "Căn năm/tháng/ngày sinh theo birth_datetime.", skipped)
 
@@ -312,18 +310,53 @@ def fix_birth_datetime_mismatch(ctx: Ctx) -> FixResult:
 # ── duplicates ────────────────────────────────────────────────────────────────
 
 def fix_duplicates(ctx: Ctx) -> FixResult:
-    keep_delete: dict[int, int] = {}
+    """Suggest deletion only for rows identical on EVERY non-PK column.
+
+    SQL detectors identify candidates, not proof of duplication. Store both complete
+    PostgreSQL JSONB rows in the proposal so that executor can check for stale data.
+    """
+    table = ctx.table
+    pk = PK[table]
+    groups: list[set[int]] = []
     for rid, ev in ctx.findings:
-        ids = sorted({int(i) for i in ev.get("duplicate_record_ids", []) if str(i).lstrip("-").isdigit()} | {rid})
-        keeper = ids[0]
-        for other in ids[1:]:
-            keep_delete[other] = keeper
-    live = fetch_rows(ctx.conn, ctx.table, sorted(keep_delete) + sorted(set(keep_delete.values())), [PK[ctx.table]])
-    ops = [FixOp("delete", ctx.table, dup, None, None, str(keep_delete[dup])) for dup in sorted(keep_delete)
-           if dup in live and keep_delete[dup] in live]
-    return FixResult(ops, "DELETE_DUPLICATE", 0.8, "medium",
-                     "Các bản ghi trùng toàn bộ khóa lâm sàng (người bệnh, mã, thời điểm, giá trị). Agent giữ bản ghi có ID nhỏ nhất và xóa các bản còn lại. Mỗi dòng bị xóa được lưu nguyên vẹn trong sổ cái nên có thể hoàn tác. Từ chối nếu đây là các lần đo/dùng thuốc lặp lại hợp lệ.",
-                     "Giữ 1 bản ghi, xóa bản trùng (có thể hoàn tác).", len(ctx.findings) - len(ops))
+        try:
+            ids = {int(i) for i in ev.get("duplicate_record_ids", [])} | {rid}
+        except (ValueError, TypeError):
+            continue
+        if len(ids) >= 2 and all(i > 0 for i in ids):
+            groups.append(ids)
+
+    ids = sorted(set().union(*groups)) if groups else []
+    if not ids:
+        return FixResult([], "MANUAL", 0.0, "high", "Thiếu danh sách bản ghi nghi trùng.", "Đối chiếu nguồn trước khi xóa.", len(ctx.findings))
+    rows = {int(r["_id"]): r["snapshot"] for r in ctx.conn.execute(
+        text(f"SELECT {pk} AS _id, to_jsonb(t) AS snapshot FROM cdm.{table} t WHERE {pk} = ANY(:ids)"),
+        {"ids": ids}).mappings()}
+
+    keep_delete: dict[int, int] = {}
+    for group in groups:
+        available = sorted(i for i in group if i in rows)
+        if len(available) != len(group):
+            continue
+        # A candidate clinical key match can still represent distinct encounters/claims.
+        # Delete only when all source/provenance columns ALSO agree.
+        keeper = available[0]
+        normalized = lambda r: {k: v for k, v in r.items() if k != pk}
+        for other in available[1:]:
+            if normalized(rows[other]) == normalized(rows[keeper]):
+                keep_delete[other] = keeper
+
+    ops = [FixOp("delete", table, dup, new=str(keeper),
+                 expected_row=rows[dup], keeper_row=rows[keeper])
+           for dup, keeper in sorted(keep_delete.items())]
+    return FixResult(
+        ops, "DELETE_EXACT_DUPLICATE", 0.5, "high",
+        "Chỉ đề xuất xóa khi hai dòng giống nhau ở TẤT CẢ cột trừ ID. "
+        "Đã lưu ảnh chụp cả dòng giữ và dòng xóa để so sánh lại lúc duyệt. "
+        "Vẫn cần người có chuyên môn xác nhận đây không phải hai sự kiện lâm sàng hợp lệ.",
+        "Kiểm tra rồi xóa bản ghi trùng hoàn toàn (có thể hoàn tác).",
+        max(0, len(ctx.findings) - len(ops)),
+    )
 
 
 # ── registry ──────────────────────────────────────────────────────────────────
