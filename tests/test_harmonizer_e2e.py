@@ -15,7 +15,6 @@ ROOT = pathlib.Path(__file__).resolve().parents[1]
 SOURCE_ROOT = ROOT / "src"
 sys.path.insert(0, str(SOURCE_ROOT))
 TEST_DB = "hfregistry_harmonizer_test"
-os.environ["POSTGRES_DB"] = TEST_DB
 
 from dotenv import load_dotenv
 load_dotenv(ROOT / ".env")
@@ -70,6 +69,8 @@ def _drop_test_db() -> None:
 
 
 def main() -> None:
+    prev_db = os.environ.get("POSTGRES_DB")
+    os.environ["POSTGRES_DB"] = TEST_DB
     _create_test_db()
     engine = get_engine()
     try:
@@ -125,6 +126,10 @@ def main() -> None:
     finally:
         engine.dispose()
         _drop_test_db()
+        if prev_db is None:
+            os.environ.pop("POSTGRES_DB", None)
+        else:
+            os.environ["POSTGRES_DB"] = prev_db
 
 
 if __name__ == "__main__":

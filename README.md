@@ -104,128 +104,72 @@ Thanh điều hướng bên trái có thể thu gọn và gồm 4 trang theo th�
 3. **Duyệt & Gold** mở toàn màn hình tại `/duyet-va-gold`. Chọn nhóm đề xuất, đối chiếu trước và sau khi sửa rồi ghi quyết định. Chạy lại DQ sau khi áp dụng hoặc hoàn tác để đánh giá lại Cổng Gold. Tab phát hành cho phép chỉnh ngưỡng và xem lịch sử.
 4. **Benchmark** theo dõi kết quả đánh giá hiệu năng và độ chính xác ánh xạ.
 
-Luồng Bronze → Gold vẫn có thể chạy bằng CLI và smoke test. Giao diện chính dùng luồng OMOP CDM.
-
 ### Kiểm thử sau khi cài
 
 Trên Windows, với PostgreSQL đang chạy:
 
 ```powershell
-.\.venv\Scripts\python.exe tests\smoke_e2e.py
+.\.venv\Scripts\python.exe src\scripts\validate_project.py
+.\.venv\Scripts\pytest.exe -q
 ```
 
-Trên Linux/macOS dùng `.venv/bin/python tests/smoke_e2e.py`. Kiểm thử tạo lại database riêng `hfregistry_test`, chạy các chu trình Bronze → Gold rồi xóa database test.
+Trên Linux/macOS dùng `.venv/bin/python src/scripts/validate_project.py` và `.venv/bin/pytest -q`.
 
 ## 5. Vận hành bằng dòng lệnh
 
 ### Pipeline OMOP dùng cho demo Streamlit
 
-Chạy từ thư mục gốc repo sau khi cài đặt mục 2. Ví dụ dưới đây tạo một database riêng cho CLI trong Compose với tài khoản mặc định `hf`. Chạy `createdb` một lần và thay tên người dùng nếu đã đổi trong `.env`.
+Chạy từ thư mục gốc repo sau khi cài đặt mục 2. Ví dụ dưới đây tạo một database riêng cho CLI trong Compose với tài khoản mặc định `hf`.
 
 ```powershell
 docker compose exec postgres createdb -U hf hfregistry_cdm_demo
 $env:POSTGRES_DB = "hfregistry_cdm_demo"
 .\.venv\Scripts\python.exe src\loader\run_sql.py src\sql\init.sql
 .\.venv\Scripts\python.exe src\scripts\init_database.py
-.\.venv\Scripts\python.exe src\generator\generate.py --cdm --n 1000 --seed 42 --out data\omop_demo
-.\.venv\Scripts\python.exe src\loader\load_bronze.py --data data\omop_demo
-.\.venv\Scripts\python.exe -c "from hf_omop_demo.bronze_etl import normalize_bronze; print(normalize_bronze())"
+$env:ALLOW_DEMO_RESET = "true"
+.\.venv\Scripts\python.exe src\scripts\seed_demo.py
+Remove-Item Env:ALLOW_DEMO_RESET
 .\.venv\Scripts\python.exe src\scripts\run_pipeline.py
 ```
 
-Trên Linux/macOS, dùng `export POSTGRES_DB=hfregistry_cdm_demo`, `.venv/bin/python` và đường dẫn với dấu `/`. Nếu dùng PostgreSQL ngoài Compose, tạo database trên máy chủ đó và cập nhật kết nối trước khi chạy các lệnh Python.
+Trên Linux/macOS, dùng `export POSTGRES_DB=hfregistry_cdm_demo`, `.venv/bin/python` và đường dẫn với dấu `/`.
 
-`run_pipeline.py` chạy hồ sơ dữ liệu, 33 luật SQL, chuẩn hóa đơn vị phục vụ phân tích, IQR, PSI và Isolation Forest. Kết quả và mã lần chạy lưu trong `analytics`; các tệp JSONL và Parquet nằm dưới `outputs/runs/<run_id>/`. Để chạy kiểm tra và Agent stub từ dòng lệnh, thay lệnh cuối bằng:
+`run_pipeline.py` chạy hồ sơ dữ liệu, 33 luật SQL, chuẩn hóa đơn vị phục vụ phân tích, IQR, PSI và Isolation Forest. Kết quả và mã lần chạy lưu trong `analytics`; các tệp JSONL và Parquet nằm dưới `outputs/runs/<run_id>/`. Để chạy kiểm tra và Correction Agent từ dòng lệnh:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from agent.cdm_stub import run_demo_check; from hf_omop_demo.db import get_engine; from hf_omop_demo.pipeline import run_pipeline; run_demo_check(get_engine(), run_pipeline, report=print)"
 ```
 
-Mở Streamlit từ cùng terminal để xem và duyệt đề xuất trên database này. Mở **Duyệt & Gold**, chọn tab **Cổng Gold & Phát hành** và bấm **Phát hành Gold** khi đạt điều kiện. Khi làm xong, xóa biến ghi đè bằng `Remove-Item Env:POSTGRES_DB` trên PowerShell hoặc `unset POSTGRES_DB` trên Bash.
+Mở Streamlit từ cùng terminal để xem và duyệt đề xuất trên database này. Mở **Duyệt & Gold**, chọn tab **Cổng Gold & Phát hành** và bấm **Phát hành Gold** khi đạt điều kiện.
 
 ### Kiểm tra trực tiếp dữ liệu OMOP đã nạp
 
-Bốn bảng đầu vào là `cdm.person`, `cdm.condition_occurrence`, `cdm.measurement` và `cdm.drug_exposure`. Nếu dùng dữ liệu đã ETL, trỏ kết nối đến database đó rồi chạy `src/scripts/load_configuration.py`, `src/scripts/validate_schema.py` và `src/scripts/run_pipeline.py`.
-
-Để tạo nhanh dữ liệu OMOP giả lập trong database test riêng, chạy `src/scripts/seed_demo.py` với `ALLOW_DEMO_RESET=true` trước khi chạy pipeline. Script seed thay dữ liệu trong bốn bảng CDM, cấu hình kiểm tra và lịch sử chạy của database đích. Xóa biến `ALLOW_DEMO_RESET` sau bước seed. Xem [luồng xử lý OMOP](docs/PIPELINE_OVERVIEW.md) và [danh mục luật](docs/SQL_RULES.md).
-
-### CLI cho benchmark Bronze → Gold theo lượt khám
-
-Các lệnh này dùng schema `silver`, `dq`, `proposals` và Agent `src/agent/agent_stub.py`. Dùng database demo riêng cho luồng benchmark.
-
-```powershell
-python src\generator\generate.py --n 100000 --seed 42 --out data\n100k
-python src\loader\load_bronze.py --data data\n100k
-python src\loader\run_sql.py src\sql\10_silver_omop.sql
-python src\loader\run_sql.py src\rules\20_dq_rules.sql
-python src\ml\isolation_forest.py --contamination 0.012
-python src\loader\run_sql.py src\sql\30_error_groups.sql
-python src\agent\agent_stub.py
-python src\execution\executor.py --auto                 # áp dụng các đề xuất tự động
-python src\execution\executor.py --approve-suggested    # mô phỏng người duyệt chấp nhận đề xuất có mẫu sửa
-python src\evaluation\evaluate.py --label demo          # Precision / Recall phát hiện
-python src\evaluation\evaluate_corrections.py --label demo   # độ chính xác sửa lỗi
-```
-Benchmark đầy đủ (ghi đè dữ liệu hiện có):
-```powershell
-python src\benchmark\run_benchmark.py --n 100000 --label n100k
-python src\benchmark\run_benchmark.py --n 1000000 --label n1m
-```
-Kết quả lưu ở các bảng `eval.detection_results`, `eval.correction_results`, `eval.benchmark_stages`. Các log benchmark 100K và 1M đã nộp nằm trong `logs/`; log sinh thêm được Git bỏ qua.
+Bốn bảng đầu vào là `cdm.person`, `cdm.condition_occurrence`, `cdm.measurement` và `cdm.drug_exposure`. Nếu dùng dữ liệu đã ETL, trỏ kết nối đến database đó rồi chạy `src/scripts/load_configuration.py`, `src/scripts/validate_schema.py` và `src/scripts/run_pipeline.py`. Xem [luồng xử lý OMOP](docs/PIPELINE_OVERVIEW.md) và [danh mục luật](docs/SQL_RULES.md).
 
 ## 6. Kiến trúc tóm tắt
 
-Demo Streamlit đi qua Bronze, bốn bảng OMOP trong `cdm` (Silver), luật SQL và ML, Agent stub và phê duyệt. Các bản ghi đủ điều kiện được phát hành thủ công vào `gold.omop_*`.
+Hệ thống theo kiến trúc Medallion + 2 vòng lặp Human-in-the-Loop (HITL) trên PostgreSQL 16 (OMOP CDM 5.4):
+- **Bronze & Hybrid Harmonization Agent (`src/agent/harmonizer/`)**: Nạp 1 bảng phẳng vào `bronze.raw_source`, lập hồ sơ phân bố (`<= 1,000` dòng), chấm điểm System-1 (`heuristic` / `liquid_api`) + Hungarian Solver + kiểm tra cặp cột, leo thang cột mơ hồ sang System-2 LLM, duyệt HITL & dry-run `pg_temp`, biên dịch SQL an toàn sang 4 bảng `cdm.*`.
+- **Phát hiện lỗi DQ (`src/hf_omop_demo/`, `src/rules/`, `src/ml/`)**: 33 luật SQL kiểm định OMOP, chuẩn hóa đơn vị phân tích, IQR, PSI và Isolation Forest -> lưu `analytics.dq_run`, `issue_detail`, `issue_group`.
+- **Hardened Correction Agent (`src/agent/correction/`, `src/agent/cdm_stub.py`)**: 19 bộ sửa tất định (+ LLM giải thích tùy chọn mặc định không tự sinh lệnh sửa), xem trước Before/After & dual-row duplicate snapshot, thực thi nguyên tử với `REVIEW_LOCK`, ghi sổ cái append-only `analytics.cdm_correction`, hỗ trợ hoàn tác an toàn.
+- **Gold Gate (`src/hf_omop_demo/gold.py`)**: Kiểm tra bền vững trong PostgreSQL (khớp revision, chặn nếu có sửa/hoàn tác sau lần DQ cuối, không còn run-wide `ERROR`/`CRITICAL`, đạt ngưỡng tỷ lệ bệnh nhân sạch) trước khi phát hành thủ công vào `gold.omop_*`.
 
-Luồng benchmark theo lượt khám dùng các thành phần sau:
-- **Bronze** (schema `bronze`): dữ liệu thô nguyên bản của 3 bệnh viện (CSV, CSV, JSON lines)
-- **Silver** (schema `silver`, `vocab`): OMOP CDM rút gọn (person, visit_occurrence, condition_occurrence,
-  measurement, observation, death, care_site), giữ giá trị gốc trong cột `*_source_value`
-- **Phát hiện** (schema `dq`): 7 luật SQL + Isolation Forest (chỉ chạy trên bản ghi chưa bị luật gắn cờ),
-  gom nhóm lỗi
-- **Agent** (schema `proposals`): mỗi nhóm lỗi một đề xuất gồm nguyên nhân, giải thích, mẫu sửa, SQL, độ tin cậy.
-  Hiện là Agent giả (quy tắc cố định) với đúng định dạng vào/ra của Agent LLM
-- **Thực thi** (`src/execution/executor.py`): chỉ cho UPDATE/DELETE trên schema silver; ghi `audit.change_log`
-  (append-only, có trigger chặn sửa/xóa)
-- **Gold** (schema `gold`): phát hành theo release; mỗi lần khám có trạng thái clean, corrected hoặc
-  accepted_with_flag. Cổng Gold chạy lại luật và Isolation Forest trên Silver. ML chấm các lượt khám
-  qua bộ lọc luật; lượt khám thiếu đầu vào ML hợp lệ được giữ ở Silver.
+## 7. Hạn chế đã biết
+- Dữ liệu demo là dữ liệu giả lập; không thay thế thẩm định lâm sàng trên dữ liệu bệnh viện thật.
+- Phạm vi khóa ở 4 bảng OMOP CDM 5.4 (`person`, `condition_occurrence`, `measurement`, `drug_exposure`), chưa nạp OHDSI Standardized Vocabularies đầy đủ.
+- Chưa có Airflow, SSO/phân quyền hay incremental batching cho môi trường production (xem [PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md)).
 
-## 7. Chuẩn đầu vào / đầu ra của Agent
-
-Trong demo Streamlit, `src/agent/cdm_stub.py` đọc nhóm lỗi từ `analytics.issue_group` và bằng chứng từ `analytics.issue_detail`. Stub lưu khuyến nghị, SQL xem trước nếu có mẫu, cùng trạng thái rà soát vào `analytics.cdm_proposal`.
-
-Trong luồng benchmark theo lượt khám, `src/agent/agent_stub.py` dùng định dạng sau.
-
-Đầu vào (mỗi nhóm lỗi, từ `dq.error_groups`): group_id, error_type, rule_id, field, hospital, variant,
-n_findings, example_record, sample_findings.
-
-Đầu ra (ghi vào `proposals.proposals`): root_cause, explanation, fix_template
-(DIVIDE_BY_FACTOR | REINTERPRET_SOURCE_UNIT | DELETE_DUPLICATE | REPLACE_CODE | FLAG_FOR_REVIEW), params,
-sql_preview, confidence, risk, needs_human.
-
-Để thay Agent: viết hàm cùng chữ ký `decide(group, valid_icd)` trong `src/agent/agent_stub.py` và giữ nguyên
-định dạng trả về.
-
-## 8. Hạn chế đã biết
-- Dữ liệu giả lập; kết quả đo là trên dữ liệu tự sinh, không đại diện dữ liệu bệnh viện thật
-- "Gửi" dữ liệu hiện thay thế Bronze, chưa nạp cộng dồn theo lô
-- Agent là bản giả, chưa gọi LLM
-- Chưa có Airflow, kho đối tượng kiểu S3, dbt hay vocabulary OMOP đầy đủ
-
-## 9. Cấu trúc thư mục
+## 8. Cấu trúc thư mục
 | Thư mục | Nội dung |
 |---|---|
-| `src/apps/` | Giao diện Streamlit, điều hướng, phê duyệt, dashboard và CSS |
-| `src/generator/` | Sinh dữ liệu nguồn ba bệnh viện và fixture OMOP |
-| `src/loader/`, `src/sql/` | Nạp Bronze, định nghĩa schema và ánh xạ sang Silver/OMOP |
-| `src/rules/` | Bộ luật Silver, danh mục 33 luật OMOP, bộ chạy luật và SQL của từng luật |
-| `src/ml/` | IQR, PSI và Isolation Forest |
-| `src/hf_omop_demo/`, `src/pipeline/` | Điều phối pipeline, chuẩn hóa đặc trưng, gom kết quả và phát hành Gold |
-| `src/agent/`, `src/execution/` | Agent stub, xét chính sách và thực thi đề xuất |
-| `config/` | Cấu hình dùng chung, gồm mapping phép đo, đơn vị và chính sách Agent |
-| `src/benchmark/`, `src/evaluation/`, `tests/` | Benchmark, đánh giá và kiểm thử |
-| `docs/` | Tài liệu pipeline, tài liệu PDF và [bộ 7 lược đồ chuẩn CNPM](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md) |
+| `src/apps/` | Giao diện Streamlit 4 trang (`Nạp & Harmonize`, `Dashboard`, `Duyệt & Gold`, `Benchmark`), Mini Rail & CSS |
+| `src/agent/` | Hybrid Harmonization Agent (`harmonizer/`) và Hardened Correction Agent (`correction/`, `cdm_stub.py`) |
+| `src/hf_omop_demo/` | Điều phối pipeline DQ, chuẩn hóa đặc trưng, Gold Gate, UI backend và quản trị demo |
+| `src/rules/`, `src/ml/` | Danh mục 33 luật SQL OMOP và mô hình thống kê/ML (IQR, PSI, Isolation Forest) |
+| `src/generator/`, `src/loader/`, `src/sql/` | Sinh dữ liệu nguồn giả lập, DDL nền và tiện ích chạy SQL |
+| `src/benchmark/`, `src/scripts/`, `tests/` | Benchmark Harmonization/Scalability, script CLI và bộ kiểm thử tự động |
+| `config/` | Cấu hình dùng chung (`measurement_definitions.csv`, `unit_mapping.csv`) |
+| `docs/` | Tài liệu thiết kế, [bộ 7 lược đồ CNPM](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md) và bộ 3 hình kiến trúc (`docs/figures/`) |
 
 ## 10. Cổng nạp 1 nguồn tổng quát (`bronze.raw_source`) & Harmonization Agent (HITL)
 
