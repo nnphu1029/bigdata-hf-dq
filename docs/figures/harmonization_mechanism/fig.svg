@@ -1,0 +1,341 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" role="img" xmlns="http://www.w3.org/2000/svg" aria-labelledby="title desc">
+  <title id="title">Hybrid harmonization agent | Vietnam Heart Failure Registry</title>
+  <desc id="desc">Illustrative mapping of four Bronze columns. Liquid AI d1.3-ultra or a heuristic scores slots. Hungarian assignment and a pressure swap flag two columns for Gemini 3.5 Flash-Lite. The other two bypass System-2. After human review and a trial load, SQL pivots the data into Silver. ERR is retained as source text with a null numeric value.</desc>
+  <defs>
+    <marker markerWidth="15" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto" id="blue-tip">
+      <path d="M0 0L14 7L0 14L2.5 7Z" fill="#326794" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker markerWidth="15" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto" id="orange-tip">
+      <path d="M0 0L14 7L0 14L2.5 7Z" fill="#c76835" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <marker markerWidth="15" markerHeight="14" refX="13" refY="7" markerUnits="userSpaceOnUse" orient="auto" id="teal-tip">
+      <path d="M0 0L14 7L0 14L2.5 7Z" fill="#158575" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </marker>
+    <linearGradient x1="5%" y1="80%" x2="95%" y2="15%" id="gemini">
+      <stop offset="0%" stop-color="#29b8e0" />
+      <stop offset="50%" stop-color="#4279ed" />
+      <stop offset="100%" stop-color="#9256d9" />
+    </linearGradient>
+    <linearGradient x1="5%" y1="80%" x2="95%" y2="15%" id="liquid">
+      <stop offset="0%" stop-color="#56c1d9" />
+      <stop offset="50%" stop-color="#2875ba" />
+      <stop offset="100%" stop-color="#234a8a" />
+    </linearGradient>
+  </defs>
+  <g id="panels">
+    <rect x="0" y="0" width="1600" height="1000" rx="0" fill="#ffffff" stroke="none" stroke-width="2" />
+    <rect x="8" y="8" width="463" height="426" rx="15" fill="#eff7ff" stroke="#99bfdf" stroke-width="2" />
+    <rect x="505" y="8" width="1087" height="426" rx="15" fill="#fff5ec" stroke="#e7a37c" stroke-width="2" />
+    <rect x="8" y="465" width="1584" height="267" rx="15" fill="#fff5ec" stroke="#e7a37c" stroke-width="2" />
+    <rect x="8" y="763" width="687" height="229" rx="15" fill="#fff5ec" stroke="#e7a37c" stroke-width="2" />
+    <rect x="728" y="763" width="321" height="229" rx="15" fill="#fff5ec" stroke="#e7a37c" stroke-width="2" />
+    <rect x="1082" y="763" width="510" height="229" rx="15" fill="#eff7ff" stroke="#99bfdf" stroke-width="2" />
+  </g>
+  <g id="bronze-sample">
+    <text x="28" y="50" fill="#326794" font-size="32" text-anchor="start" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">(1) Bronze input</text>
+    <g transform="translate(288 40) scale(0.86)">
+      <path d="M-18 -11v23a18 6 0 0 0 36 0v-23Z" fill="#badbf5" stroke="#326794" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <ellipse cx="0" cy="-11" rx="18" ry="6" fill="#e5f4ff" stroke="#326794" stroke-width="2" />
+      <path d="M-18 -4a18 6 0 0 0 36 0" fill="none" stroke="#326794" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="11" cy="-2.6" r="1.5" fill="#326794" stroke="none" stroke-width="2" />
+      <path d="M-18 4a18 6 0 0 0 36 0" fill="none" stroke="#326794" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="11" cy="5.4" r="1.5" fill="#326794" stroke="none" stroke-width="2" />
+    </g>
+    <text x="452" y="47" fill="#326794" font-size="19" text-anchor="end" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">PostgreSQL 16</text>
+    <rect x="28" y="74" width="423" height="156" rx="7" fill="#ffffff" stroke="none" stroke-width="2" />
+    <path d="M28 113v-32q0 -7 7 -7h409q7 0 7 7v32Z" fill="#c2def6" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="83.0" y="101.2" fill="#192c40" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ma_bn</text>
+    <path d="M138 74v156" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="186.5" y="101.2" fill="#192c40" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_tt</text>
+    <path d="M235 74v156" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="286.0" y="101.2" fill="#192c40" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_ttr</text>
+    <path d="M337 74v156" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="394.0" y="101.2" fill="#192c40" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">cr_mau</text>
+    <text x="83.0" y="140.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">BN051</text>
+    <text x="186.5" y="140.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">125</text>
+    <text x="286.0" y="140.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">75</text>
+    <text x="394.0" y="140.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">1.6</text>
+    <path d="M28 113h423" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="83.0" y="179.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">BN076</text>
+    <text x="186.5" y="179.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">140</text>
+    <text x="286.0" y="179.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">85</text>
+    <text x="394.0" y="179.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">2.1</text>
+    <path d="M28 152h423" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="83.0" y="218.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">BN006</text>
+    <text x="186.5" y="218.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">98</text>
+    <text x="286.0" y="218.2" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">57</text>
+    <rect x="337" y="192" width="114" height="37" rx="0" fill="#ffe5d9" stroke="none" stroke-width="2" />
+    <text x="394.0" y="218.2" fill="#b83f20" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ERR</text>
+    <path d="M28 191h423" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="28" y="74" width="423" height="156" rx="7" fill="none" stroke="#568bbb" stroke-width="1.8" />
+  </g>
+  <g id="profiling">
+    <rect x="42" y="328" width="15" height="18" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <rect x="62" y="312" width="15" height="34" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <rect x="82" y="286" width="15" height="60" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <rect x="102" y="260" width="15" height="86" rx="2" fill="#4386c1" stroke="#326794" stroke-width="1.4" />
+    <rect x="122" y="274" width="15" height="72" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <rect x="142" y="301" width="15" height="45" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <rect x="162" y="322" width="15" height="24" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <rect x="182" y="332" width="15" height="14" rx="2" fill="#7eb4e2" stroke="#326794" stroke-width="1.4" />
+    <path d="M34 256V347H207" fill="none" stroke="#326794" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="337" y="293" fill="#192c40" font-size="28" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Distributions</text>
+    <text x="337" y="330" fill="#326794" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">≤ 1,000 rows</text>
+    <rect x="28" y="367" width="423" height="48" rx="9" fill="#d9ecfc" stroke="none" stroke-width="2" />
+    <text x="239" y="399" fill="#326794" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Pairwise: ha_tt &gt; ha_ttr</text>
+    <path d="M471 210H502" fill="none" stroke="#326794" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#blue-tip)" />
+  </g>
+  <g id="system-1">
+    <text x="530" y="50" fill="#aa4819" font-size="33" text-anchor="start" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">(2) System-1 decision model</text>
+    <rect x="530" y="68" width="524" height="69" rx="12" fill="#ffffff" stroke="#e8ac87" stroke-width="1.7" />
+    <g transform="translate(574 102)" id="liquid-ai-icon">
+      <path d="M-1 -28C-5 -18 -24 -5 -22 8C-20 25 0 33 15 21C3 23 -11 14 -7 1C-5 -6 2 -13 -1 -28Z" fill="url(#liquid)" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M4 -20C5 -11 -3 -3 -3 4C-3 14 9 20 17 14C27 6 17 -7 4 -20Z" fill="#f18a45" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M-11 10L3 1L14 9M3 1L6 -9" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="-11" cy="10" r="3.1" fill="#ffffff" stroke="none" stroke-width="2" />
+      <circle cx="3" cy="1" r="3.1" fill="#ffffff" stroke="none" stroke-width="2" />
+      <circle cx="14" cy="9" r="3.1" fill="#ffffff" stroke="none" stroke-width="2" />
+      <circle cx="6" cy="-9" r="3.1" fill="#ffffff" stroke="none" stroke-width="2" />
+    </g>
+    <text x="617" y="112" fill="#192c40" font-size="28" text-anchor="start" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Liquid AI d1.3-ultra</text>
+    <path d="M891 85V120" fill="none" stroke="#e7a37c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="972" y="110" fill="#aa4819" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">or Heuristic</text>
+    <text x="667" y="169" fill="#192c40" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ID</text>
+    <text x="753" y="169" fill="#192c40" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">SBP</text>
+    <text x="839" y="169" fill="#192c40" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">DBP</text>
+    <text x="925" y="169" fill="#192c40" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Cr</text>
+    <text x="1011" y="169" fill="#192c40" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Ignore</text>
+    <text x="611" y="208" fill="#192c40" font-size="22" text-anchor="end" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ma_bn</text>
+    <rect x="627" y="180" width="80" height="41" rx="5" fill="#f2995f" stroke="#c76835" stroke-width="1.5" />
+    <text x="667" y="208" fill="#192c40" font-size="24" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">0.98</text>
+    <rect x="713" y="180" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="753" y="208" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.00</text>
+    <rect x="799" y="180" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="839" y="208" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.00</text>
+    <rect x="885" y="180" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="925" y="208" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <rect x="971" y="180" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="1011" y="208" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <text x="611" y="255" fill="#192c40" font-size="22" text-anchor="end" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_tt</text>
+    <rect x="627" y="227" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="667" y="255" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <rect x="713" y="227" width="80" height="41" rx="5" fill="#fbd5b6" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="753" y="255" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.34</text>
+    <rect x="799" y="227" width="80" height="41" rx="5" fill="#f2995f" stroke="#c76835" stroke-width="1.5" />
+    <text x="839" y="255" fill="#192c40" font-size="24" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">0.62</text>
+    <rect x="885" y="227" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="925" y="255" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.02</text>
+    <rect x="971" y="227" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="1011" y="255" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <text x="611" y="302" fill="#192c40" font-size="22" text-anchor="end" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_ttr</text>
+    <rect x="627" y="274" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="667" y="302" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <rect x="713" y="274" width="80" height="41" rx="5" fill="#f2995f" stroke="#c76835" stroke-width="1.5" />
+    <text x="753" y="302" fill="#192c40" font-size="24" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">0.66</text>
+    <rect x="799" y="274" width="80" height="41" rx="5" fill="#fbd5b6" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="839" y="302" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.30</text>
+    <rect x="885" y="274" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="925" y="302" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.02</text>
+    <rect x="971" y="274" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="1011" y="302" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <text x="611" y="349" fill="#192c40" font-size="22" text-anchor="end" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">cr_mau</text>
+    <rect x="627" y="321" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="667" y="349" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <rect x="713" y="321" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="753" y="349" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.03</text>
+    <rect x="799" y="321" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="839" y="349" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <rect x="885" y="321" width="80" height="41" rx="5" fill="#f2995f" stroke="#c76835" stroke-width="1.5" />
+    <text x="925" y="349" fill="#192c40" font-size="24" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">0.94</text>
+    <rect x="971" y="321" width="80" height="41" rx="5" fill="#fffdfb" stroke="#e1a47d" stroke-width="1.5" />
+    <text x="1011" y="349" fill="#192c40" font-size="24" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">0.01</text>
+    <rect x="650" y="378" width="337" height="41" rx="20" fill="#ffe4cf" stroke="none" stroke-width="2" />
+    <text x="818" y="406" fill="#aa4819" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Unit  ·  Date  ·  Gender</text>
+  </g>
+  <g id="hungarian-assignment">
+    <text x="1339" y="50" fill="#aa4819" font-size="32" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Hungarian solver</text>
+    <path d="M1063 191H1136" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+    <rect x="1146" y="88" width="28" height="25" rx="3" fill="#f3a46b" stroke="#cd7b4c" stroke-width="1.55" />
+    <path d="M1152.16 101l5.6000000000000005 5.6000000000000005l10.080000000000002 -12.32" fill="none" stroke="#823a13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="1180" y="88" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1214" y="88" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1248" y="88" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1146" y="119" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1180" y="119" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1214" y="119" width="28" height="25" rx="3" fill="#f3a46b" stroke="#cd7b4c" stroke-width="1.55" />
+    <path d="M1220.16 132l5.6000000000000005 5.6000000000000005l10.080000000000002 -12.32" fill="none" stroke="#823a13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="1248" y="119" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1146" y="150" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1180" y="150" width="28" height="25" rx="3" fill="#f3a46b" stroke="#cd7b4c" stroke-width="1.55" />
+    <path d="M1186.16 163l5.6000000000000005 5.6000000000000005l10.080000000000002 -12.32" fill="none" stroke="#823a13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="1214" y="150" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1248" y="150" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1146" y="181" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1180" y="181" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1214" y="181" width="28" height="25" rx="3" fill="#ffffff" stroke="#cd7b4c" stroke-width="1.55" />
+    <rect x="1248" y="181" width="28" height="25" rx="3" fill="#f3a46b" stroke="#cd7b4c" stroke-width="1.55" />
+    <path d="M1254.16 194l5.6000000000000005 5.6000000000000005l10.080000000000002 -12.32" fill="none" stroke="#823a13" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1425" y="148" fill="#aa4819" font-size="30" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">C = −log P</text>
+    <path d="M1425 165V224" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="pressure-swap">
+    <rect x="1100" y="227" width="470" height="186" rx="12" fill="#fffdfb" stroke="#c76835" stroke-width="2" />
+    <text x="1123" y="265" fill="#192c40" font-size="28" text-anchor="start" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Pairwise swap</text>
+    <rect x="1423" y="240" width="125" height="36" rx="18" fill="#fce0d5" stroke="none" stroke-width="2" />
+    <text x="1485" y="265" fill="#b83f20" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">conflict</text>
+    <text x="1124" y="320" fill="#192c40" font-size="23" text-anchor="start" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_tt</text>
+    <rect x="1231" y="291" width="111" height="42" rx="7" fill="#fce3da" stroke="none" stroke-width="2" />
+    <text x="1286" y="320" fill="#b83f20" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">DBP</text>
+    <path d="M1358 312H1421" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+    <rect x="1436" y="291" width="112" height="42" rx="7" fill="#cff0e8" stroke="none" stroke-width="2" />
+    <text x="1492" y="320" fill="#08695e" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">SBP</text>
+    <text x="1124" y="379" fill="#192c40" font-size="23" text-anchor="start" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_ttr</text>
+    <rect x="1231" y="350" width="111" height="42" rx="7" fill="#fce3da" stroke="none" stroke-width="2" />
+    <text x="1286" y="379" fill="#b83f20" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">SBP</text>
+    <path d="M1358 371H1421" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+    <rect x="1436" y="350" width="112" height="42" rx="7" fill="#cff0e8" stroke="none" stroke-width="2" />
+    <text x="1492" y="379" fill="#08695e" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">DBP</text>
+    <path d="M1339 413V462" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="uncertainty-gate">
+    <text x="1376" y="512" fill="#aa4819" font-size="32" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">(3) Uncertainty gate</text>
+    <rect x="1270.5" y="536" width="207" height="46" rx="23" fill="#ffffff" stroke="#e29e72" stroke-width="1.8" />
+    <circle cx="1298.5" cy="559" r="13" fill="#d5f2ea" stroke="none" stroke-width="2" />
+    <path d="M1291.92 559l4.699999999999999 4.699999999999999l8.459999999999999 -10.34" fill="none" stroke="#08695e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1393" y="567" fill="#192c40" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">p ≥ 0.80</text>
+    <rect x="1252.0" y="597" width="244" height="46" rx="23" fill="#ffffff" stroke="#e29e72" stroke-width="1.8" />
+    <circle cx="1280.0" cy="620" r="13" fill="#d5f2ea" stroke="none" stroke-width="2" />
+    <path d="M1273.42 620l4.699999999999999 4.699999999999999l8.459999999999999 -10.34" fill="none" stroke="#08695e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1393" y="628" fill="#192c40" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">margin ≥ 0.20</text>
+    <rect x="1262.0" y="658" width="224" height="46" rx="23" fill="#ffffff" stroke="#e29e72" stroke-width="1.8" />
+    <circle cx="1290.0" cy="681" r="13" fill="#d5f2ea" stroke="none" stroke-width="2" />
+    <path d="M1283.42 681l4.699999999999999 4.699999999999999l8.459999999999999 -10.34" fill="none" stroke="#08695e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1393" y="689" fill="#192c40" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">No conflict</text>
+    <path d="M1236 599H1175" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+    <path d="M1075 510L1171 599L1075 688L979 599Z" fill="#ffe0c6" stroke="#c76835" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1075" y="593" fill="#192c40" font-size="26" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Checks</text>
+    <text x="1075" y="623" fill="#192c40" font-size="26" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">pass?</text>
+    <path d="M1027 554V532Q1027 526 1021 526H879" fill="none" stroke="#158575" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal-tip)" />
+    <text x="949" y="510" fill="#08695e" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Fast path</text>
+    <path d="M1027 644V665Q1027 671 1021 671H879" fill="none" stroke="#c76835" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+    <text x="949" y="705" fill="#aa4819" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Escalate</text>
+  </g>
+  <g id="fast-path">
+    <rect x="376" y="483" width="498" height="92" rx="12" fill="#eefaf6" stroke="#158575" stroke-width="2" />
+    <circle cx="421" cy="529" r="24" fill="#c9efe5" stroke="#158575" stroke-width="2" />
+    <path d="M407.7 529l9.5 9.5l17.099999999999998 -20.9" fill="none" stroke="#08695e" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="660" y="518" fill="#08695e" font-size="27" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Keep System-1 mappings</text>
+    <text x="555" y="554" fill="#08695e" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ma_bn → ID</text>
+    <path d="M655 533V559" fill="none" stroke="#7fbfb2" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="760" y="554" fill="#08695e" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">cr_mau → Cr</text>
+    <path d="M375 529H319" fill="none" stroke="#158575" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#teal-tip)" />
+  </g>
+  <g id="system-2-llm">
+    <rect x="376" y="591" width="498" height="124" rx="12" fill="#ffe5ce" stroke="#c76835" stroke-width="2" />
+    <text x="397" y="623" fill="#aa4819" font-size="26" text-anchor="start" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">System-2 LLM</text>
+    <text x="853" y="622" fill="#aa4819" font-size="19" text-anchor="end" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ha_tt → SBP   ·   ha_ttr → DBP</text>
+    <rect x="390" y="636" width="470" height="66" rx="10" fill="#ffffff" stroke="#ebb089" stroke-width="1.5" />
+    <g transform="translate(427 669)" id="gemini-sparkle">
+      <path d="M0 -26C3 -10 10 -3 26 0C10 3 3 10 0 26C-3 10 -10 3 -26 0C-10 -3 -3 -10 0 -26Z" fill="url(#gemini)" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="462" y="678" fill="#192c40" font-size="24" text-anchor="start" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Gemini 3.5 Flash-Lite</text>
+    <path d="M716 652V686" fill="none" stroke="#e7a37c" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="787" y="676" fill="#aa4819" font-size="18" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">OpenAI-compat</text>
+    <path d="M375 663H319" fill="none" stroke="#c76835" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="merge-mappings">
+    <rect x="28" y="484" width="287" height="230" rx="12" fill="#fffdfb" stroke="#c76835" stroke-width="2" />
+    <path d="M214 516H205C170 516 188 552 147 552H130" fill="none" stroke="#158575" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <path d="M214 588H205C170 588 188 552 147 552H130" fill="none" stroke="#c76835" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <circle cx="214" cy="516" r="7" fill="#bcece0" stroke="#158575" stroke-width="3" />
+    <circle cx="214" cy="588" r="7" fill="#ffd3b0" stroke="#c76835" stroke-width="3" />
+    <circle cx="130" cy="552" r="13" fill="#ffffff" stroke="#192c40" stroke-width="2.7" />
+    <path d="M123 552l5 5l9 -11" fill="none" stroke="#192c40" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="172" y="641" fill="#192c40" font-size="29" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Merge mappings</text>
+    <text x="172" y="681" fill="#192c40" font-size="22" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">Unique-slot check</text>
+    <path d="M172 714V760" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="hitl-review">
+    <text x="28" y="806" fill="#aa4819" font-size="32" text-anchor="start" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">(4) HITL &amp; dry-run</text>
+    <rect x="28" y="827" width="277" height="143" rx="13" fill="#fff2bb" stroke="#cf931e" stroke-width="2" />
+    <g transform="translate(164 875)" id="reviewer">
+      <circle cx="-4" cy="-13" r="15" fill="#fff9da" stroke="#895708" stroke-width="3" />
+      <path d="M-33 23V15Q-33 5 -18 5H10Q25 5 25 18V23Z" fill="#f5c450" stroke="#895708" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="21" cy="19" r="15" fill="#ffffff" stroke="#895708" stroke-width="3" />
+      <path d="M12.6 19l6.0 6.0l10.799999999999999 -13.2" fill="none" stroke="#895708" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" />
+    </g>
+    <text x="166" y="946" fill="#192c40" font-size="27" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Mapping review</text>
+    <path d="M306 899H357" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="temporary-tables">
+    <rect x="361" y="827" width="313" height="143" rx="13" fill="#fffdfb" stroke="#c76835" stroke-width="2" />
+    <g transform="translate(517 876) scale(1.58)">
+      <path d="M-18 -11v23a18 6 0 0 0 36 0v-23Z" fill="#badbf5" stroke="#326794" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <ellipse cx="0" cy="-11" rx="18" ry="6" fill="#e5f4ff" stroke="#326794" stroke-width="2" />
+      <path d="M-18 -4a18 6 0 0 0 36 0" fill="none" stroke="#326794" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="11" cy="-2.6" r="1.5" fill="#326794" stroke="none" stroke-width="2" />
+      <path d="M-18 4a18 6 0 0 0 36 0" fill="none" stroke="#326794" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="11" cy="5.4" r="1.5" fill="#326794" stroke="none" stroke-width="2" />
+    </g>
+    <text x="517" y="946" fill="#192c40" font-size="23" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">pg_temp dry-run (≤ 200)</text>
+    <path d="M675 899H725" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="safe-sql-pivot">
+    <text x="888" y="806" fill="#aa4819" font-size="30" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">(5) Safe SQL → Pivot</text>
+    <rect x="755" y="865" width="30" height="28" rx="4" fill="#ffd4b2" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="789" y="865" width="30" height="28" rx="4" fill="#f5a770" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="823" y="865" width="30" height="28" rx="4" fill="#dc7941" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="755" y="897" width="30" height="28" rx="4" fill="#ffd4b2" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="789" y="897" width="30" height="28" rx="4" fill="#f5a770" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="823" y="897" width="30" height="28" rx="4" fill="#dc7941" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="948" y="844" width="32" height="30" rx="4" fill="#fffdfb" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="984" y="844" width="32" height="30" rx="4" fill="#ffd4b2" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="948" y="878" width="32" height="30" rx="4" fill="#fffdfb" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="984" y="878" width="32" height="30" rx="4" fill="#f5a770" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="948" y="912" width="32" height="30" rx="4" fill="#fffdfb" stroke="#c46c37" stroke-width="1.6" />
+    <rect x="984" y="912" width="32" height="30" rx="4" fill="#dc7941" stroke="#c46c37" stroke-width="1.6" />
+    <path d="M869 894H935" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+    <path d="M1049 899H1079" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+  <g id="silver-omop-output">
+    <g transform="translate(1136 795) scale(1)">
+      <path d="M-18 -11v23a18 6 0 0 0 36 0v-23Z" fill="#badbf5" stroke="#326794" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      <ellipse cx="0" cy="-11" rx="18" ry="6" fill="#e5f4ff" stroke="#326794" stroke-width="2" />
+      <path d="M-18 -4a18 6 0 0 0 36 0" fill="none" stroke="#326794" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="11" cy="-2.6" r="1.5" fill="#326794" stroke="none" stroke-width="2" />
+      <path d="M-18 4a18 6 0 0 0 36 0" fill="none" stroke="#326794" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <circle cx="11" cy="5.4" r="1.5" fill="#326794" stroke="none" stroke-width="2" />
+    </g>
+    <text x="1350" y="806" fill="#326794" font-size="31" text-anchor="middle" font-weight="bold" font-family="Liberation Serif, Times New Roman, serif">Silver · OMOP CDM 5.4</text>
+    <text x="1337" y="842" fill="#326794" font-size="22" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">BN006 · measurement</text>
+    <rect x="1102" y="858" width="470" height="120" rx="7" fill="#ffffff" stroke="none" stroke-width="2" />
+    <path d="M1102 888v-23q0 -7 7 -7h456q7 0 7 7v23Z" fill="#c2def6" stroke="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1175.5" y="880.35" fill="#192c40" font-size="20" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Measure</text>
+    <path d="M1249 858v120" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1302.0" y="880.35" fill="#192c40" font-size="20" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Source</text>
+    <path d="M1355 858v120" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1411.0" y="880.35" fill="#192c40" font-size="20" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Number</text>
+    <path d="M1467 858v120" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1519.5" y="880.35" fill="#192c40" font-size="20" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">Unit</text>
+    <text x="1175.5" y="910.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">Systolic BP</text>
+    <text x="1302.0" y="910.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">98</text>
+    <text x="1411.0" y="910.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">98</text>
+    <text x="1519.5" y="910.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">mmHg</text>
+    <path d="M1102 888h470" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1175.5" y="940.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">Diastolic BP</text>
+    <text x="1302.0" y="940.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">57</text>
+    <text x="1411.0" y="940.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">57</text>
+    <text x="1519.5" y="940.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">mmHg</text>
+    <path d="M1102 918h470" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <text x="1175.5" y="970.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">Creatinine</text>
+    <rect x="1249" y="949" width="106" height="28" rx="0" fill="#ffe5d9" stroke="none" stroke-width="2" />
+    <text x="1302.0" y="970.35" fill="#b83f20" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">ERR</text>
+    <rect x="1355" y="949" width="112" height="28" rx="0" fill="#ffe5d9" stroke="none" stroke-width="2" />
+    <text x="1411.0" y="970.35" fill="#b83f20" font-size="21" text-anchor="middle" font-weight="bold" font-family="Liberation Sans, Arial, sans-serif">NULL</text>
+    <text x="1519.5" y="970.35" fill="#192c40" font-size="21" text-anchor="middle" font-weight="normal" font-family="Liberation Sans, Arial, sans-serif">mg/dL</text>
+    <path d="M1102 948h470" fill="none" stroke="#99bfdf" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+    <rect x="1102" y="858" width="470" height="120" rx="7" fill="none" stroke="#568bbb" stroke-width="1.8" />
+    <path d="M1333 963H1374" fill="none" stroke="#c76835" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#orange-tip)" />
+  </g>
+</svg>

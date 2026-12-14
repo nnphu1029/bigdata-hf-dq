@@ -112,7 +112,9 @@ $env:POSTGRES_DB = "hfregistry_correction_test"
 
 # CẢNH BÁO: seed.py TRUNCATE 4 bảng cdm.* trong DB được trỏ đến.
 # Chỉ chạy khi biến POSTGRES_DB vẫn là hfregistry_correction_test.
+$env:ALLOW_DEMO_RESET = "true"
 .\.venv\Scripts\python.exe -m generator.seed
+Remove-Item Env:ALLOW_DEMO_RESET
 
 .\.venv\Scripts\python.exe -m unittest discover -s tests -p "test_correction_agent.py" -v
 ```

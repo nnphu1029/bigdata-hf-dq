@@ -102,14 +102,14 @@ def ensure_correction_tables(conn) -> None:
             conn.exec_driver_sql(f"ALTER TABLE analytics.cdm_proposal ADD COLUMN IF NOT EXISTS {col}")
         # Existing databases were created with pending/approved/rejected only.
         # Add an explicit, non-misleading status for manual risk acceptance.
-        needs_migration = conn.exec_driver_sql("""
+        needs_migration = conn.execute(text("""
             SELECT EXISTS (
               SELECT 1 FROM pg_constraint
               WHERE conrelid = 'analytics.cdm_proposal'::regclass
                 AND conname = 'cdm_proposal_status_check'
                 AND pg_get_constraintdef(oid) NOT ILIKE '%accepted_risk%'
             )
-        """).scalar_one()
+        """)).scalar_one()
         if needs_migration:
             conn.exec_driver_sql(
                 "ALTER TABLE analytics.cdm_proposal DROP CONSTRAINT cdm_proposal_status_check")

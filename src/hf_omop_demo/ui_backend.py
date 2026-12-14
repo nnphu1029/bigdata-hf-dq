@@ -1,7 +1,7 @@
 """Streamlit-supporting backend services: event logging, rule overrides, job runner, and overview."""
 from __future__ import annotations
 
-import json, logging, threading, time
+import json, logging, re, threading, time
 from typing import Any
 
 import pandas as pd
@@ -22,9 +22,10 @@ _TREND_COLS = ["run_id", "short_id", "started_at", "duration_s", "total_issues",
 _GOLD_COLS = ["run_id", "released_at", "threshold", "person_count"]
 _OVERVIEW_TABLES = (
     "analytics.dq_run", "analytics.source_upload", "analytics.harmonization_run", "analytics.issue_detail",
-    "analytics.cdm_proposal", "analytics.rule_run_summary", "analytics.rule_override", "bronze.raw_source",
+    "analytics.cdm_proposal", "analytics.cdm_correction", "analytics.rule_run_summary", "analytics.rule_override", "bronze.raw_source",
     *(f"cdm.{t}" for t in _CDM_TABLES), "gold.omop_release",
 )
+_SECRET_QUERY_RE = re.compile(r"([?&](?:key|api_key|token)=)[^&\s'\"]+", re.IGNORECASE)
 _UI_DDL = (
     "CREATE SCHEMA IF NOT EXISTS analytics;"
     "CREATE TABLE IF NOT EXISTS analytics.event_log (id BIGSERIAL PRIMARY KEY, ts TIMESTAMPTZ NOT NULL DEFAULT NOW(), level VARCHAR(16) NOT NULL DEFAULT 'INFO', source VARCHAR(40) NOT NULL DEFAULT 'ui', run_id VARCHAR(36), message TEXT NOT NULL);"
@@ -32,7 +33,8 @@ _UI_DDL = (
     "CREATE TABLE IF NOT EXISTS analytics.rule_override (rule_id VARCHAR(100) PRIMARY KEY, enabled BOOLEAN NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW());"
 )
 _JOB_LOCK = threading.Lock()
-_JOB_STATUS: dict[str, Any] = {"state": "idle", "started_at": None, "finished_at": None, "run_id": None, "error": None, "trigger_source": None, "proposal_count": None}
+_JOB_STATUS: dict[str, Any] = {"state": "idle", "started_at": None, "finished_at": None, "run_id": None, "error": None, "trigger_source": None, "proposal_count": None,
+                              "stage_index": 0, "stage_total": 6, "stage_label": ""}
 
 
 def _tables_exist(conn: Connection, *names: str) -> dict[str, bool]:
@@ -78,7 +80,8 @@ def ensure_ui_tables(engine: Engine) -> None:
 
 def log_event(engine: Engine, message: str, *, level: str = "INFO", source: str = "ui", run_id: str | None = None) -> None:
     """Record an operational event and keep at most the 1,000 newest entries."""
-    params = {"level": _norm_level(level), "source": str(source or "ui")[:40], "run_id": str(run_id)[:36] if run_id else None, "message": str(message)}
+    safe_msg = _SECRET_QUERY_RE.sub(r"\1***", str(message))
+    params = {"level": _norm_level(level), "source": str(source or "ui")[:40], "run_id": str(run_id)[:36] if run_id else None, "message": safe_msg}
     try:
         with engine.begin() as conn:
             conn.exec_driver_sql(_UI_DDL)
@@ -152,11 +155,20 @@ def start_dq_check_async(engine: Engine, *, trigger_source: str = "ui") -> bool:
     with _JOB_LOCK:
         if _JOB_STATUS["state"] == "running":
             return False
-        _JOB_STATUS.update(state="running", started_at=time.time(), finished_at=None, run_id=None, error=None, trigger_source=trigger_source, proposal_count=None)
+        _JOB_STATUS.update(state="running", started_at=time.time(), finished_at=None, run_id=None, error=None, trigger_source=trigger_source, proposal_count=None,
+                           stage_index=0, stage_total=6, stage_label="Đang chuẩn bị kiểm tra...")
 
     def _set(**kw: Any) -> None:
         with _JOB_LOCK:
             _JOB_STATUS.update(kw)
+
+    def _report(message: str) -> None:
+        if match := re.match(r"\[([1-5])/5\]\s*(.*)", str(message)):
+            index, label = int(match[1]), match[2]
+            if index == 5 and label.startswith("Hoàn tất"):
+                index, label = 6, "Đang tạo đề xuất sửa lỗi..."
+            _set(stage_index=index, stage_label=label)
+        log_event(engine, str(message), level="INFO", source="dq_pipeline")
 
     def _worker() -> None:
         from agent.cdm_stub import run_demo_check
@@ -164,7 +176,7 @@ def start_dq_check_async(engine: Engine, *, trigger_source: str = "ui") -> bool:
 
         log_event(engine, f"Bắt đầu chạy kiểm tra chất lượng dữ liệu (nguồn: {trigger_source}).", level="INFO", source=trigger_source)
         try:
-            outcome = run_demo_check(engine, run_pipeline, report=lambda m: log_event(engine, str(m), level="INFO", source="dq_pipeline"))
+            outcome = run_demo_check(engine, run_pipeline, report=_report)
             if outcome is None:
                 err = "Đang có tiến trình kiểm tra khác giữ khóa trên cơ sở dữ liệu."
                 log_event(engine, err, level="WARN", source="dq_pipeline")
@@ -173,7 +185,7 @@ def start_dq_check_async(engine: Engine, *, trigger_source: str = "ui") -> bool:
             result, prop_cnt = outcome
             run_id, issues, props = result.get("run_id"), int(result.get("total_issues", 0)), int(prop_cnt)
             log_event(engine, f"Hoàn tất kiểm tra chất lượng · Run {run_id} · {issues:,} phát hiện · {props:,} đề xuất.", level="INFO", source="dq_pipeline", run_id=run_id)
-            _set(state="completed", finished_at=time.time(), run_id=run_id, error=None, proposal_count=props)
+            _set(state="completed", stage_label="Hoàn tất", finished_at=time.time(), run_id=run_id, error=None, proposal_count=props)
         except Exception as exc:
             err = f"{type(exc).__name__}: {exc}"
             log_event(engine, f"Kiểm tra chất lượng dữ liệu thất bại: {err}", level="ERROR", source="dq_pipeline")
@@ -202,10 +214,12 @@ def _build_dq_trend(completed: pd.DataFrame, affected: dict[str, int], cdm_perso
 
 def get_pipeline_overview(engine: Engine, *, threshold: int = 90) -> dict[str, Any]:
     """Inspect database state on a single connection and return a cohesive UI overview."""
-    cdm_counts, bronze_rows, rules_changed = {t: 0 for t in _CDM_TABLES}, 0, False
+    job = get_job_status()
+    cdm_counts, bronze_rows, rules_changed, has_post_dq_changes = {t: 0 for t in _CDM_TABLES}, 0, False, False
+    pending_bronze_harmonization = False
     source_upload = latest_harmonization = latest_run = gold_gate = None
     runs, dq_trend, gold_releases = pd.DataFrame(columns=_RUN_COLS), pd.DataFrame(columns=_TREND_COLS), pd.DataFrame(columns=_GOLD_COLS)
-    proposal_counts = {"total": 0, "pending": 0, "approved": 0, "rejected": 0}
+    proposal_counts = {"total": 0, "pending": 0, "approved": 0, "rejected": 0, "accepted_risk": 0}
     with engine.connect() as conn:
         ex = _tables_exist(conn, *_OVERVIEW_TABLES)
         initialized, revision = ex["analytics.dq_run"], get_demo_revision(conn)
@@ -219,6 +233,15 @@ def get_pipeline_overview(engine: Engine, *, threshold: int = 90) -> dict[str, A
             source_upload = {"source_name": up["source_name"], "row_count": int(up["row_count"]), "column_count": int(up["column_count"]), "uploaded_at": up["uploaded_at"]}
         if ex["analytics.harmonization_run"] and (hm := conn.execute(text("SELECT harmonization_id, source_name, source_table, mode, system1_backend, system2_backend, reviewer, metrics_json, cdm_counts_json, status, created_at FROM analytics.harmonization_run ORDER BY created_at DESC LIMIT 1")).mappings().first()):
             latest_harmonization = {**{k: v for k, v in hm.items() if k not in {"metrics_json", "cdm_counts_json"}}, "metrics": _safe_json(hm["metrics_json"]), "cdm_counts": _safe_json(hm["cdm_counts_json"])}
+        if source_upload is not None:
+            if latest_harmonization is None:
+                pending_bronze_harmonization = True
+            else:
+                up_at, hm_at = source_upload.get("uploaded_at"), latest_harmonization.get("created_at")
+                if (up_at is not None and hm_at is not None and up_at > hm_at) or (
+                    str(source_upload.get("source_name") or "") != str(latest_harmonization.get("source_name") or "")
+                ):
+                    pending_bronze_harmonization = True
         if initialized:
             runs = _read_df(
                 conn,
@@ -237,7 +260,16 @@ def get_pipeline_overview(engine: Engine, *, threshold: int = 90) -> dict[str, A
                     for pr in conn.execute(text("SELECT status, COUNT(*) AS cnt FROM analytics.cdm_proposal WHERE run_id = :rid GROUP BY status"), {"rid": latest_cid}).mappings():
                         if (k := str(pr["status"]).lower()) in proposal_counts:
                             proposal_counts[k] = int(pr["cnt"])
-                    proposal_counts["total"] = proposal_counts["pending"] + proposal_counts["approved"] + proposal_counts["rejected"]
+                    proposal_counts["total"] = proposal_counts["pending"] + proposal_counts["approved"] + proposal_counts["rejected"] + proposal_counts["accepted_risk"]
+                latest_finished_at = completed.iloc[0].get("finished_at")
+                if ex["analytics.cdm_correction"] and pd.notna(latest_finished_at):
+                    has_post_dq_changes = bool(conn.execute(text("""
+                        SELECT EXISTS (
+                            SELECT 1 FROM analytics.cdm_correction c
+                            WHERE c.applied_at >= :checked_at
+                               OR (c.rolled_back_at IS NOT NULL AND c.rolled_back_at >= :checked_at)
+                        )
+                    """), {"checked_at": latest_finished_at}).scalar_one())
                 run_rules = sorted(str(r) for r in latest_csum["enabled_rules"]) if isinstance(latest_csum.get("enabled_rules"), list) else (
                     sorted(str(r) for r in conn.execute(text("SELECT rule_id FROM analytics.rule_run_summary WHERE run_id = :rid AND enabled = TRUE ORDER BY rule_id"), {"rid": latest_cid}).scalars().all() if str(r) not in _MODEL_RULE_IDS)
                     if ex["analytics.rule_run_summary"] else None
@@ -251,5 +283,5 @@ def get_pipeline_overview(engine: Engine, *, threshold: int = 90) -> dict[str, A
         "initialized": initialized, "demo_revision": revision, "source_upload": source_upload, "bronze_rows": bronze_rows,
         "cdm_counts": cdm_counts, "cdm_total_rows": sum(cdm_counts.values()), "latest_harmonization": latest_harmonization,
         "runs": runs, "latest_run": latest_run, "dq_trend": dq_trend, "proposal_counts": proposal_counts,
-        "gold_gate": gold_gate, "gold_releases": gold_releases, "rules_changed_since_run": rules_changed, "job_status": get_job_status(),
+        "gold_gate": gold_gate, "gold_releases": gold_releases, "rules_changed_since_run": rules_changed, "has_post_dq_changes": has_post_dq_changes, "pending_bronze_harmonization": pending_bronze_harmonization, "job_status": job,
     }

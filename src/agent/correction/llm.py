@@ -63,7 +63,7 @@ class CorrectionLLM:
                         if not self.model.lower().startswith("gemma"):
                             cfg["responseMimeType"] = "application/json"
                         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
-                        resp = client.post(url, params={"key": self.api_key}, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg})
+                        resp = client.post(url, headers={"x-goog-api-key": self.api_key}, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg})
                         resp.raise_for_status()
                         parts = resp.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
                         return "".join(p.get("text", "") for p in parts if not p.get("thought"))
@@ -73,6 +73,10 @@ class CorrectionLLM:
                     resp = client.post(endpoint, json=body, headers=headers)
                     resp.raise_for_status()
                     return resp.json()["choices"][0]["message"]["content"]
+                except httpx.HTTPStatusError as exc:
+                    if attempt == 2:
+                        raise RuntimeError(f"LLM backend {self.name} HTTP {exc.response.status_code}") from None
+                    time.sleep(1.5 * (attempt + 1))
                 except Exception:
                     if attempt == 2:
                         raise

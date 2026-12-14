@@ -4,32 +4,23 @@ from __future__ import annotations
 import html
 from typing import Any
 
-import pandas as pd
 import streamlit as st
 from sqlalchemy.engine import Engine
 
-from apps.components.state import DEFAULT_GOLD_THRESHOLD, GOLD_THRESHOLD_KEY, open_drawer
+from apps.components.state import open_drawer
 from apps.components.ui_style import st_stretch_kwargs
-from apps.views.dq_review import render_dq_review_tab, render_harmonization_tab
+from apps.views.review_page import _latest_completed_run_id, render_review_content
+from apps.components.workflow import start_check
 from hf_omop_demo.dashboard_data import get_rule_summaries
-from hf_omop_demo.gold import publish as publish_gold
 from hf_omop_demo.ui_backend import (
-    get_effective_rules, log_event, reset_rule_overrides, set_rule_enabled, start_dq_check_async,
+    get_effective_rules, reset_rule_overrides, set_rule_enabled,
 )
 
 _SEV_BADGE = {"ERROR": "dq-badge-error", "WARNING": "dq-badge-warn", "REVIEW": "dq-badge-review", "INFO": "dq-badge-info"}
 
 
-def _latest_completed_run_id(overview: dict[str, Any]) -> str | None:
-    runs: pd.DataFrame | None = overview.get("runs")
-    if runs is None or runs.empty:
-        return None
-    done = runs.loc[runs["status"] == "COMPLETED"]
-    return str(done.iloc[0]["run_id"]) if not done.empty else None
-
-
 def _render_drawer_header(title: str, close_key: str) -> None:
-    c_title, c_close = st.columns([5, 1], vertical_alignment="center")
+    c_title, c_close = st.columns([7, 1], vertical_alignment="center")
     c_title.html(f'<div class="dq-drawer-header"><span>{html.escape(title)}</span></div>')
     if c_close.button("✕", key=close_key, help="Đóng ngăn", **st_stretch_kwargs()):
         open_drawer(None)
@@ -39,7 +30,7 @@ def _render_drawer_header(title: str, close_key: str) -> None:
 def render_rules_drawer(engine: Engine, overview: dict[str, Any]) -> None:
     """Render the scrollable SQL Rules configuration drawer."""
     stretch = st_stretch_kwargs()
-    _render_drawer_header("⚙️ Luật kiểm tra", "drawer_rules_close")
+    _render_drawer_header("Luật kiểm tra", "drawer_rules_close")
     with st.container(height=600, border=False):
         if err := st.session_state.pop("_rules_drawer_error", None):
             st.error(err)
@@ -58,11 +49,11 @@ def render_rules_drawer(engine: Engine, overview: dict[str, Any]) -> None:
         running = (overview.get("job_status") or {}).get("state") == "running"
         cdm_total = int(overview.get("cdm_total_rows", 0) or 0)
         c_run, c_reset = st.columns(2, gap="small")
-        if c_run.button("▶ Chạy lại", key="drawer_rules_rerun", type="primary", disabled=running or cdm_total == 0, **stretch):
-            ok = start_dq_check_async(engine, trigger_source="rules_drawer")
+        if c_run.button("Chạy lại", icon=":material/play_arrow:", key="drawer_rules_rerun", type="primary", disabled=running or cdm_total == 0, **stretch):
+            ok = start_check(engine, "rules_drawer")
             st.toast("Đã bắt đầu chạy kiểm tra chất lượng." if ok else "Đang có tiến trình kiểm tra khác.")
             st.rerun()
-        if c_reset.button("↺ Mặc định", key="drawer_rules_reset", **stretch):
+        if c_reset.button("Mặc định", icon=":material/restart_alt:", key="drawer_rules_reset", **stretch):
             reset_rule_overrides(engine)
             for rid in rules_df["rule_id"].tolist():
                 st.session_state.pop(f"rule_toggle_{rid}", None)
@@ -70,7 +61,7 @@ def render_rules_drawer(engine: Engine, overview: dict[str, Any]) -> None:
             st.rerun()
 
         q = st.text_input("Tìm luật", key="drawer_rules_search", placeholder="Tìm mã luật, nhóm hoặc mô tả...", label_visibility="collapsed").strip().lower()
-        vis = rules_df.loc[rules_df["rule_id"].str.lower().str.contains(q, na=False) | rules_df["category"].str.lower().str.contains(q, na=False) | rules_df["description"].str.lower().str.contains(q, na=False)] if q else rules_df
+        vis = rules_df.loc[rules_df["rule_id"].str.lower().str.contains(q, na=False, regex=False) | rules_df["category"].str.lower().str.contains(q, na=False, regex=False) | rules_df["description"].str.lower().str.contains(q, na=False, regex=False)] if q else rules_df
         if vis.empty:
             st.info("Không có luật nào khớp từ khóa tìm kiếm.")
             return
@@ -86,7 +77,7 @@ def render_rules_drawer(engine: Engine, overview: dict[str, Any]) -> None:
                     new_val = st.toggle(rid, value=cur, key=f"rule_toggle_{rid}", help=desc)
                     cnt_html = f"<b>{cnt:,}</b>" if cnt > 0 else '<span style="opacity:0.5;">0</span>'
                     d_esc = html.escape(desc)
-                    st.html(f'<div class="dq-rule-meta"><span class="dq-badge {_SEV_BADGE.get(sev, "dq-badge-info")}">{html.escape(sev)}</span><span>{cnt_html}</span><span class="dq-rule-desc" title="{d_esc}">{d_esc}</span></div>')
+                    st.html(f'<div class="dq-rule-meta"><span class="dq-badge {_SEV_BADGE.get(sev, "dq-badge-info")}">{html.escape(sev)}</span><span>{cnt_html} phát hiện</span><span class="dq-rule-desc">{d_esc}</span></div>')
                     if bool(new_val) != cur:
                         try:
                             set_rule_enabled(engine, rid, bool(new_val))
@@ -97,54 +88,6 @@ def render_rules_drawer(engine: Engine, overview: dict[str, Any]) -> None:
 
 
 def render_review_drawer(engine: Engine, overview: dict[str, Any]) -> None:
-    """Render the scrollable DQ Proposal Review and Gold Gate release drawer."""
-    stretch = st_stretch_kwargs()
-    _render_drawer_header("✅ Duyệt & Gold", "drawer_review_close")
-    with st.container(height=600, border=False):
-        latest_id = _latest_completed_run_id(overview)
-        tab_hm, tab_dq = st.tabs(["Harmonization", "Duyệt Data Quality"])
-        with tab_hm:
-            render_harmonization_tab(overview)
-        with tab_dq:
-            render_dq_review_tab(engine, latest_id)
-
-        st.divider()
-        st.markdown("**Cổng Gold & Phát hành**")
-        st.session_state.setdefault(GOLD_THRESHOLD_KEY, DEFAULT_GOLD_THRESHOLD)
-        threshold = int(st.number_input("Ngưỡng đạt Gold (%)", min_value=0, max_value=100, step=1, key=GOLD_THRESHOLD_KEY))
-        gate = overview.get("gold_gate")
-        if gate:
-            pct, elig, total = float(gate.get("percent", 0.0) or 0.0), int(gate.get("eligible", 0) or 0), int(gate.get("total", 0) or 0)
-            pill = '<span class="dq-badge dq-badge-info">Đã phát hành</span>' if gate.get("published") else ('<span class="dq-badge dq-badge-ok">Đạt ngưỡng</span>' if gate.get("passed") else '<span class="dq-badge dq-badge-warn">Chưa đạt</span>')
-            st.html(f'<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;"><span style="font-size:0.84rem;font-weight:600;">{elig:,} / {total:,} BN sạch</span>{pill}</div>')
-            st.progress(min(max(pct / 100.0, 0.0), 1.0))
-            st.caption(f"Tỷ lệ đạt: **{pct:.1f}%** (ngưỡng: **{threshold}%**)")
-        else:
-            st.caption("Chưa có lần kiểm tra hoàn tất cho tập dữ liệu CDM hiện tại.")
-
-        if st.button("Phát hành Gold", key="drawer_gold_publish_btn", type="primary", disabled=not (gate and gate.get("passed") and not gate.get("published")), **stretch):
-            try:
-                rel = publish_gold(engine, gate["run_id"], threshold)
-            except Exception as exc:
-                st.error(f"Phát hành Gold thất bại: {exc}")
-            else:
-                log_event(engine, f"Đã phát hành Gold snapshot từ Run {rel['run_id'][:8]} ({rel['eligible']:,}/{rel['total']:,} BN, ngưỡng {threshold}%).", level="INFO", source="gold", run_id=rel["run_id"])
-                st.toast("Đã phát hành Gold snapshot thành công.")
-                st.rerun()
-
-        releases: pd.DataFrame | None = overview.get("gold_releases")
-        if releases is not None and not releases.empty:
-            st.caption("Lịch sử phát hành Gold")
-            disp = releases.copy()
-            disp["run_id"] = disp["run_id"].astype(str).str.slice(0, 8)
-            st.dataframe(
-                disp[["run_id", "threshold", "person_count", "released_at"]],
-                hide_index=True,
-                column_config={
-                    "run_id": st.column_config.TextColumn("Run"),
-                    "threshold": st.column_config.NumberColumn("Ngưỡng %"),
-                    "person_count": st.column_config.NumberColumn("Người bệnh"),
-                    "released_at": st.column_config.DatetimeColumn("Thời điểm", format="DD/MM HH:mm"),
-                },
-                **stretch,
-            )
+    """Compatibility path for a standalone dashboard without page navigation."""
+    _render_drawer_header("Duyệt & Gold", "drawer_review_close")
+    render_review_content(engine, overview, compact=True)

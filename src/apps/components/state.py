@@ -13,6 +13,8 @@ DEFAULT_GOLD_THRESHOLD = 90
 _DEMO_SESSION_KEYS = (
     "cdm_dataset", "cdm_dataset_pending", "cdm_upload_token", "cdm_bronze_profile",
     "cdm_mapping_spec", "cdm_dry_run", "cdm_ingestion", "cdm_run", "selected_run_id",
+    "cdm_raw_mapping_spec", "review_feedback", "review_open_gold", "review_run",
+    "cdm_focus", "cdm_filter_pending", "dash_confirm_delete", DRAWER_KEY,
     LAST_GT_ACCURACY_KEY, "omop_gold_notice", "cdm_review_notice", INGEST_STEP_KEY, TRIGGER_DQ_KEY,
 )
 

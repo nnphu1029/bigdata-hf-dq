@@ -122,7 +122,7 @@ class CorrectionRoundTripTests(unittest.TestCase):
 
 
 class CorrectionUiTests(unittest.TestCase):
-    """Streamlit AppTest: review drawer has two tabs and shows the agent's before/after preview."""
+    """Streamlit AppTest: the standalone review drawer shows the agent preview first."""
 
     def test_review_drawer_tabs_and_preview(self):
         import pathlib
@@ -135,19 +135,39 @@ class CorrectionUiTests(unittest.TestCase):
         app = pathlib.Path(__file__).resolve().parents[1] / "src" / "apps" / "review_app.py"
         at = AppTest.from_file(str(app), default_timeout=60)
         at.run()
+        self.assertFalse(at.exception, at.exception)
+        self.assertTrue(any(b.key == "ingest_wizard_step_btn_1" for b in at.button))
+
+        # AppTest.switch_page only accepts file paths, while Dashboard is a callable.
+        at = AppTest.from_string(
+            "from apps.views.dashboard import render_dashboard\nrender_dashboard()",
+            default_timeout=60,
+        ).run()
+        self.assertFalse(at.exception, at.exception)
         next(b for b in at.button if b.key == "dash_topbar_review_btn").click().run()
         self.assertFalse(at.exception, at.exception)
         labels = [t.label for t in at.tabs]
-        self.assertIn("Harmonization", labels)
-        self.assertIn("Duyệt Data Quality", labels)
-        select = next(s for s in at.selectbox if s.key == "drawer_review_selected_group")
-        fixable = [o for o in select.options if "tự sửa" in o]
+        self.assertIn("Thông tin Harmonization", labels)
+        self.assertLess(labels.index("Duyệt Data Quality"), labels.index("Thông tin Harmonization"))
+        select = next(s for s in at.radio if s.key == "review_choice")
+        fixable = [o for o in select.options if "Tự sửa" in o]
         if not fixable:
             self.skipTest("latest run has no auto-fixable proposal")
-        select.select(fixable[0]).run()
+        self.assertIn("Tự sửa", select.options[0])
         self.assertFalse(at.exception, at.exception)
-        self.assertTrue(any(b.label == "Duyệt & áp dụng" for b in at.button))
-        self.assertGreaterEqual(len(at.dataframe), 2)       # error preview next to corrected preview
+        self.assertTrue(any(b.label.startswith("Duyệt & áp dụng ") for b in at.button))
+        # Each proposed change now pairs both values on one row in the drawer.
+        preview = next(el.body for el in at.html if 'class="dq-preview"' in el.body)
+        self.assertIn("<th>Trước (lỗi)</th><th>Sau (đề xuất)</th>", preview)
+        self.assertIn("<tbody><tr><td>", preview)
+
+        page = AppTest.from_string("from apps.views.review_page import render_review_page\nrender_review_page()",
+                                   default_timeout=60).run()
+        self.assertFalse(page.exception, page.exception)
+        self.assertTrue(page.tabs[0].label.startswith("Đề xuất sửa lỗi ("))
+        self.assertEqual([t.label for t in page.tabs[1:]], ["Cổng Gold & Phát hành", "Thông tin Harmonization"])
+        self.assertTrue(any('class="dq-preview"' in el.body for el in page.html))
+        self.assertFalse(any(b.key == "drawer_review_close" for b in page.button))
 
 
 if __name__ == "__main__":

@@ -6,7 +6,7 @@ Isolation Forest, Agent đề xuất sửa, người duyệt phê duyệt, phát
 
 Dữ liệu demo hoàn toàn giả lập. Xem [pipeline phát hiện](docs/pipeline.pdf), [tài liệu đặc tả giải pháp](docs/T%C3%A0i%20li%E1%BB%87u%20%C4%91%E1%BA%B7c%20t%E1%BA%A3%20gi%E1%BA%A3i%20ph%C3%A1p.pdf) và [bộ 7 lược đồ chuẩn CNPM (UML 2.5 & Crow's Foot ERD)](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md).
 
-**Màn hình chính** hiển thị dashboard OMOP với panel điều hướng bên trái và nhật ký bên phải. Luồng tạo dữ liệu và kiểm tra OMOP, cùng luồng Bronze → Gold, có mã nguồn trong repo. PostgreSQL có thể chạy bằng container PostgreSQL 16 trong Compose hoặc trên máy chủ được cấu hình qua `.env`.
+**Màn hình chính** mở trang Nạp & Harmonize với thanh điều hướng bên trái. Luồng tạo dữ liệu và kiểm tra OMOP, cùng luồng Bronze → Gold, có mã nguồn trong repo. PostgreSQL có thể chạy bằng container PostgreSQL 16 trong Compose hoặc trên máy chủ được cấu hình qua `.env`.
 
 ## 1. Yêu cầu
 - PostgreSQL 16. Nếu dùng container, cài Docker Desktop hoặc Docker Engine + Compose.
@@ -97,11 +97,12 @@ Các tham số cho demo OMOP:
 
 Khởi chạy giao diện duy nhất bằng `streamlit run src/apps/review_app.py` (hoặc `python -m streamlit run src/apps/review_app.py`).
 
-Giao diện gồm thanh điều hướng bên trái (có thể thu gọn) với 3 trang:
+Thanh điều hướng bên trái có thể thu gọn và gồm 4 trang theo thứ tự nghiệp vụ.
 
-- **Dashboard**: Hiển thị tổng quan chất lượng dữ liệu, biểu đồ và kết quả 33 luật SQL cùng IQR/PSI/Isolation Forest. Ở cạnh phải có ngăn kéo (drawer) dùng chung cho phép chuyển đổi giữa **Luật** (bật/tắt 33 luật SQL lưu vào `analytics.rule_override` và kích hoạt chạy lại thủ công) và **Duyệt** (xem xét đề xuất sửa lỗi DQ và kiểm tra ngưỡng Gold để phát hành lên `gold.omop_*`). Ở cuối Dashboard có luồng nhật ký sự kiện động đọc từ `analytics.event_log` (tự động truy vấn `SELECT` mỗi 3 giây, không tự chạy lại pipeline theo chu kỳ).
-- **Nạp & Harmonize**: Wizard 4 bước để nạp nguồn dữ liệu phẳng vào `bronze.raw_source`, suy luận và duyệt ánh xạ sang OMOP CDM 5.4, sau đó tự động chạy kiểm tra chất lượng dữ liệu (DQ check) ở chế độ nền ngay sau khi nạp xong.
-- **Benchmark**: Chạy và theo dõi kết quả đánh giá hiệu năng, độ chính xác ánh xạ và kiểm soát chất lượng.
+1. **Nạp & Harmonize** mở tại `/`. Nạp tệp hoặc tiếp tục từ `bronze.raw_source`, duyệt ánh xạ cùng giá trị mẫu, chạy Dry-run và xác nhận nạp CDM. Sau khi nạp, Dashboard tự chạy DQ.
+2. **Dashboard** hiển thị tiến độ DQ, số phát hiện, điểm chất lượng và bước tiếp theo. Mở **Luật** để cấu hình 33 luật SQL. Nhật ký đọc từ `analytics.event_log` mỗi 3 giây. Chọn Run cũ trong menu **⋯** để xem lịch sử.
+3. **Duyệt & Gold** mở toàn màn hình tại `/duyet-va-gold`. Chọn nhóm đề xuất, đối chiếu trước và sau khi sửa rồi ghi quyết định. Chạy lại DQ sau khi áp dụng hoặc hoàn tác để đánh giá lại Cổng Gold. Tab phát hành cho phép chỉnh ngưỡng và xem lịch sử.
+4. **Benchmark** theo dõi kết quả đánh giá hiệu năng và độ chính xác ánh xạ.
 
 Luồng Bronze → Gold vẫn có thể chạy bằng CLI và smoke test. Giao diện chính dùng luồng OMOP CDM.
 
@@ -140,7 +141,7 @@ Trên Linux/macOS, dùng `export POSTGRES_DB=hfregistry_cdm_demo`, `.venv/bin/py
 .\.venv\Scripts\python.exe -c "from agent.cdm_stub import run_demo_check; from hf_omop_demo.db import get_engine; from hf_omop_demo.pipeline import run_pipeline; run_demo_check(get_engine(), run_pipeline, report=print)"
 ```
 
-Mở Streamlit từ cùng terminal để xem và duyệt đề xuất trên database này. Phát hành Gold bằng nút **Duyệt lên Gold**. Khi làm xong, xóa biến ghi đè bằng `Remove-Item Env:POSTGRES_DB` trên PowerShell hoặc `unset POSTGRES_DB` trên Bash.
+Mở Streamlit từ cùng terminal để xem và duyệt đề xuất trên database này. Mở **Duyệt & Gold**, chọn tab **Cổng Gold & Phát hành** và bấm **Phát hành Gold** khi đạt điều kiện. Khi làm xong, xóa biến ghi đè bằng `Remove-Item Env:POSTGRES_DB` trên PowerShell hoặc `unset POSTGRES_DB` trên Bash.
 
 ### Kiểm tra trực tiếp dữ liệu OMOP đã nạp
 

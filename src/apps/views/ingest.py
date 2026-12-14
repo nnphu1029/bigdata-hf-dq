@@ -1,6 +1,7 @@
 """4-step Ingestion & Harmonization Wizard page for OMOP CDM 5.4."""
 from __future__ import annotations
 
+import html
 import os, random, time
 from typing import Any
 
@@ -12,7 +13,7 @@ from agent.harmonizer.models import ColumnMapping, ColumnProfile, MappingSpec, T
 from agent.harmonizer.orchestrator import create_orchestrator_from_env
 from agent.harmonizer.profiler import profile_bronze_table
 from agent.harmonizer.sql_compiler import dry_run_preview, get_bronze_columns, validate_mapping_spec
-from apps.components.db import database_engine
+from apps.components.db import database_engine, safe_query
 from apps.components.state import INGEST_STEP_KEY, LAST_GT_ACCURACY_KEY, TRIGGER_DQ_KEY
 from apps.components.ui_style import st_stretch_kwargs
 from generator import generate as gen
@@ -29,8 +30,8 @@ CDM_ERRORS = [
     ("outlier", "Ngoại lệ kỳ hiện tại", "NT-proBNP và nhịp tim cao cùng LVEF thấp"),
     ("duplicate", "Trùng lặp", "Sao chép một sự kiện sang mã nguồn mới"),
 ]
-_WIZARD_STEPS = [(1, "1. Nguồn dữ liệu"), (2, "2. Bronze & Profile"), (3, "3. Mapping Agent"), (4, "4. Dry-run & Nạp CDM")]
-_BRONZE_KEYS = ("cdm_mapping_spec", "cdm_raw_mapping_spec", "cdm_edited_mapping_spec", "cdm_mapping_editor", "cdm_dry_run", "cdm_run", LAST_GT_ACCURACY_KEY)
+_WIZARD_STEPS = [(1, "Nguồn dữ liệu"), (2, "Bronze & Profile"), (3, "Mapping Agent"), (4, "Dry-run & Nạp CDM")]
+_BRONZE_KEYS = ("cdm_mapping_spec", "cdm_raw_mapping_spec", "cdm_focus", "cdm_filter_pending", "cdm_dry_run", "cdm_run", LAST_GT_ACCURACY_KEY)
 
 def _safe_log(engine: Any, msg: str, *, level: str = "INFO", source: str = "ingest") -> None:
     try:
@@ -53,24 +54,134 @@ def _avail_cols(engine: Any, spec: MappingSpec, profile: TableProfile | None) ->
         pass
     return [c.name for c in profile.columns] if profile is not None else [m.source_column for m in spec.mappings]
 
-def _commit_edited_spec() -> None:
-    if (edited := st.session_state.get("cdm_edited_mapping_spec")) is not None:
-        prev = st.session_state.get("cdm_mapping_spec")
-        if prev is not None and edited.model_dump() != prev.model_dump():
-            st.session_state.pop("cdm_dry_run", None)
-        st.session_state["cdm_mapping_spec"] = edited
+def _save_mapping(spec: MappingSpec, updates: dict[str, ColumnMapping]) -> None:
+    # Persist the whole mapping, including rows hidden by the pending-only filter.
+    st.session_state["cdm_mapping_spec"] = spec.model_copy(update={
+        "mappings": [updates.get(m.source_column, m) for m in spec.mappings],
+    })
+    st.session_state.pop("cdm_dry_run", None)
+    # The data editor reports positional deltas. Never replay them on a new row order.
+    st.session_state["mapping_version"] = st.session_state.get("mapping_version", 0) + 1
 
 
-def _spec_from_editor(base: MappingSpec, edited_df: pd.DataFrame) -> MappingSpec:
-    orig_map = {m.source_column: m for m in base.mappings}
-    updated: list[ColumnMapping] = []
-    for r in edited_df.itertuples(index=False):
-        orig, slot = orig_map[r.source_column], str(r.semantic_slot)
-        ss = SLOT_BY_NAME[slot]
-        u, d, g = (_clean_opt(r.unit) if ss.is_measurement else None), (_clean_opt(r.date_format) if ss.is_date else None), (_clean_opt(r.gender_map) if slot == "gender" else None)
-        chg = slot != orig.semantic_slot or u != orig.unit or d != orig.date_format or g != orig.gender_map
-        updated.append(orig.model_copy(update={"semantic_slot": slot, "target_table": ss.target_table, "unit": u, "date_format": d, "gender_map": g, "decided_by": "human" if chg else orig.decided_by, "needs_review": False if chg else bool(r.needs_review)}))
-    return base.model_copy(update={"mappings": updated})
+def _edit_mapping(key: str, visible: list[ColumnMapping]) -> None:
+    updates = {}
+    for index, changes in st.session_state[key]["edited_rows"].items():
+        orig = visible[int(index)]
+        slot = changes.get("semantic_slot", orig.semantic_slot)
+        target = SLOT_BY_NAME[slot]
+        unit = _clean_opt(changes.get("unit", orig.unit)) if target.is_measurement else None
+        date = _clean_opt(changes.get("date_format", orig.date_format)) if target.is_date else None
+        gender = _clean_opt(changes.get("gender_map", orig.gender_map)) if slot == "gender" else None
+        if (slot, unit, date, gender) != (orig.semantic_slot, orig.unit, orig.date_format, orig.gender_map):
+            updates[orig.source_column] = orig.model_copy(update={
+                "semantic_slot": slot, "target_table": target.target_table, "unit": unit,
+                "date_format": date, "gender_map": gender, "decided_by": "human", "needs_review": False,
+            })
+    _save_mapping(st.session_state["cdm_mapping_spec"], updates)
+
+
+def _samples(col: ColumnProfile) -> list[str]:
+    return list(dict.fromkeys([*col.sample_values, *col.top_values]))[:10]
+
+
+def _mapping_table(spec: MappingSpec, prof: TableProfile) -> None:
+    profiles = {c.name: c for c in prof.columns}
+    pending = [m.source_column for m in spec.mappings if m.needs_review]
+    count = len(spec.mappings)
+    progress, filters = st.columns([2.6, 1], vertical_alignment="center")
+    progress.progress((count - len(pending)) / max(count, 1), text=f"{count - len(pending)}/{count} cột đã xác nhận")
+    only = filters.toggle("Chỉ hiện cột cần duyệt", key="cdm_filter_pending")
+    visible = [m for m in spec.mappings if not only or m.needs_review]
+    if not visible:
+        st.success("Đã xác nhận hết các cột. Tắt bộ lọc để xem lại toàn bộ ánh xạ.")
+        return
+    rows = []
+    for m in visible:
+        samples = _samples(profiles[m.source_column])
+        short = [v[:13] + "…" if len(v) > 14 else v for v in samples[:3]]
+        rows.append({
+            "source_column": m.source_column,
+            "samples": " · ".join(short if len(" · ".join(short)) <= 30 else short[:2]) or "NULL",
+            "status": "Cần duyệt" if m.needs_review else ("Đã duyệt" if m.decided_by == "human" else "Tự tin"),
+            "semantic_slot": m.semantic_slot, "unit": m.unit or "", "confidence": m.confidence,
+            "date_format": m.date_format or "", "gender_map": m.gender_map or "",
+        })
+    cc = st.column_config
+    key = f"cdm_mapping_editor_{st.session_state.get('mapping_version', 0)}_{only}"
+    st.data_editor(
+        pd.DataFrame(rows), key=key, on_change=_edit_mapping, args=(key, visible),
+        hide_index=True, placeholder="·", row_height=36, height=min(294, 39 + 36 * len(rows)),
+        disabled=["source_column", "samples", "status", "confidence"],
+        column_config={
+            "source_column": cc.TextColumn("Cột nguồn", pinned=True, width=123),
+            "samples": cc.TextColumn("Giá trị mẫu", width=220),
+            "status": cc.TextColumn("Trạng thái", width=105),
+            "semantic_slot": cc.SelectboxColumn("OMOP Slot", options=list(ALL_SLOT_NAMES), required=True, width=165),
+            "unit": cc.SelectboxColumn("Đơn vị", options=["", *ALL_ALLOWED_UNITS], width=92),
+            "confidence": cc.ProgressColumn("Tin cậy", min_value=0, max_value=1, format="%.2f", color="#0d9488", width=105),
+            "date_format": cc.SelectboxColumn("Ngày", options=["", *DATE_FORMAT_CHOICES], width=115),
+            "gender_map": cc.SelectboxColumn("Giới tính", options=["", *GENDER_MAP_PRESETS], width=115),
+        }, **st_stretch_kwargs(),
+    )
+    by_name = {m.source_column: m for m in visible}
+    if st.session_state.get("cdm_focus") not in by_name:
+        st.session_state["cdm_focus"] = pending[0] if pending else next(iter(by_name))
+    st.markdown("**Xem chi tiết & Xác nhận cột**")
+    choice, confirm, advance = st.columns([1.4, 1, 1], vertical_alignment="bottom")
+    name = choice.selectbox("Cột nguồn", list(by_name), key="cdm_focus", label_visibility="collapsed",
+                            format_func=lambda n: f"{n} · {by_name[n].semantic_slot}")
+    m, col = by_name[name], profiles[name]
+    others = [n for n in pending if n != name]
+
+    def focus_next() -> None:
+        names = list(by_name)
+        i = names.index(name)
+        st.session_state["cdm_focus"] = next((n for n in names[i+1:] + names[:i] if n in others), name)
+
+    def accept() -> None:
+        _save_mapping(spec, {name: m.model_copy(update={"needs_review": False, "decided_by": "human"})})
+        focus_next()
+
+    confirm.button("✓ Xác nhận ánh xạ cột này", type="primary", disabled=m.decided_by == "human" and not m.needs_review,
+                   on_click=accept, **st_stretch_kwargs())
+    advance.button("Cột cần duyệt tiếp theo →", disabled=not others, on_click=focus_next, **st_stretch_kwargs())
+    pattern = _summarize_pattern(col)
+    dtype = col.inferred_dtype if pattern == col.inferred_dtype else f"{col.inferred_dtype} · {pattern}"
+    st.caption(f"{dtype} · Null {col.null_rate:.1%} · {col.unique_count:,} giá trị duy nhất · "
+               f"Đích {m.target_table} · {m.decided_by} · margin {m.margin:.3f}")
+    st.write("**Giá trị mẫu**", " · ".join(_samples(col)) or "NULL")
+    if m.explanation:
+        st.write("**Agent**", m.explanation)
+    if m.top_candidates:
+        st.caption("Ứng viên ban đầu · " + " · ".join(f"{c.slot} ({c.prob:.1%})" for c in m.top_candidates[:4]))
+
+
+def _resume_bronze(engine: Any) -> None:
+    if st.session_state.get("cdm_bronze_profile") is not None:
+        return
+    exists = safe_query("SELECT to_regclass('bronze.raw_source') IS NOT NULL AS present")
+    if exists is None or not exists.iloc[0]["present"]:
+        return
+    check = safe_query("SELECT 1 FROM bronze.raw_source LIMIT 1")
+    if check is None or check.empty:
+        return
+    upload = safe_query("SELECT source_name FROM analytics.source_upload WHERE target_table='bronze.raw_source' ORDER BY uploaded_at DESC LIMIT 1")
+    source = str(upload.iloc[0]["source_name"]) if upload is not None and not upload.empty else "bronze.raw_source"
+    with st.container(border=True):
+        title, resume = st.columns([1.5, 1], vertical_alignment="center")
+        title.write(f"Đã có bảng Bronze · {source}")
+        if resume.button("Tiếp tục Profile & Mapping", key="resume_bronze", **st_stretch_kwargs()):
+            try:
+                prof = profile_bronze_table(engine, source_name=source)
+            except Exception as exc:
+                st.error(f"Không thể phân tích Bronze. {exc}")
+                return
+            _clear_downstream(include_bronze=True)
+            for k in ("cdm_dataset", "cdm_dataset_pending", "cdm_upload_token", "cdm_ingestion"):
+                st.session_state.pop(k, None)
+            st.session_state.update({"cdm_bronze_profile": prof, INGEST_STEP_KEY: 2})
+            st.rerun()
 
 
 def _summarize_pattern(col: ColumnProfile) -> str:
@@ -100,21 +211,20 @@ def _eval_gt(spec: MappingSpec, gt_map: dict[str, dict[str, Any]]) -> dict[str, 
     return {"total": total, "slot_matched": slot_ok, "slot_accuracy": slot_ok / total if total else 0.0, "full_matched": full_ok, "full_accuracy": full_ok / total if total else 0.0, "slot_mismatches": s_err, "all_mismatches": [*s_err, *a_err]}
 
 
-def _nav_row(back_step: int | None, next_step: int | None, next_label: str = "", next_disabled: bool = False, commit: bool = False) -> None:
+def _nav_row(back_step: int | None, next_step: int | None, next_label: str = "", next_disabled: bool = False) -> None:
     stretch = st_stretch_kwargs()
     st.divider()
     c_back, _, c_next = st.columns([2, 3, 3])
     for btn_ok, target in ((back_step is not None and c_back.button("← Quay lại", **stretch), back_step), (next_step is not None and c_next.button(next_label, type="primary", disabled=next_disabled, **stretch), next_step)):
         if btn_ok and target is not None:
-            if commit:
-                _commit_edited_spec()
             st.session_state[INGEST_STEP_KEY] = target
             st.rerun()
 
 
 def _render_step1(engine: Any) -> None:
     stretch = st_stretch_kwargs()
-    st.subheader("Bước 1: Chọn hoặc sinh nguồn dữ liệu")
+    st.subheader("Bước 1: Chọn nguồn dữ liệu")
+    _resume_bronze(engine)
     cfg = st.session_state.get("cdm_generation_config", {})
     saved_rates = cfg.get("rates", gen.ERROR_RATES)
     for k, _, _ in CDM_ERRORS:
@@ -123,7 +233,7 @@ def _render_step1(engine: Any) -> None:
 
     tab_up, tab_pre = st.tabs(["Upload file (CSV / JSONL)", "Sinh nguồn giả lập (Preset)"])
     with tab_up:
-        up = st.file_uploader("Tải lên 1 bảng phẳng (.csv hoặc .jsonl / .ndjson)", type=["csv", "jsonl", "ndjson"], key="cdm_uploaded_file")
+        up = st.file_uploader("Kéo thả một bảng dữ liệu hoặc chọn tệp để tải lên", label_visibility="collapsed", type=["csv", "jsonl", "ndjson"], key="cdm_uploaded_file")
         if up is not None and st.session_state.get("cdm_upload_token") != (tok := f"{up.name}:{up.size}"):
             try:
                 df_up = read_uploaded_file(up.getvalue(), up.name)
@@ -139,13 +249,13 @@ def _render_step1(engine: Any) -> None:
     with tab_pre:
         pkeys, dp = list(SCHEMA_PRESETS.keys()), cfg.get("preset", "unseen_vn_abbrev")
         preset = st.selectbox("Cấu trúc schema bệnh viện giả lập", pkeys, index=pkeys.index(dp) if dp in pkeys else pkeys.index("unseen_vn_abbrev"), format_func=lambda k: SCHEMA_PRESETS[k]["label"], key="cdm_preset_choice")
-        c1, c2, c3 = st.columns([2, 2, 3])
+        c1, c2, c3 = st.columns([2, 2, 3], vertical_alignment="bottom")
         n = int(c1.number_input("Số bản ghi gốc", min_value=1_000, max_value=200_000, value=int(cfg.get("n", 1_000)), step=1_000, help="Chưa tính các bản ghi trùng lặp được thêm vào."))
         rand_seed = c3.checkbox("Dùng seed ngẫu nhiên mỗi lần sinh", value=bool(cfg.get("random_seed", False)))
         seed = int(c2.number_input("Seed", min_value=0, max_value=2**31 - 1, value=int(cfg.get("seed", 42)), step=1, disabled=rand_seed))
 
         with st.expander("Nâng cao: Cấu hình lỗi tiêm vào nguồn giả lập", expanded=False):
-            b1, b2, b3, _ = st.columns([1, 1, 1, 4])
+            b1, b2, b3, _ = st.columns([2, 2, 2, 3])
             b1.button("Chọn tất cả", on_click=lambda: [st.session_state.__setitem__(f"cdm_use_{k}", True) for k in gen.ERROR_RATES], **stretch)
             b2.button("Bỏ chọn tất cả", on_click=lambda: [st.session_state.__setitem__(f"cdm_use_{k}", False) for k in gen.ERROR_RATES], **stretch)
             b3.button("Về mặc định", on_click=lambda: [(st.session_state.__setitem__(f"cdm_rate_{k}", round(r * 100.0, 1)), st.session_state.__setitem__(f"cdm_use_{k}", True)) for k, r in gen.ERROR_RATES.items()], **stretch)
@@ -183,12 +293,16 @@ def _render_step1(engine: Any) -> None:
             st.rerun()
 
     if (ds := st.session_state.get("cdm_dataset")) is None:
-        st.info("Hãy tải lên file CSV/JSONL hoặc sinh nguồn giả lập theo preset để bắt đầu.")
+        st.caption("Bạn có thể xem trước 25 dòng và kiểm tra số cột trước khi nạp vào Bronze.")
         return
     df_src = ds["df"]
     st.divider()
-    for col, (lbl, val) in zip(st.columns(4), [("Tên nguồn", ds.get("source_name", ds["preset"])), ("Tổng dòng", f"{len(df_src):,}"), ("Số cột", str(len(df_src.columns))), ("Lỗi tiêm GT", f"{len(ds['truth']):,}" if ds.get("truth") is not None else "N/A (upload)")]):
-        col.metric(lbl, val)
+    source_name = html.escape(str(ds.get("source_name", ds["preset"])))
+    st.html(f'<div class="dq-source"><span class="dq-badge dq-badge-ok">Đã đọc</span> {source_name}</div>')
+    rows, columns, errors = st.columns(3, border=True)
+    rows.metric("Tổng dòng", f"{len(df_src):,}")
+    columns.metric("Số cột", str(len(df_src.columns)))
+    errors.metric("Lỗi tiêm GT", f"{len(ds['truth']):,}" if ds.get("truth") is not None else "Không có GT")
     st.expander("Xem trước 25 dòng dữ liệu nguồn thô", expanded=False).dataframe(df_src.head(25), hide_index=True, **stretch)
     _nav_row(None, 2, "Tiếp theo: Nạp Bronze →")
 
@@ -196,24 +310,25 @@ def _render_step1(engine: Any) -> None:
 def _render_step2(engine: Any) -> None:
     stretch = st_stretch_kwargs()
     st.subheader("Bước 2: Nạp Bronze & Phân tích Profile")
-    if (ds := st.session_state.get("cdm_dataset")) is None:
-        st.warning("Chưa có nguồn dữ liệu. Vui lòng quay lại Bước 1.")
-        return
-    df_src, src_name = ds["df"], ds.get("source_name", "raw_source.csv")
-    st.info(f"Nguồn đang chờ nạp: **{src_name}** ({len(df_src):,} dòng x {len(df_src.columns)} cột, chế độ: `{ds.get('mode', 'unknown')}`).")
-    if st.button("Nạp vào bronze.raw_source & Phân tích Profile", type="primary"):
-        try:
-            with st.spinner("Đang nạp dữ liệu vào bronze.raw_source và phân tích phân bố cột..."):
-                up = load_single_source_dataframe(df_src, src_name, engine=engine, truth=ds.get("truth"), clean=ds.get("clean"))
-                prof = profile_bronze_table(engine, table=up["source_table"], source_name=up["source_name"])
-        except Exception as exc:
-            _safe_log(engine, f"Lỗi nạp Bronze / Profile: {exc}", level="ERROR")
-            st.error(f"Nạp Bronze thất bại: {exc}")
-        else:
-            _clear_downstream(include_bronze=False)
-            st.session_state.update({"cdm_bronze_profile": prof, "cdm_ingestion": {"upload": up, "silver_ready": False}})
-            _safe_log(engine, f"Đã nạp {up['row_count']:,} dòng vào {up['source_table']} và phân tích profile {len(prof.columns)} cột.")
-            st.rerun()
+    _resume_bronze(engine)
+    ds = st.session_state.get("cdm_dataset")
+    if ds is not None:
+        df_src, src_name = ds["df"], ds.get("source_name", "raw_source.csv")
+        if st.session_state.get("cdm_bronze_profile") is None:
+            st.info(f"Nguồn đang chờ nạp: **{src_name}** ({len(df_src):,} dòng x {len(df_src.columns)} cột, chế độ: `{ds.get('mode', 'unknown')}`).")
+        if st.button("Nạp vào bronze.raw_source & Phân tích Profile", type="primary"):
+            try:
+                with st.spinner("Đang nạp dữ liệu vào bronze.raw_source và phân tích phân bố cột..."):
+                    up = load_single_source_dataframe(df_src, src_name, engine=engine, truth=ds.get("truth"), clean=ds.get("clean"))
+                    prof = profile_bronze_table(engine, table=up["source_table"], source_name=up["source_name"])
+            except Exception as exc:
+                _safe_log(engine, f"Lỗi nạp Bronze / Profile: {exc}", level="ERROR")
+                st.error(f"Nạp Bronze thất bại: {exc}")
+            else:
+                _clear_downstream(include_bronze=False)
+                st.session_state.update({"cdm_bronze_profile": prof, "cdm_ingestion": {"upload": up, "silver_ready": False}})
+                _safe_log(engine, f"Đã nạp {up['row_count']:,} dòng vào {up['source_table']} và phân tích profile {len(prof.columns)} cột.")
+                st.rerun()
     if (prof := st.session_state.get("cdm_bronze_profile")) is not None:
         u = (st.session_state.get("cdm_ingestion") or {}).get("upload")
         st.success(f"Đã nạp `{u['source_name']}` vào `{u['source_table']}` ({u['row_count']:,} dòng x {u['column_count']} cột; mẫu profile: {prof.sample_size:,} dòng)." if u else f"Đã phân tích profile `{prof.source_name}` ({prof.row_count:,} dòng, {len(prof.columns)} cột).")
@@ -268,7 +383,7 @@ def _render_step3(engine: Any) -> None:
             st.error(f"Phân tích mapping thất bại: {exc}")
         else:
             st.session_state["cdm_mapping_spec"] = st.session_state["cdm_raw_mapping_spec"] = spec
-            for k in ("cdm_edited_mapping_spec", "cdm_mapping_editor", "cdm_dry_run"):
+            for k in ("cdm_focus", "cdm_filter_pending", "cdm_dry_run"):
                 st.session_state.pop(k, None)
             _safe_log(engine, f"Agent ({spec.metrics.mode}) đề xuất {spec.metrics.total_columns} cột: System-1={spec.metrics.system1_resolved}, LLM={spec.metrics.escalated_to_llm} ({spec.metrics.latency_ms:.0f} ms, {spec.metrics.input_tokens:,} tokens).", source="harmonizer")
             st.rerun()
@@ -279,24 +394,13 @@ def _render_step3(engine: Any) -> None:
         return
 
     met = spec.metrics
-    for col, (lbl, val) in zip(st.columns(5), [("Tổng cột", met.total_columns), ("System-1 xử lý", met.system1_resolved), ("Escalate LLM", f"{met.escalated_to_llm} ({met.escalation_rate:.0%})"), ("Thời gian", f"{met.latency_ms:.0f} ms"), ("Input tokens", f"{met.input_tokens:,}")]):
-        col.metric(lbl, val)
-    gt_box = st.container()
-    ed_df = pd.DataFrame([{"status": "✏️ Đã sửa" if m.decided_by == "human" else ("⚠️ Cần duyệt" if m.needs_review else "✓ Tự tin"), "source_column": m.source_column, "semantic_slot": m.semantic_slot, "target_table": m.target_table, "unit": m.unit or "", "date_format": m.date_format or "", "gender_map": m.gender_map or "", "confidence": m.confidence, "margin": m.margin, "decided_by": m.decided_by, "needs_review": m.needs_review, "explanation": m.explanation} for m in spec.mappings])
-    st.caption("Kiểm tra và chỉnh tay trực tiếp OMOP Slot, Đơn vị nguồn, Định dạng ngày, Mã hóa giới tính nếu cần trước khi dry-run.")
-    cc = st.column_config
-    edited_df = st.data_editor(
-        ed_df, hide_index=True, key="cdm_mapping_editor", disabled=["status", "source_column", "target_table", "confidence", "margin", "decided_by", "explanation"],
-        column_config={"status": cc.TextColumn("Trạng thái"), "source_column": cc.TextColumn("Cột nguồn"), "semantic_slot": cc.SelectboxColumn("OMOP Slot", options=list(ALL_SLOT_NAMES), required=True), "target_table": cc.TextColumn("Bảng đích"), "unit": cc.SelectboxColumn("Đơn vị nguồn", options=["", *ALL_ALLOWED_UNITS]), "date_format": cc.SelectboxColumn("Định dạng ngày", options=["", *DATE_FORMAT_CHOICES]), "gender_map": cc.SelectboxColumn("Mã hóa giới tính", options=["", *GENDER_MAP_PRESETS]), "confidence": cc.NumberColumn("Tin cậy", format="%.3f"), "margin": cc.NumberColumn("Margin", format="%.3f"), "decided_by": cc.TextColumn("Nguồn"), "needs_review": cc.CheckboxColumn("Cần duyệt"), "explanation": cc.TextColumn("Giải thích")},
-        **stretch,
-    )
-    edited_spec = _spec_from_editor(spec, edited_df)
-    st.session_state["cdm_edited_mapping_spec"] = edited_spec
-
+    st.caption(f"System-1 xử lý {met.system1_resolved}/{met.total_columns} cột · LLM {met.escalated_to_llm} · "
+               f"{met.latency_ms:.0f} ms · {met.input_tokens:,} tokens. Chỉnh trực tiếp OMOP Slot, đơn vị, ngày hoặc giới tính để xác nhận.")
+    _mapping_table(spec, prof)
     if gt_map := (st.session_state.get("cdm_dataset") or {}).get("ground_truth_mapping"):
-        raw_ev, cur_ev = _eval_gt(st.session_state.get("cdm_raw_mapping_spec", spec), gt_map), _eval_gt(edited_spec, gt_map)
-        st.session_state[LAST_GT_ACCURACY_KEY] = {"source_name": edited_spec.source_name, "mode": edited_spec.metrics.mode, "total": cur_ev["total"], "matched": cur_ev["slot_matched"], "slot_accuracy": cur_ev["slot_accuracy"], "full_matched": cur_ev["full_matched"], "full_accuracy": cur_ev["full_accuracy"], "raw_matched": raw_ev["slot_matched"], "raw_slot_accuracy": raw_ev["slot_accuracy"], "raw_full_accuracy": raw_ev["full_accuracy"], "mismatched_columns": [r["Cột nguồn"] for r in cur_ev["slot_mismatches"]]}
-        with gt_box:
+        raw_ev, cur_ev = _eval_gt(st.session_state.get("cdm_raw_mapping_spec", spec), gt_map), _eval_gt(spec, gt_map)
+        st.session_state[LAST_GT_ACCURACY_KEY] = {"source_name": spec.source_name, "mode": spec.metrics.mode, "total": cur_ev["total"], "matched": cur_ev["slot_matched"], "slot_accuracy": cur_ev["slot_accuracy"], "full_matched": cur_ev["full_matched"], "full_accuracy": cur_ev["full_accuracy"], "raw_matched": raw_ev["slot_matched"], "raw_slot_accuracy": raw_ev["slot_accuracy"], "raw_full_accuracy": raw_ev["full_accuracy"], "mismatched_columns": [r["Cột nguồn"] for r in cur_ev["slot_mismatches"]]}
+        with st.expander("Đối chiếu với Ground Truth"):
             msg = f"Độ chính xác Slot vs Ground Truth: **{cur_ev['slot_accuracy']*100:.1f}% ({cur_ev['slot_matched']}/{cur_ev['total']})** | Khớp toàn phần: **{cur_ev['full_accuracy']*100:.1f}% ({cur_ev['full_matched']}/{cur_ev['total']})**"
             if cur_ev["slot_matched"] != raw_ev["slot_matched"] or cur_ev["full_matched"] != raw_ev["full_matched"]:
                 msg += f" | Gốc Agent: **{raw_ev['slot_accuracy']*100:.1f}% ({raw_ev['slot_matched']}/{raw_ev['total']})**"
@@ -306,9 +410,11 @@ def _render_step3(engine: Any) -> None:
     else:
         st.session_state.pop(LAST_GT_ACCURACY_KEY, None)
 
-    if val_err := validate_mapping_spec(edited_spec, _avail_cols(engine, edited_spec, prof)):
+    if val_err := validate_mapping_spec(spec, _avail_cols(engine, spec, prof)):
         st.error("Cần sửa các lỗi ánh xạ sau trước khi tiếp tục:\n- " + "\n- ".join(val_err))
-    _nav_row(2, 4, "Tiếp theo: Dry-run & Nạp CDM →", next_disabled=bool(val_err), commit=True)
+    if pending := sum(m.needs_review for m in spec.mappings):
+        st.warning(f"Còn {pending} cột chưa xác nhận. Bạn vẫn có thể xem trước bằng Dry-run.")
+    _nav_row(2, 4, "Tiếp theo: Dry-run & Nạp CDM →", next_disabled=bool(val_err))
 
 
 def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
@@ -326,9 +432,11 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
         return
 
     c_hdr, c_btn = st.columns([4, 2], vertical_alignment="center")
-    c_hdr.markdown("**Xem trước kết quả biên dịch trên mẫu 200 dòng (Dry-run)**")
+    c_hdr.markdown("**Xem trước trên mẫu 200 dòng**")
+    c_hdr.caption("Dry-run không ghi dữ liệu vào CDM. Kiểm tra từng bảng trước khi xác nhận.")
     rerun_dry = c_btn.button("Chạy lại Dry-run", **stretch)
     if rerun_dry or "cdm_dry_run" not in st.session_state:
+        st.session_state.pop("cdm_dry_run", None)
         try:
             with st.spinner("Đang chạy thử ETL trong giao dịch tạm (không ghi vào cdm.*)..."):
                 st.session_state["cdm_dry_run"] = dry_run_preview(engine, spec, sample_rows=200, preview_rows=15)
@@ -339,7 +447,7 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
 
     if dry := st.session_state.get("cdm_dry_run"):
         tables = ("person", "condition_occurrence", "measurement", "drug_exposure")
-        for col, tbl in zip(st.columns(4), tables):
+        for col, tbl in zip(st.columns(4, border=True), tables):
             col.metric(f"cdm.{tbl}", f"{dry['counts'][tbl]:,} dòng")
         ptabs = st.tabs([*(f"cdm.{t}" for t in tables), "SQL biên dịch"])
         for t, tbl in zip(ptabs, tables):
@@ -347,9 +455,11 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
         ptabs[-1].code(dry["compiled_sql"], language="sql")
 
     st.divider()
+    if pending := [m.source_column for m in spec.mappings if m.needs_review]:
+        st.warning(f"Còn {len(pending)} cột chưa xác nhận ({', '.join(pending)}). Nếu tiếp tục, CDM sẽ dùng ánh xạ hiện tại. Quay lại Bước 3 để kiểm tra.")
     rev_col, apply_col = st.columns([2, 3], vertical_alignment="bottom")
     reviewer = rev_col.text_input("Người duyệt mapping", value="steward01", key="cdm_harmonizer_reviewer")
-    if apply_col.button("Xác nhận & Nạp vào OMOP CDM", type="primary", disabled=not reviewer.strip(), **stretch):
+    if apply_col.button("Xác nhận nạp CDM & tự động kiểm tra DQ", type="primary", disabled=(not reviewer.strip() or st.session_state.get("cdm_dry_run") is None), **stretch):
         ing = st.session_state.setdefault("cdm_ingestion", {})
         try:
             with st.spinner("Đang biên dịch SQL và nạp dữ liệu vào 4 bảng cdm.*..."):
@@ -363,6 +473,7 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
         else:
             ing.update({"silver_ready": True, "cdm_counts": cdm_counts})
             ing.pop("silver_error", None)
+            st.session_state.pop("selected_run_id", None)
             st.session_state.update({"cdm_mapping_spec": spec, TRIGGER_DQ_KEY: True})
             st.session_state.pop("cdm_dataset_pending", None)
             _safe_log(engine, f"Đã nạp OMOP CDM từ mapping duyệt bởi '{reviewer.strip()}' ({sum(cdm_counts.values()):,} dòng tổng).")
@@ -378,23 +489,25 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
 def render_ingest(dashboard_page: Any = None) -> None:
     """Render the 4-step Ingestion & Harmonization Wizard page."""
     engine = database_engine()
-    spec_cur = st.session_state.get("cdm_edited_mapping_spec") or st.session_state.get("cdm_mapping_spec")
+    spec_cur = st.session_state.get("cdm_mapping_spec")
     prof_cur = st.session_state.get("cdm_bronze_profile")
-    unlocked = {1: True, 2: st.session_state.get("cdm_dataset") is not None, 3: prof_cur is not None, 4: bool(spec_cur and prof_cur and not validate_mapping_spec(spec_cur, _avail_cols(engine, spec_cur, prof_cur)))}
+    unlocked = {1: True, 2: st.session_state.get("cdm_dataset") is not None or prof_cur is not None, 3: prof_cur is not None, 4: bool(spec_cur and prof_cur and not validate_mapping_spec(spec_cur, _avail_cols(engine, spec_cur, prof_cur)))}
     step = int(st.session_state.get(INGEST_STEP_KEY, 1))
     step = step if step in (1, 2, 3, 4) else 1
     while step > 1 and not unlocked[step]: step -= 1
     st.session_state[INGEST_STEP_KEY] = step
-    st.title("Nạp & Chuẩn hóa Dữ liệu (OMOP CDM 5.4)")
-    st.caption("Quy trình 4 bước: chọn nguồn bảng phẳng -> nạp Bronze & profile -> Harmonization Agent & duyệt HITL -> dry-run & nạp 4 bảng OMOP CDM.")
-    st.progress(step / 4.0)
+    st.title("Nạp và chuẩn hóa dữ liệu")
+    hint = "Hoàn tất từng bước để mở bước tiếp theo." if step < 4 else "Kiểm tra kết quả dry-run trước khi nạp."
+    st.caption(f"Bước {step} / 4 · OMOP CDM 5.4 · {hint}")
     stretch = st_stretch_kwargs()
     for col, (num, label) in zip(st.columns(4), _WIZARD_STEPS):
-        lbl = f"✓ {label}" if (num < step and unlocked[num]) else label
+        marker = "✓" if num < step and unlocked[num] else str(num)
+        lbl = f"**{marker}** {label}"
         if col.button(lbl, key=f"ingest_wizard_step_btn_{num}", type="primary" if num == step else "secondary", disabled=not unlocked[num], **stretch) and num != step:
-            if step == 3:
-                _commit_edited_spec()
             st.session_state[INGEST_STEP_KEY] = num
             st.rerun()
-    st.divider()
-    (_render_step1, _render_step2, _render_step3)[step - 1](engine) if step < 4 else _render_step4(engine, dashboard_page=dashboard_page)
+    with st.container(border=True, key="dq_ingest"):
+        if step == 4:
+            _render_step4(engine, dashboard_page=dashboard_page)
+        else:
+            (_render_step1, _render_step2, _render_step3)[step - 1](engine)

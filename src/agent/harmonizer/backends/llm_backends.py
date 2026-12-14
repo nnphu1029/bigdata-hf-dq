@@ -177,7 +177,8 @@ class GoogleAIStudioLLMBackend:
             gen_cfg["responseSchema"] = _GEMINI_RESPONSE_SCHEMA
         _ = is_thinking
 
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent?key={self.api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
+        headers = {"x-goog-api-key": self.api_key}
         body = {"contents": [{"parts": [{"text": prompt}]}], "generationConfig": gen_cfg}
 
         t0 = time.perf_counter()
@@ -186,13 +187,19 @@ class GoogleAIStudioLLMBackend:
         with httpx.Client(timeout=self.timeout) as client:
             for attempt in range(3):
                 try:
-                    resp = client.post(url, json=body)
+                    resp = client.post(url, headers=headers, json=body)
                     if resp.status_code == 429 and attempt < 2:
                         time.sleep(2.0 * (attempt + 1))
                         continue
                     resp.raise_for_status()
                     data = resp.json()
                     break
+                except httpx.HTTPStatusError as exc:
+                    last_exc = RuntimeError(f"LLM backend {self.name} HTTP {exc.response.status_code}")
+                    if attempt < 2:
+                        time.sleep(1.0)
+                    else:
+                        raise last_exc from None
                 except Exception as exc:
                     last_exc = exc
                     if attempt < 2:

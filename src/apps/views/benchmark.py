@@ -8,7 +8,7 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
-from apps.components.ui_style import st_stretch_kwargs
+from apps.components.ui_style import st_stretch_kwargs, style_chart
 from hf_omop_demo.db import ROOT
 
 SCALABILITY_DIR = ROOT / "outputs" / "runs" / "scalability_benchmark"
@@ -38,16 +38,11 @@ def _read_csv_safe(path: Path) -> pd.DataFrame | None:
 
 
 def _style_fig(fig: go.Figure, *, height: int = 350, margin: dict | None = None, **kwargs: object) -> go.Figure:
-    fig.update_layout(
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        height=height,
-        margin=margin or dict(l=40, r=20, t=42, b=40),
-        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
-        **kwargs,
+    style_chart(
+        fig, height=height, margin=margin or dict(l=40, r=20, t=42, b=40),
+        bargap=0.26, bargroupgap=0.12, hovermode="x unified", **kwargs,
     )
-    fig.update_xaxes(showgrid=False, automargin=True)
-    fig.update_yaxes(gridcolor="rgba(128,128,128,0.18)", zerolinecolor="rgba(128,128,128,0.25)", automargin=True)
+    fig.update_xaxes(showgrid=False)
     return fig
 
 
@@ -71,37 +66,38 @@ def _render_scalability_tab() -> None:
     df["scale_label"] = df["n_rows"].apply(_fmt_scale)
     top = df.iloc[-1]
 
-    k1, k2, k3, k4 = st.columns(4, gap="small")
-    k1.metric("Quy mô lớn nhất", f"{_fmt_scale(top['n_rows'])} -> {_fmt_compact(top['cdm_total_rows'])}", help=f"Bronze: {int(top['n_rows']):,} dòng -> CDM: {int(top['cdm_total_rows']):,} dòng")
+    k1, k2, k3, k4, k5 = st.columns(5, gap="small", border=True)
+    k1.metric("Quy mô lớn nhất", f"{_fmt_scale(top['n_rows'])} → {_fmt_compact(top['cdm_total_rows'])}", help=f"Bronze: {int(top['n_rows']):,} dòng → CDM: {int(top['cdm_total_rows']):,} dòng")
     k2.metric("Tốc độ COPY", f"{_fmt_compact(top['copy_rows_per_s'])}/s", help=f"Thông lượng nạp Bronze COPY: {float(top['copy_rows_per_s']):,.1f} rows/s")
     k3.metric("Tốc độ Transform", f"{_fmt_compact(top['cdm_out_rows_per_s'])}/s", help=f"Thông lượng đầu ra OMOP CDM: {float(top['cdm_out_rows_per_s']):,.1f} rows/s")
-    k4.metric("Peak RAM & Agent", f"{float(top['peak_rss_mb']):.1f} MB", delta=f"Agent {float(top['agent_hybrid_s']):.2f}s", delta_color="off", help=f"Peak RSS: {float(top['peak_rss_mb']):.1f} MB; Hybrid Agent O(1): {float(top['agent_hybrid_s']):.3f}s")
+    k4.metric("Peak RAM", f"{float(top['peak_rss_mb']):.1f} MB", help="Bộ nhớ thường trú tối đa (Peak RSS)")
+    k5.metric("Hybrid Agent", f"{float(top['agent_hybrid_s']):.2f} s", help="Thời gian xử lý của Hybrid Agent ở quy mô lớn nhất")
 
-    c_left, c_right = st.columns(2, gap="medium")
+    c_left, c_right = st.columns(2, gap="small", border=True)
     with c_left:
-        st.markdown("**Thời gian từng công đoạn theo quy mô (log, s)**")
+        st.markdown("**Thời gian xử lý theo công đoạn**")
         fig_t = go.Figure()
-        for col, lbl, clr in (("bronze_copy_s", "Bronze COPY", "#2563eb"), ("profile_o1_s", "O(1) Profile", "#0891b2"), ("agent_hybrid_s", "Hybrid Agent", "#7c3aed"), ("sql_transform_s", "SQL Transform", "#16a34a")):
+        for col, lbl, clr in (("bronze_copy_s", "Bronze COPY", "#4275db"), ("profile_o1_s", "Profile", "#58abc5"), ("agent_hybrid_s", "Hybrid Agent", "#9266dc"), ("sql_transform_s", "Transform", "#0d9488")):
             if col in df.columns:
                 vals = df[col].astype(float)
                 fig_t.add_trace(go.Bar(name=lbl, x=df["scale_label"], y=vals.clip(lower=1e-4), marker_color=clr, text=[f"{v:.2f}s" if v < 10 else f"{v:.0f}s" for v in vals], textposition="outside", cliponaxis=False))
         _style_fig(fig_t, barmode="group", yaxis_type="log", margin=dict(l=44, r=16, t=44, b=42))
         fig_t.update_xaxes(title_text="Quy mô đầu vào")
-        fig_t.update_yaxes(title_text="Thời gian (s, log)")
+        fig_t.update_yaxes(title_text="Thời gian (s, log)", dtick=1, tickformat="~g")
         st.plotly_chart(fig_t, **stretch)
 
     with c_right:
-        st.markdown("**Thông lượng (rows/s) & Peak RSS (MB)**")
+        st.markdown("**Thông lượng và bộ nhớ**")
         fig_tp = make_subplots(specs=[[{"secondary_y": True}]])
-        for col, lbl, clr in (("copy_rows_per_s", "COPY (rows/s)", "#2563eb"), ("cdm_out_rows_per_s", "CDM Out (rows/s)", "#16a34a")):
+        for col, lbl, clr in (("copy_rows_per_s", "COPY (rows/s)", "#4275db"), ("cdm_out_rows_per_s", "CDM Out (rows/s)", "#0d9488")):
             if col in df.columns:
                 fig_tp.add_trace(go.Bar(name=lbl, x=df["scale_label"], y=df[col], marker_color=clr, opacity=0.85), secondary_y=False)
         if "peak_rss_mb" in df.columns:
-            fig_tp.add_trace(go.Scatter(name="Peak RSS (MB)", x=df["scale_label"], y=df["peak_rss_mb"], mode="lines+markers", line=dict(color="#d97706", width=2.5), marker=dict(size=8)), secondary_y=True)
+            fig_tp.add_trace(go.Scatter(name="Peak RSS (MB)", x=df["scale_label"], y=df["peak_rss_mb"], mode="lines+markers", line=dict(color="#e59123", width=2.5), marker=dict(size=8)), secondary_y=True)
         _style_fig(fig_tp, barmode="group", margin=dict(l=44, r=44, t=44, b=42))
         fig_tp.update_xaxes(title_text="Quy mô đầu vào")
         fig_tp.update_yaxes(title_text="Thông lượng (rows/s)", secondary_y=False)
-        fig_tp.update_yaxes(title_text="Peak RSS (MB)", secondary_y=True, showgrid=False, rangemode="tozero")
+        fig_tp.update_yaxes(title_text="Peak RSS (MB)", secondary_y=True, showgrid=False, rangemode="tozero", nticks=5)
         st.plotly_chart(fig_tp, **stretch)
 
     with st.expander("Bảng số liệu Scalability chi tiết", expanded=False):
@@ -122,13 +118,13 @@ def _render_harmonization_tab() -> None:
         return
 
     modes = list(dict.fromkeys(df["mode"].dropna().astype(str)))
-    sel_modes = c_mode.multiselect("Lọc theo Mode", options=modes, default=modes, key="bench_harmonization_modes")
+    sel_modes = c_mode.multiselect("Lọc theo Mode", options=modes, default=modes, key=f"bench_harmonization_modes_{sel.name}")
     flt = df[df["mode"].astype(str).isin(sel_modes)].copy() if sel_modes else pd.DataFrame()
     if flt.empty:
         st.info("Hãy chọn ít nhất một `mode` có dữ liệu để hiển thị.")
         return
 
-    m1, m2, m3, m4, m5 = st.columns(5, gap="small")
+    m1, m2, m3, m4, m5 = st.columns(5, gap="small", border=True)
     m1.metric("Mean Slot Acc", f"{flt['top1_slot_accuracy'].mean():.3f}")
     m2.metric("Mean Macro F1", f"{flt['macro_f1'].mean():.3f}")
     m3.metric("Mean Unit Acc", f"{flt['unit_accuracy'].mean():.3f}")
@@ -136,30 +132,34 @@ def _render_harmonization_tab() -> None:
     m5.metric("Mean Escalation", f"{flt['escalation_rate'].mean() * 100:.1f}%")
 
     flt["case_mode"] = flt["case"].astype(str) if len(sel_modes) == 1 else flt["case"].astype(str) + " (" + flt["mode"].astype(str) + ")"
-    c_left, c_right = st.columns(2, gap="medium")
+    # Keep full case/mode names for hover while shortening crowded axis labels.
+    ticks = flt["case_mode"].str.replace(" (decision_only)", " · D", regex=False).str.replace(" (hybrid)", " · H", regex=False)
+    if {"decision_only", "hybrid"}.issubset(sel_modes):
+        st.caption("D = decision_only · H = hybrid")
+    c_left, c_right = st.columns(2, gap="small", border=True)
     with c_left:
         st.markdown("**Độ chính xác Slot, Macro F1 & Unit theo Test Case**")
         fig_a = go.Figure()
-        for col, lbl, clr in (("top1_slot_accuracy", "Top-1 Slot", "#2563eb"), ("macro_f1", "Macro F1", "#16a34a"), ("unit_accuracy", "Unit Acc", "#0891b2")):
+        for col, lbl, clr in (("top1_slot_accuracy", "Top-1 Slot", "#4275db"), ("macro_f1", "Macro F1", "#0d9488"), ("unit_accuracy", "Unit Acc", "#58abc5")):
             if col in flt.columns:
                 fig_a.add_trace(go.Bar(name=lbl, x=flt["case_mode"], y=flt[col], marker_color=clr))
         _style_fig(fig_a, height=390, barmode="group", margin=dict(l=52, r=24, t=44, b=105))
-        fig_a.update_xaxes(tickangle=-30)
+        fig_a.update_xaxes(tickangle=-50, tickvals=flt["case_mode"], ticktext=ticks, tickfont_size=11)
         fig_a.update_yaxes(title_text="Score", range=[0, 1.08])
         st.plotly_chart(fig_a, **stretch)
 
     with c_right:
         st.markdown("**ECE, Escalation Rate & Latency (ms)**")
         fig_c = make_subplots(specs=[[{"secondary_y": True}]])
-        for col, lbl, clr, op in (("ece", "ECE", "#d97706", 0.88), ("escalation_rate", "Escalation", "#7c3aed", 0.85)):
+        for col, lbl, clr, op in (("ece", "ECE", "#e59123", 0.88), ("escalation_rate", "Escalation", "#9266dc", 0.85)):
             if col in flt.columns:
                 fig_c.add_trace(go.Bar(name=lbl, x=flt["case_mode"], y=flt[col], marker_color=clr, opacity=op), secondary_y=False)
         if "latency_ms" in flt.columns:
-            fig_c.add_trace(go.Scatter(name="Latency (ms)", x=flt["case_mode"], y=flt["latency_ms"], mode="lines+markers", line=dict(color="#dc2626", width=2.2), marker=dict(size=7)), secondary_y=True)
+            fig_c.add_trace(go.Scatter(name="Latency (ms)", x=flt["case_mode"], y=flt["latency_ms"], mode="lines+markers", line=dict(color="#e35b63", width=2.2), marker=dict(size=7)), secondary_y=True)
         _style_fig(fig_c, height=390, barmode="group", margin=dict(l=52, r=48, t=44, b=105))
-        fig_c.update_xaxes(tickangle=-30)
+        fig_c.update_xaxes(tickangle=-50, tickvals=flt["case_mode"], ticktext=ticks, tickfont_size=11)
         fig_c.update_yaxes(title_text="ECE / Escalation", secondary_y=False, rangemode="tozero")
-        fig_c.update_yaxes(title_text="Latency (ms)", secondary_y=True, showgrid=False, rangemode="tozero")
+        fig_c.update_yaxes(title_text="Latency (ms)", secondary_y=True, showgrid=False, rangemode="tozero", nticks=5)
         st.plotly_chart(fig_c, **stretch)
 
     st.subheader("Bảng so sánh đầy đủ")
@@ -169,8 +169,8 @@ def _render_harmonization_tab() -> None:
 
 def render_benchmark() -> None:
     """Render the Benchmark evaluation page from read-only output artifacts."""
-    st.title("Đánh giá & Benchmark")
-    st.caption("Dữ liệu được nạp ở chế độ chỉ đọc từ `outputs/runs/`.")
+    st.title("Benchmark")
+    st.caption("So sánh hiệu năng và độ chính xác từ các lần chạy đã lưu. Chế độ chỉ đọc.")
     t1, t2 = st.tabs(["Khả năng mở rộng (Scalability)", "Độ chính xác Harmonization Agent"])
     with t1:
         _render_scalability_tab()

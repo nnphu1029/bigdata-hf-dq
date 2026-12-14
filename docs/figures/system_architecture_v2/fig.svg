@@ -1,0 +1,378 @@
+<?xml version='1.0' encoding='utf-8'?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-labelledby="title desc">
+  <title id="title">Vietnam Heart Failure Registry | Data quality and harmonization</title>
+  <desc id="desc">Hospital data move through Bronze and human-reviewed mapping to Silver. Quality checks inform correction proposals. Approved edits and rollbacks require another quality check. The latest run and the audit ledger govern manual release of eligible patients to Gold.</desc>
+  <defs>
+    <style>
+text{font-family:"Liberation Sans",Arial,sans-serif}
+text.heading{font-family:"Liberation Serif","Times New Roman",serif;font-weight:bold}
+</style>
+    <marker id="arrow1" markerWidth="13" markerHeight="12" refX="11" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 L2 6 Z" fill="#376894" />
+    </marker>
+    <marker id="arrow2" markerWidth="13" markerHeight="12" refX="11" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 L2 6 Z" fill="#bd683a" />
+    </marker>
+    <marker id="arrow3" markerWidth="13" markerHeight="12" refX="11" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 L2 6 Z" fill="#7758a7" />
+    </marker>
+    <marker id="arrow4" markerWidth="13" markerHeight="12" refX="11" refY="6" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L12 6 L0 12 L2 6 Z" fill="#258474" />
+    </marker>
+  </defs>
+  <g id="panels">
+    <rect x="0" y="0" width="1600" height="1000" rx="0" fill="#ffffff" stroke="none" stroke-width="2" />
+    <rect x="8" y="8" width="1584" height="331" rx="15" fill="#eff7ff" stroke="#a3c2db" stroke-width="2" />
+    <rect x="8" y="404" width="590" height="588" rx="15" fill="#fff5ec" stroke="#e5ad8b" stroke-width="2" />
+    <rect x="611" y="404" width="592" height="588" rx="15" fill="#f6f2fd" stroke="#bda8df" stroke-width="2" />
+    <rect x="1216" y="404" width="376" height="588" rx="15" fill="#eefaf6" stroke="#94cdbd" stroke-width="2" />
+  </g>
+  <g id="data-flow">
+    <text x="33" y="49" text-anchor="start" fill="#376894" font-size="33" font-weight="bold" class="heading">(a)  Data flow</text>
+    <path d="M246 38H754" stroke="#aac6de" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <g transform="translate(793 36) scale(0.77)">
+      <circle cx="0" cy="-11" r="10" fill="#fff8d9" stroke="#885d0b" stroke-width="2.7" />
+      <path d="M-19 18 V13 Q-19 2 -7 2 H7 Q19 2 19 13 V18 Z" stroke="#885d0b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="#f6c858" />
+      <circle cx="16" cy="14" r="10" fill="#ffffff" stroke="#885d0b" stroke-width="2.4" />
+      <path d="M11 14 l4 4 6 -8" stroke="#885d0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    </g>
+    <text x="824" y="44" text-anchor="start" fill="#885d0b" font-size="22" font-weight="bold" class="label">Human-in-the-loop (HITL)</text>
+    <path d="M1134 20V54" stroke="#a5bfd7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <text x="1567" y="47" text-anchor="end" fill="#376894" font-size="25" font-weight="bold" class="label">Vietnam Heart Failure Registry</text>
+    <text x="111" y="99" text-anchor="middle" fill="#202f40" font-size="29" font-weight="bold" class="heading">Hospital data</text>
+    <text x="304" y="99" text-anchor="middle" fill="#202f40" font-size="29" font-weight="bold" class="heading">Bronze</text>
+    <text x="562" y="99" text-anchor="middle" fill="#202f40" font-size="29" font-weight="bold" class="heading">Silver</text>
+    <text x="933" y="99" text-anchor="middle" fill="#202f40" font-size="29" font-weight="bold" class="heading">DQ detection</text>
+    <text x="1250" y="99" text-anchor="middle" fill="#202f40" font-size="29" font-weight="bold" class="heading">Analytics</text>
+    <text x="1480" y="99" text-anchor="middle" fill="#11695e" font-size="29" font-weight="bold" class="heading">Gold</text>
+    <g id="hospital-tables">
+      <rect x="70" y="126" width="119" height="86" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="2" />
+      <rect x="71" y="127" width="117" height="18" rx="3" fill="#98c5ed" stroke="none" stroke-width="2" />
+      <rect x="77" y="151" width="22" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <rect x="116" y="151" width="27" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="155" y="151" width="20" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="77" y="173" width="27" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="116" y="173" width="20" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <rect x="155" y="173" width="22" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="77" y="195" width="20" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="116" y="195" width="22" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="155" y="195" width="27" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <path d="M108 126v86 M148 126v86 M70 145h119 M70 167h119 M70 190h119" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="49" y="146" width="119" height="86" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="2" />
+      <rect x="50" y="147" width="117" height="18" rx="3" fill="#98c5ed" stroke="none" stroke-width="2" />
+      <rect x="56" y="171" width="22" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <rect x="95" y="171" width="27" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="134" y="171" width="20" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="56" y="193" width="27" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="95" y="193" width="20" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <rect x="134" y="193" width="22" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="56" y="215" width="20" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="95" y="215" width="22" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="134" y="215" width="27" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <path d="M87 146v86 M127 146v86 M49 165h119 M49 187h119 M49 210h119" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="28" y="166" width="119" height="86" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="2" />
+      <rect x="29" y="167" width="117" height="18" rx="3" fill="#98c5ed" stroke="none" stroke-width="2" />
+      <rect x="35" y="191" width="22" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <rect x="74" y="191" width="27" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="113" y="191" width="20" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="35" y="213" width="27" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="74" y="213" width="20" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <rect x="113" y="213" width="22" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="35" y="235" width="20" height="8" rx="2" fill="#abcce9" stroke="none" stroke-width="2" />
+      <rect x="74" y="235" width="22" height="8" rx="2" fill="#80aed5" stroke="none" stroke-width="2" />
+      <rect x="113" y="235" width="27" height="8" rx="2" fill="#ccdfef" stroke="none" stroke-width="2" />
+      <path d="M66 166v86 M106 166v86 M28 185h119 M28 207h119 M28 230h119" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="111" y="283" text-anchor="middle" fill="#202f40" font-size="22" font-weight="bold" class="label">CSV / JSONL</text>
+      <text x="111" y="311" text-anchor="middle" fill="#344961" font-size="20" font-weight="normal" class="label">Mixed schemas</text>
+    </g>
+    <g id="raw-storage">
+      <path d="M240.5 141 V237 C240.5 257 367.5 257 367.5 237 V141Z" stroke="#5a88b0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#c1dcf6" />
+      <ellipse cx="304" cy="141" rx="63.5" ry="15" fill="#e8f5ff" stroke="#5a88b0" stroke-width="2.3" />
+      <path d="M240.5 209 C240.5 229 367.5 229 367.5 209" stroke="#5a88b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="353.5" cy="228" r="3.5" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M240.5 181 C240.5 201 367.5 201 367.5 181" stroke="#5a88b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="353.5" cy="200" r="3.5" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <text x="304" y="283" text-anchor="middle" fill="#202f40" font-size="22" font-weight="bold" class="label">Raw storage</text>
+      <text x="304" y="311" text-anchor="middle" fill="#344961" font-size="20" font-weight="normal" class="label">bronze.raw_source</text>
+    </g>
+    <g id="omop-tables">
+      <path d="M411.0 130 V304 C411.0 324 713.0 324 713.0 304 V130Z" stroke="#5a88b0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#d6eaff" />
+      <ellipse cx="562" cy="130" rx="151.0" ry="15" fill="#f6fbff" stroke="#5a88b0" stroke-width="2.3" />
+      <path d="M441 172 V282 M441 206H466 M441 244H466 M441 282H466" stroke="#376894" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="422" y="154" width="145" height="30" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="1.6" />
+      <rect x="429" y="159" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="430" y="160" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M437 165v13 M429 172h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="459" y="176" text-anchor="start" fill="#202f40" font-size="20" font-weight="bold" class="label">person</text>
+      <rect x="462" y="192" width="241" height="30" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="1.6" />
+      <rect x="469" y="197" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="470" y="198" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M477 203v13 M469 210h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="499" y="214" text-anchor="start" fill="#202f40" font-size="20" font-weight="normal" class="label">condition_occurrence</text>
+      <circle cx="441" cy="207" r="3.7" fill="#376894" stroke="none" stroke-width="2" />
+      <rect x="462" y="230" width="241" height="30" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="1.6" />
+      <rect x="469" y="235" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="470" y="236" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M477 241v13 M469 248h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="499" y="252" text-anchor="start" fill="#202f40" font-size="20" font-weight="normal" class="label">measurement</text>
+      <circle cx="441" cy="245" r="3.7" fill="#376894" stroke="none" stroke-width="2" />
+      <rect x="462" y="268" width="241" height="30" rx="4" fill="#ffffff" stroke="#5a88b0" stroke-width="1.6" />
+      <rect x="469" y="273" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="470" y="274" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M477 279v13 M469 286h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="499" y="290" text-anchor="start" fill="#202f40" font-size="20" font-weight="normal" class="label">drug_exposure</text>
+      <circle cx="441" cy="283" r="3.7" fill="#376894" stroke="none" stroke-width="2" />
+      <text x="562" y="136" text-anchor="middle" fill="#376894" font-size="20" font-weight="bold" class="label">OMOP CDM 5.4</text>
+    </g>
+    <g id="quality-checks">
+      <rect x="755" y="114" width="356" height="205" rx="10" fill="#fcfeff" stroke="#5a88b0" stroke-width="2" />
+      <path d="M769 184H1097" stroke="#bfd4e7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <path d="M769 241H1097" stroke="#bfd4e7" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <path d="M772 131l4 4 7 -8 M790 131h17" stroke="#376894" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <path d="M772 146l4 4 7 -8 M790 146h17" stroke="#376894" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <path d="M772 161l4 4 7 -8 M790 161h17" stroke="#376894" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="821" y="142" text-anchor="start" fill="#202f40" font-size="22" font-weight="bold" class="label">33 SQL rules</text>
+      <text x="821" y="169" text-anchor="start" fill="#344961" font-size="20" font-weight="normal" class="label">Schema, config &amp; OMOP</text>
+      <path d="M771 207H806l-8 -7 M806 221H771l8 7" stroke="#376894" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="821" y="207" text-anchor="start" fill="#202f40" font-size="22" font-weight="bold" class="label">Unit harmonization</text>
+      <text x="821" y="231" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">&amp; feature extraction</text>
+      <path d="M771 259V302H809 M777 291l10 -13 9 6 12 -20" stroke="#376894" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="777" cy="291" r="3.3" fill="#376894" stroke="none" stroke-width="2" />
+      <circle cx="787" cy="278" r="3.3" fill="#376894" stroke="none" stroke-width="2" />
+      <circle cx="796" cy="284" r="3.3" fill="#376894" stroke="none" stroke-width="2" />
+      <circle cx="808" cy="264" r="3.3" fill="#376894" stroke="none" stroke-width="2" />
+      <text x="821" y="264" text-anchor="start" fill="#202f40" font-size="22" font-weight="bold" class="label">Statistics &amp; ML</text>
+      <text x="821" y="287" text-anchor="start" fill="#344961" font-size="20" font-weight="normal" class="label">IQR &amp; PSI drift</text>
+      <text x="821" y="310" text-anchor="start" fill="#344961" font-size="20" font-weight="normal" class="label">Isolation Forest</text>
+    </g>
+    <g id="analytics">
+      <rect x="1155" y="126" width="190" height="177" rx="9" fill="#d7eafa" stroke="#5a88b0" stroke-width="2" />
+      <rect x="1165" y="136" width="170" height="46" rx="4" fill="#ffffff" stroke="none" stroke-width="2" />
+      <rect x="1174" y="149" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="1175" y="150" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M1182 155v13 M1174 162h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="1207" y="166" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">dq_run</text>
+      <rect x="1165" y="191" width="170" height="46" rx="4" fill="#ffffff" stroke="none" stroke-width="2" />
+      <rect x="1174" y="204" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="1175" y="205" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M1182 210v13 M1174 217h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="1207" y="221" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">issue_detail</text>
+      <rect x="1165" y="246" width="170" height="46" rx="4" fill="#ffffff" stroke="none" stroke-width="2" />
+      <rect x="1174" y="259" width="23" height="20" rx="2" fill="#ffffff" stroke="#5a88b0" stroke-width="1.8" />
+      <rect x="1175" y="260" width="21" height="5" rx="0" fill="#5a88b0" stroke="none" stroke-width="2" />
+      <path d="M1182 265v13 M1174 272h23" stroke="#5a88b0" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="1207" y="276" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">issue_group</text>
+    </g>
+    <g id="released-patients">
+      <path d="M1416.5 141 V237 C1416.5 257 1543.5 257 1543.5 237 V141Z" stroke="#258474" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="#a5e1d2" />
+      <ellipse cx="1480" cy="141" rx="63.5" ry="15" fill="#e2fbf5" stroke="#258474" stroke-width="2.3" />
+      <path d="M1416.5 209 C1416.5 229 1543.5 229 1543.5 209" stroke="#258474" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="1529.5" cy="228" r="3.5" fill="#258474" stroke="none" stroke-width="2" />
+      <path d="M1416.5 181 C1416.5 201 1543.5 201 1543.5 181" stroke="#258474" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="1529.5" cy="200" r="3.5" fill="#258474" stroke="none" stroke-width="2" />
+      <text x="1480" y="283" text-anchor="middle" fill="#202f40" font-size="22" font-weight="bold" class="label">Eligible patients</text>
+      <text x="1480" y="311" text-anchor="middle" fill="#11695e" font-size="21" font-weight="normal" class="label">gold.omop_*</text>
+    </g>
+    <path d="M191 216H238" stroke="#376894" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)" />
+    <path d="M369 216H408" stroke="#376894" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)" />
+    <path d="M715 216H753" stroke="#376894" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)" />
+    <path d="M1113 216H1153" stroke="#376894" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow1)" />
+  </g>
+  <g id="harmonization-agent">
+    <text x="323" y="448" text-anchor="middle" fill="#a44e24" font-size="31" font-weight="bold" class="heading">(b)  Harmonization agent</text>
+    <g id="profiling">
+      <rect x="42" y="543" width="14" height="19" rx="2" fill="#f7b684" stroke="#bd683a" stroke-width="1.5" />
+      <rect x="63" y="520" width="14" height="42" rx="2" fill="#f7b684" stroke="#bd683a" stroke-width="1.5" />
+      <rect x="84" y="496" width="14" height="66" rx="2" fill="#f7b684" stroke="#bd683a" stroke-width="1.5" />
+      <rect x="105" y="509" width="14" height="53" rx="2" fill="#f7b684" stroke="#bd683a" stroke-width="1.5" />
+      <rect x="126" y="533" width="14" height="29" rx="2" fill="#f7b684" stroke="#bd683a" stroke-width="1.5" />
+      <path d="M34 483V563H152" stroke="#a44e24" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="93" y="601" text-anchor="middle" fill="#202f40" font-size="25" font-weight="bold" class="heading">Profiler</text>
+      <text x="93" y="627" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">≤ 1,000 rows</text>
+    </g>
+    <g id="system-1">
+      <rect x="236" y="483" width="20" height="17" rx="2" fill="#fbd6ba" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="260" y="483" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <rect x="284" y="483" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="308" y="483" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="236" y="504" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="260" y="504" width="20" height="17" rx="2" fill="#fbd6ba" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="284" y="504" width="20" height="17" rx="2" fill="#fbd6ba" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="308" y="504" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <rect x="236" y="525" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <rect x="260" y="525" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="284" y="525" width="20" height="17" rx="2" fill="#fbd6ba" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="308" y="525" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="236" y="546" width="20" height="17" rx="2" fill="#fbd6ba" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="260" y="546" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="284" y="546" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <rect x="308" y="546" width="20" height="17" rx="2" fill="#fbd6ba" stroke="#d4a787" stroke-width="1.6" />
+      <text x="282" y="601" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">System-1 scorer</text>
+      <text x="282" y="627" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Column scores</text>
+    </g>
+    <g id="assignment">
+      <rect x="428" y="483" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="452" y="483" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <path d="M456 491 l4 4 8 -9" stroke="#582d1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="476" y="483" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="500" y="483" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="428" y="504" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="452" y="504" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="476" y="504" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="500" y="504" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <path d="M504 512 l4 4 8 -9" stroke="#582d1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="428" y="525" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <path d="M432 533 l4 4 8 -9" stroke="#582d1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="452" y="525" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="476" y="525" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="500" y="525" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="428" y="546" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="452" y="546" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <rect x="476" y="546" width="20" height="17" rx="2" fill="#ed935c" stroke="#bd683a" stroke-width="1.6" />
+      <path d="M480 554 l4 4 8 -9" stroke="#582d1e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <rect x="500" y="546" width="20" height="17" rx="2" fill="#fffdfa" stroke="#d4a787" stroke-width="1.6" />
+      <text x="475" y="601" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">Hungarian solver</text>
+      <text x="475" y="627" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Pairwise checks</text>
+    </g>
+    <path d="M154 524 H231" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+    <path d="M337 524 H418" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+    <g id="escalation">
+      <path d="M474 641V668H160Q140 668 140 688V722" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+      <circle cx="474" cy="668" r="5" fill="#bd683a" stroke="none" stroke-width="2" />
+      <path d="M474 668V724" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+      <text x="251" y="699" text-anchor="middle" fill="#a44e24" font-size="21" font-weight="bold" class="label">Direct review</text>
+      <rect x="314" y="728" width="235" height="104" rx="12" fill="#ffdfc7" stroke="#bd683a" stroke-width="2" />
+      <text x="431" y="759" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">System-2 LLM</text>
+      <text x="431" y="786" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Low confidence,</text>
+      <text x="431" y="811" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">small margin or conflict</text>
+      <path d="M312 780H267" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+    </g>
+    <g id="mapping-review">
+      <rect x="35" y="725" width="230" height="110" rx="15" fill="#fff0b7" stroke="#be9132" stroke-width="2" />
+      <g transform="translate(79 779) scale(1.08)">
+        <circle cx="0" cy="-11" r="10" fill="#fff8d9" stroke="#885d0b" stroke-width="2.7" />
+        <path d="M-19 18 V13 Q-19 2 -7 2 H7 Q19 2 19 13 V18 Z" stroke="#885d0b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="#f6c858" />
+        <circle cx="16" cy="14" r="10" fill="#ffffff" stroke="#885d0b" stroke-width="2.4" />
+        <path d="M11 14 l4 4 6 -8" stroke="#885d0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      </g>
+      <text x="180" y="761" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">Human</text>
+      <text x="180" y="788" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">mapping</text>
+      <text x="180" y="815" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">review</text>
+      <path d="M149 837V875" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+    </g>
+    <g id="sql-compiler">
+      <rect x="34" y="879" width="220" height="83" rx="8" fill="#ffe1cb" stroke="#bd683a" stroke-width="2" />
+      <path d="M61 905l-13 15 13 15 M91 905l13 15 -13 15 M82 900l-12 40" stroke="#a44e24" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="176" y="914" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">Safe SQL</text>
+      <text x="176" y="941" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">compiler</text>
+      <path d="M256 920H307" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+      <rect x="310" y="879" width="217" height="83" rx="8" fill="#fffdf9" stroke="#bd683a" stroke-width="2" />
+      <text x="418" y="914" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">Isolated dry run</text>
+      <text x="418" y="941" text-anchor="middle" fill="#202f40" font-size="21" font-weight="normal" class="label">pg_temp</text>
+    </g>
+  </g>
+  <g id="correction-agent">
+    <text x="922" y="448" text-anchor="middle" fill="#614395" font-size="30" font-weight="bold" class="heading">(c)  Hardened correction agent</text>
+    <g id="deterministic-fixers">
+      <path d="M944 482 L1180 472 V654 L944 644 Z" stroke="#7758a7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e9def8" />
+      <text x="1062" y="511" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">19 deterministic</text>
+      <text x="1062" y="536" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">fixers</text>
+      <path d="M963 551H1162" stroke="#c0abdd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <text x="1062" y="578" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Type &amp; conflict checks</text>
+      <text x="1062" y="604" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Snapshots of both</text>
+      <text x="1062" y="629" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">duplicate rows</text>
+      <path d="M942 552H908" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+    </g>
+    <g id="proposal-preview">
+      <rect x="688" y="472" width="218" height="182" rx="9" fill="#ffffff" stroke="#7758a7" stroke-width="2" />
+      <rect x="689" y="473" width="216" height="37" rx="8" fill="#e7dafa" stroke="none" stroke-width="2" />
+      <text x="797" y="500" text-anchor="middle" fill="#202f40" font-size="25" font-weight="bold" class="heading">Proposals</text>
+      <text x="797" y="535" text-anchor="middle" fill="#344961" font-size="20" font-weight="normal" class="label">Pending each run</text>
+      <text x="797" y="562" text-anchor="middle" fill="#202f40" font-size="20" font-weight="bold" class="label">Range (low, high)</text>
+      <text x="738" y="591" text-anchor="middle" fill="#614395" font-size="19" font-weight="bold" class="label">Before</text>
+      <text x="855" y="591" text-anchor="middle" fill="#614395" font-size="19" font-weight="bold" class="label">After</text>
+      <rect x="698" y="599" width="82" height="42" rx="5" fill="#fce4d9" stroke="none" stroke-width="2" />
+      <rect x="814" y="599" width="82" height="42" rx="5" fill="#d1f1e9" stroke="none" stroke-width="2" />
+      <text x="739" y="627" text-anchor="middle" fill="#202f40" font-size="22" font-weight="bold" class="label">80, 20</text>
+      <text x="855" y="627" text-anchor="middle" fill="#202f40" font-size="22" font-weight="bold" class="label">20, 80</text>
+      <path d="M784 620H810" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+      <path d="M797 656V687" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+    </g>
+    <g id="correction-review">
+      <rect x="688" y="690" width="488" height="110" rx="14" fill="#fff0b7" stroke="#be9132" stroke-width="2" />
+      <g transform="translate(725 743) scale(1.05)">
+        <circle cx="0" cy="-11" r="10" fill="#fff8d9" stroke="#885d0b" stroke-width="2.7" />
+        <path d="M-19 18 V13 Q-19 2 -7 2 H7 Q19 2 19 13 V18 Z" stroke="#885d0b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="#f6c858" />
+        <circle cx="16" cy="14" r="10" fill="#ffffff" stroke="#885d0b" stroke-width="2.4" />
+        <path d="M11 14 l4 4 6 -8" stroke="#885d0b" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      </g>
+      <text x="816" y="733" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">Human</text>
+      <text x="816" y="762" text-anchor="middle" fill="#202f40" font-size="24" font-weight="bold" class="heading">decision</text>
+      <path d="M882 743H898V719Q898 711 906 711H917 M898 743V767Q898 775 906 775H917 M898 743H917" stroke="#885d0b" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="898" cy="743" r="3.5" fill="#885d0b" stroke="none" stroke-width="2" />
+      <text x="949" y="718" text-anchor="start" fill="#202f40" font-size="20" font-weight="bold" class="label">Approve</text>
+      <text x="949" y="750" text-anchor="start" fill="#202f40" font-size="20" font-weight="normal" class="label">Reject</text>
+      <text x="949" y="782" text-anchor="start" fill="#202f40" font-size="20" font-weight="normal" class="label">Accept risk with reason</text>
+      <path d="M922 710l6 6 11 -13 M924 736l13 13 M937 736l-13 13" stroke="#885d0b" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+      <circle cx="930" cy="774" r="9" fill="none" stroke="#885d0b" stroke-width="2" />
+      <text x="930" y="780" text-anchor="middle" fill="#885d0b" font-size="17" font-weight="bold" class="label">!</text>
+      <path d="M792 802V845" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+      <text x="810" y="830" text-anchor="start" fill="#614395" font-size="20" font-weight="bold" class="label">Approved changes only</text>
+    </g>
+    <g id="execution">
+      <rect x="687" y="848" width="260" height="122" rx="10" fill="#e8dcfa" stroke="#7758a7" stroke-width="2" />
+      <text x="817" y="877" text-anchor="middle" fill="#202f40" font-size="25" font-weight="bold" class="heading">Atomic executor</text>
+      <text x="817" y="905" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">REVIEW_LOCK</text>
+      <text x="817" y="931" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Value / snapshot guard</text>
+      <text x="817" y="956" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">Safe rollback</text>
+      <path d="M949 909H988" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+    </g>
+    <g id="audit-ledger">
+      <path d="M991 850 H1154 L1179 875 V967 H991Z" stroke="#7758a7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#ffffff" />
+      <path d="M1154 850 V875H1179" stroke="#7758a7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="#e8dcfa" />
+      <text x="1083" y="889" text-anchor="middle" fill="#202f40" font-size="23" font-weight="bold" class="heading">Append-only</text>
+      <text x="1083" y="916" text-anchor="middle" fill="#202f40" font-size="23" font-weight="bold" class="heading">audit ledger</text>
+      <text x="1083" y="949" text-anchor="middle" fill="#202f40" font-size="20" font-weight="normal" class="label">cdm_correction</text>
+    </g>
+  </g>
+  <g id="durable-gold-gate">
+    <text x="1402" y="448" text-anchor="middle" fill="#11695e" font-size="29" font-weight="bold" class="heading">(d)  Durable Gold gate</text>
+    <rect x="1238" y="482" width="332" height="487" rx="12" fill="#fcfffe" stroke="#258474" stroke-width="2.2" />
+    <path d="M1284 519V511A11 11 0 0 1 1306 511V519" stroke="#11695e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <rect x="1278" y="518" width="34" height="24" rx="4" fill="#b2eadc" stroke="#11695e" stroke-width="2" />
+    <circle cx="1295" cy="529" r="3.6" fill="#11695e" stroke="none" stroke-width="2" />
+    <path d="M1295 529V535" stroke="#11695e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <text x="1425" y="534" text-anchor="middle" fill="#11695e" font-size="26" font-weight="bold" class="heading">PostgreSQL 16</text>
+    <path d="M1257 557H1551 M1257 706H1551 M1257 837H1551" stroke="#b6dacc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+    <circle cx="1271" cy="587" r="17" fill="#c3eddf" stroke="#258474" stroke-width="1.7" />
+    <text x="1271" y="594" text-anchor="middle" fill="#11695e" font-size="21" font-weight="bold" class="label">1</text>
+    <text x="1300" y="595" text-anchor="start" fill="#202f40" font-size="24" font-weight="bold" class="heading">Current DQ run</text>
+    <circle cx="1271" cy="738" r="17" fill="#c3eddf" stroke="#258474" stroke-width="1.7" />
+    <text x="1271" y="745" text-anchor="middle" fill="#11695e" font-size="21" font-weight="bold" class="label">2</text>
+    <text x="1300" y="746" text-anchor="start" fill="#202f40" font-size="24" font-weight="bold" class="heading">No run-wide error</text>
+    <circle cx="1271" cy="869" r="17" fill="#c3eddf" stroke="#258474" stroke-width="1.7" />
+    <text x="1271" y="876" text-anchor="middle" fill="#11695e" font-size="21" font-weight="bold" class="label">3</text>
+    <text x="1300" y="877" text-anchor="start" fill="#202f40" font-size="24" font-weight="bold" class="heading">Patient eligibility</text>
+    <text x="1264" y="628" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">Latest run complete,</text>
+    <text x="1264" y="655" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">matching revision and no</text>
+    <text x="1264" y="682" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">ledger changes since DQ.</text>
+    <text x="1264" y="780" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">No ERROR or CRITICAL</text>
+    <text x="1264" y="807" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">with missing person_id.</text>
+    <text x="1264" y="911" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">Clean share ≥ threshold.</text>
+    <text x="1264" y="938" text-anchor="start" fill="#202f40" font-size="21" font-weight="normal" class="label">At least one eligible patient.</text>
+  </g>
+  <g id="cross-panel-connections">
+    <path d="M304 322V359Q304 368 295 368H102Q93 368 93 377V487" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+    <path d="M529 920H562Q574 920 574 908V321" stroke="#bd683a" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow2)" />
+    <path d="M685 939H644Q634 939 634 929V319" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+    <path d="M685 888H669Q658 888 658 877V381Q658 371 668 371H944Q954 371 954 361V322" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" stroke-dasharray="9 8" />
+    <rect x="677" y="352" width="254" height="37" rx="4" fill="#ffffff" stroke="none" stroke-width="2" />
+    <text x="804" y="378" text-anchor="middle" fill="#614395" font-size="22" font-weight="bold" class="label">Mandatory DQ rerun</text>
+    <path d="M1197 305V356Q1197 367 1186 367H1151Q1140 367 1140 378V472" stroke="#7758a7" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow3)" />
+    <path d="M1296 305V358Q1296 369 1285 369H1267Q1256 369 1256 380V479" stroke="#258474" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow4)" />
+    <path d="M1181 909H1235" stroke="#258474" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow4)" />
+    <path d="M1552 479V376Q1552 366 1542 366H1490Q1480 366 1480 356V322" stroke="#258474" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round" fill="none" marker-end="url(#arrow4)" />
+    <text x="1461" y="365" text-anchor="end" fill="#11695e" font-size="21" font-weight="bold" class="label">Pass</text>
+    <text x="1461" y="390" text-anchor="end" fill="#11695e" font-size="21" font-weight="normal" class="label">Manual release</text>
+  </g>
+</svg>

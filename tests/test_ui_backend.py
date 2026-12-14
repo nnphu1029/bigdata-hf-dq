@@ -58,9 +58,11 @@ class UiBackendPureUnitTests(unittest.TestCase):
         gate, started, fake_engine = threading.Event(), threading.Event(), MagicMock()
 
         def fake_check(engine, run_pipeline_fn, *, report):
+            report("[3/5] Chuẩn hóa đơn vị.")
             started.set()
-            report("step 1")
             gate.wait(timeout=5)
+            report("[5/5] Hoàn tất · 42 nhóm")
+            self.assertEqual(get_job_status()["stage_label"], "Đang tạo đề xuất sửa lỗi...")
             return ({"run_id": "run-test-123", "total_issues": 7}, 3)
 
         with patch("agent.cdm_stub.run_demo_check", side_effect=fake_check), patch("hf_omop_demo.ui_backend.log_event") as mock_log:
@@ -69,9 +71,11 @@ class UiBackendPureUnitTests(unittest.TestCase):
             self.assertFalse(start_dq_check_async(fake_engine, trigger_source="unit_test"))
             running = get_job_status()
             self.assertEqual((running["state"], running["trigger_source"]), ("running", "unit_test"))
+            self.assertEqual((running["stage_index"], running["stage_total"], running["stage_label"]), (3, 6, "Chuẩn hóa đơn vị."))
             gate.set()
             final = _wait_job_done()
             self.assertEqual((final["state"], final["run_id"], final["proposal_count"]), ("completed", "run-test-123", 3))
+            self.assertEqual(final["stage_index"], 6)
             self.assertIsNone(final["error"])
             self.assertIsNotNone(final["finished_at"])
             self.assertGreaterEqual(mock_log.call_count, 3)
@@ -186,7 +190,8 @@ class UiBackendPostgresTests(unittest.TestCase):
         self.assertEqual(set(ov.keys()), {
             "initialized", "demo_revision", "source_upload", "bronze_rows", "cdm_counts",
             "cdm_total_rows", "latest_harmonization", "runs", "latest_run", "dq_trend",
-            "proposal_counts", "gold_gate", "gold_releases", "rules_changed_since_run", "job_status",
+            "proposal_counts", "gold_gate", "gold_releases", "rules_changed_since_run",
+            "has_post_dq_changes", "pending_bronze_harmonization", "job_status",
         })
         self.assertIsInstance(ov["initialized"], bool)
         self.assertIsInstance(ov["bronze_rows"], int)
@@ -194,9 +199,11 @@ class UiBackendPostgresTests(unittest.TestCase):
         self.assertIsInstance(ov["cdm_total_rows"], int)
         self.assertIsInstance(ov["runs"], pd.DataFrame)
         self.assertEqual(list(ov["dq_trend"].columns), ["run_id", "short_id", "started_at", "duration_s", "total_issues", "open_issues", "clean_people", "total_people", "dq_score_pct"])
-        self.assertEqual(set(ov["proposal_counts"].keys()), {"total", "pending", "approved", "rejected"})
+        self.assertEqual(set(ov["proposal_counts"].keys()), {"total", "pending", "approved", "rejected", "accepted_risk"})
         self.assertIsInstance(ov["gold_releases"], pd.DataFrame)
         self.assertIsInstance(ov["rules_changed_since_run"], bool)
+        self.assertIsInstance(ov["has_post_dq_changes"], bool)
+        self.assertIsInstance(ov["pending_bronze_harmonization"], bool)
         self.assertIsInstance(ov["job_status"], dict)
 
 

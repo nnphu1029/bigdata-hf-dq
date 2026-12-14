@@ -19,5 +19,5 @@ def safe_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
     try:
         with database_engine().connect() as conn:
             return pd.read_sql_query(text(sql), conn, params=params)
-    except SQLAlchemyError:
+    except (SQLAlchemyError, pd.errors.DatabaseError):
         return None
