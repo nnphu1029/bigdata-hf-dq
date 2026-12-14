@@ -16,7 +16,7 @@ ROOT = SOURCE_ROOT.parent
 load_dotenv(ROOT / ".env")
 
 
-def get_engine() -> Engine:
+def get_engine(database: str | None = None) -> Engine:
     """Create a pooled PostgreSQL engine from environment configuration."""
     url = URL.create(
         drivername="postgresql+psycopg2",
@@ -24,7 +24,7 @@ def get_engine() -> Engine:
         password=os.getenv("POSTGRES_PASSWORD", "hf_password"),
         host=os.getenv("POSTGRES_HOST", "127.0.0.1"),
         port=int(os.getenv("POSTGRES_PORT", "5432")),
-        database=os.getenv("POSTGRES_DB", "hfregistry"),
+        database=database or os.getenv("POSTGRES_DB", "hfregistry"),
         query={"application_name": "hf_omop_dq_pipeline"},
     )
     return create_engine(

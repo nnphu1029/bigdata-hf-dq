@@ -15,6 +15,8 @@ Dữ liệu demo hoàn toàn giả lập. Xem [pipeline phát hiện](docs/pipel
 
 ## 2. Build và khởi động bản demo local
 
+Để chạy bản demo một cổng Streamlit trên máy ảo cloud, xem [hướng dẫn triển khai bằng Docker Compose](docs/DEPLOY_VM_VI.md).
+
 Lệnh `pip install -e .` build và cài package Python ở chế độ editable từ `pyproject.toml`. Streamlit chạy bằng Python trên máy. Compose khởi động PostgreSQL từ image `postgres:16`.
 
 Nếu cập nhật từ bản cũ, chạy lại `pip install -e .` trong môi trường ảo để Python nhận cấu trúc `src/`, rồi khởi động Streamlit theo đường dẫn mới bên dưới.
@@ -94,6 +96,8 @@ Các tham số cho demo OMOP:
 - Chu kỳ đo và ngưỡng Gold chỉnh trong **Cài đặt làm mới**. Agent stub dùng mẫu cố định và không cần khóa API.
 
 ## 4. Chạy demo trên Streamlit
+
+Để nhận file riêng từ ba bệnh viện, chạy DQ theo lô và phát hành vào một bộ Gold chung, xem [chế độ nhiều bệnh viện](docs/MULTI_HOSPITAL_GOLD_VI.md).
 
 Khởi chạy giao diện duy nhất bằng `streamlit run src/apps/review_app.py` (hoặc `python -m streamlit run src/apps/review_app.py`).
 

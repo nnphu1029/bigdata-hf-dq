@@ -15,9 +15,9 @@ def database_engine() -> Engine:
     return get_engine()
 
 
-def safe_query(sql: str, params: dict | None = None) -> pd.DataFrame | None:
+def safe_query(sql: str, params: dict | None = None, *, engine: Engine | None = None) -> pd.DataFrame | None:
     try:
-        with database_engine().connect() as conn:
+        with (engine or database_engine()).connect() as conn:
             return pd.read_sql_query(text(sql), conn, params=params)
     except (SQLAlchemyError, pd.errors.DatabaseError):
         return None

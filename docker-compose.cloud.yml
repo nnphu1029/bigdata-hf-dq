@@ -1,0 +1,56 @@
+name: hf-dq-cloud
+
+x-runtime: &runtime
+  image: hf-dq-vm:local
+  build: .
+  restart: unless-stopped
+  env_file:
+    - ${HF_ENV_FILE:-.env}
+  environment:
+    POSTGRES_USER: ${POSTGRES_USER:-hf}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the deployment env file}
+    POSTGRES_DB: ${POSTGRES_DB:-hfregistry}
+    POSTGRES_HOST: postgres
+    POSTGRES_PORT: "5432"
+    HF_REGISTRY_MODE: ${HF_REGISTRY_MODE:-0}
+    HF_SUBMISSION_HOSPITAL: ""
+  depends_on:
+    postgres:
+      condition: service_healthy
+  volumes:
+    - runoutputs:/app/outputs/runs
+
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-hf}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in the deployment env file}
+      POSTGRES_DB: ${POSTGRES_DB:-hfregistry}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -h 127.0.0.1 -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  app:
+    <<: *runtime
+    ports:
+      - "${HF_WEB_BIND:-127.0.0.1}:${HF_WEB_PORT:-8501}:8080"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/_stcore/health', timeout=3).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  worker:
+    <<: *runtime
+    command: ["python", "-m", "hf_omop_demo.registry_batches"]
+
+volumes:
+  pgdata:
+  runoutputs:
