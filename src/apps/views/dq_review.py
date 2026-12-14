@@ -172,8 +172,12 @@ def _review_banner(engine: Engine, run_id: str, props: pd.DataFrame, overview: d
             st.rerun()
 
 
+def load_review_proposals(engine: Engine, run_id: str) -> pd.DataFrame | None:
+    return safe_query(_PROPOSAL_SQL, {"run_id": run_id}, engine=engine)
+
+
 def render_review_summary(engine: Engine, run_id: str, overview: dict[str, Any], *, compact: bool) -> pd.DataFrame | None:
-    props = safe_query(_PROPOSAL_SQL, {"run_id": run_id})
+    props = load_review_proposals(engine, run_id)
     if props is None:
         st.error("Không thể đọc đề xuất của lần kiểm tra này.")
         return None

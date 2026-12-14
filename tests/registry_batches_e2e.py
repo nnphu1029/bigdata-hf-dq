@@ -1,0 +1,66 @@
+"""Run against an isolated PostgreSQL server with CREATE DATABASE permission."""
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+from sqlalchemy import text
+from streamlit.testing.v1 import AppTest
+
+from agent.harmonizer.models import MappingSpec
+from generator.single_source import build_single_source_dataset
+from hf_omop_demo.db import get_engine
+from hf_omop_demo.registry_batches import (
+    approve_mapping, initialize, list_batches, list_releases, process_next, release, requeue, submit,
+)
+
+APP_PATH = Path(__file__).resolve().parents[1] / "src" / "apps" / "review_app.py"
+
+
+def main():
+    engine = get_engine()
+    initialize(engine)
+    assert not list_batches(engine), "Use an empty, isolated database."
+    data = build_single_source_dataset(n=300, seed=42, preset="unseen_vn_abbrev")
+    payload = data["df"].to_csv(index=False).encode()
+    a = submit(engine, "A", "a.csv", payload)
+    b = submit(engine, "B", "bad.csv", b"only_a_header")
+    c = submit(engine, "C", "c.csv", payload)
+    with ThreadPoolExecutor(max_workers=3) as pool:
+        assert all(pool.map(lambda _: process_next(engine), range(3)))
+    batches = {row["batch_id"]: row for row in list_batches(engine)}
+    assert [batches[key]["state"] for key in (a, b, c)] == ["mapping", "failed_prepare", "mapping"]
+    assert len(list_batches(engine, hospital="B")) == 1
+    for key in (a, c):
+        approve_mapping(engine, key, MappingSpec.model_validate_json(batches[key]["mapping_json"]), "reviewer")
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert all(pool.map(lambda _: process_next(engine), range(2)))
+    assert {row["state"] for row in list_batches(engine) if row["batch_id"] in (a, c)} == {"review"}
+    requeue(engine, a)
+    assert process_next(engine)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        published = list(pool.map(lambda key: release(engine, key, 0), (a, c)))
+    assert all(published)
+    assert release(engine, a, 0) == published[0]
+    releases = list_releases(engine)
+    assert len(releases) == 2 and {row["hospital"] for row in releases} == {"A", "C"}
+    with engine.connect() as conn:
+        assert conn.execute(text("SELECT count(*) FROM registry_gold.omop_person")).scalar_one() == sum(published)
+        assert conn.execute(text("""
+            SELECT count(*) FROM registry_gold.omop_measurement m
+            JOIN registry_gold.omop_person p USING (person_id)
+            WHERE p.batch_id <> m.batch_id
+        """)).scalar_one() == 0
+    with patch.dict("os.environ", {"HF_REGISTRY_MODE": "1", "HF_SUBMISSION_HOSPITAL": ""}):
+        operator = AppTest.from_file(str(APP_PATH)).run()
+        assert not operator.exception and not operator.error
+        assert any("Gold chung" in heading.value for heading in operator.subheader)
+    with patch.dict("os.environ", {"HF_REGISTRY_MODE": "1", "HF_SUBMISSION_HOSPITAL": "B"}):
+        hospital = AppTest.from_file(str(APP_PATH)).run()
+        assert not hospital.exception and not hospital.error
+        assert list(hospital.dataframe[0].value["Bệnh viện"]) == ["B"]
+        assert not hospital.subheader
+    print("PASS: isolated batches, independent failures, DQ recheck and shared Gold.")
+
+
+if __name__ == "__main__":
+    main()

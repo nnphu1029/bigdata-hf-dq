@@ -97,6 +97,8 @@ Các tham số cho demo OMOP:
 
 ## 4. Chạy demo trên Streamlit
 
+Để nhận file riêng từ ba bệnh viện, chạy DQ theo lô và phát hành vào một bộ Gold chung, xem [chế độ nhiều bệnh viện](docs/MULTI_HOSPITAL_GOLD_VI.md).
+
 Khởi chạy giao diện duy nhất bằng `streamlit run src/apps/review_app.py` (hoặc `python -m streamlit run src/apps/review_app.py`).
 
 Thanh điều hướng bên trái có thể thu gọn và gồm 4 trang theo thứ tự nghiệp vụ.

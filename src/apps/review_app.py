@@ -1,6 +1,7 @@
 """Streamlit entrypoint for the HF OMOP Data Quality 4-page application."""
 from __future__ import annotations
 
+import os
 import pathlib
 import sys
 
@@ -26,6 +27,12 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 inject_styles()
+
+if os.getenv("HF_REGISTRY_MODE") == "1":
+    from apps.views.registry_batches import render_registry_batches
+
+    render_registry_batches()
+    st.stop()
 
 
 def _render_sidebar_footer() -> None:
