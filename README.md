@@ -8,6 +8,8 @@ Dữ liệu demo hoàn toàn giả lập. Xem [pipeline phát hiện](docs/pipel
 
 **Màn hình chính** mở trang Nạp & Harmonize với thanh điều hướng bên trái. Luồng tạo dữ liệu và kiểm tra OMOP, cùng luồng Bronze → Gold, có mã nguồn trong repo. PostgreSQL có thể chạy bằng container PostgreSQL 16 trong Compose hoặc trên máy chủ được cấu hình qua `.env`.
 
+Để chạy bản demo trên Cloud Run với Cloud SQL PostgreSQL, xem [hướng dẫn triển khai Google Cloud](docs/DEPLOY_GCP_VI.md).
+
 ## 1. Yêu cầu
 - PostgreSQL 16. Nếu dùng container, cài Docker Desktop hoặc Docker Engine + Compose.
 - Python 3.10 trở lên (Python 3.11 đã dùng để kiểm thử)
