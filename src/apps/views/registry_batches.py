@@ -12,6 +12,7 @@ from agent.harmonizer.sql_compiler import dry_run_preview
 from apps.components.db import database_engine
 from apps.components.state import DEFAULT_GOLD_THRESHOLD
 from apps.views.dq_review import load_review_proposals, render_dq_review_tab
+from generator.single_source import SCHEMA_PRESETS, build_single_source_dataset
 from hf_omop_demo.gold import assess
 from hf_omop_demo.registry_batches import (
     HOSPITALS, approve_mapping, batch_engine, initialize, list_batches, list_releases, release,
@@ -26,11 +27,30 @@ _STATE = {
 
 
 def _submit(engine, hospital: str | None) -> None:
-    with st.form("registry_submission", clear_on_submit=True):
-        chosen = hospital or st.selectbox("Bệnh viện", HOSPITALS)
+    chosen = hospital or st.selectbox("Bệnh viện", HOSPITALS)
+    upload_tab, synthetic_tab = st.tabs(["Gửi file", "Sinh dữ liệu giả lập"])
+    with upload_tab, st.form("registry_submission", clear_on_submit=True):
         upload = st.file_uploader("File nguồn", type=["csv", "jsonl", "ndjson"])
-        if st.form_submit_button("Gửi lô") and upload is not None:
-            st.session_state["registry_receipt"] = submit(engine, chosen, upload.name, upload.getvalue())
+        if st.form_submit_button("Gửi lô"):
+            if upload is None:
+                st.warning("Chọn một file nguồn.")
+            else:
+                st.session_state["registry_receipt"] = submit(engine, chosen, upload.name, upload.getvalue())
+    with synthetic_tab, st.form("registry_generate"):
+        preset = st.selectbox(
+            "Cấu trúc dữ liệu", list(SCHEMA_PRESETS),
+            format_func=lambda key: SCHEMA_PRESETS[key]["label"],
+        )
+        count = st.number_input("Số dòng gốc", min_value=100, max_value=200_000, value=1_000,
+                                step=100, key="registry_synthetic_size")
+        seed = st.number_input("Seed", min_value=0, max_value=2**31 - 1, value=42)
+        inject = st.checkbox("Tiêm lỗi giả lập", value=True,
+                             help="Lỗi trùng lặp có thể làm số dòng Bronze lớn hơn số dòng gốc.")
+        if st.form_submit_button("Sinh và gửi lô"):
+            data = build_single_source_dataset(n=count, seed=seed, rates=None if inject else {}, preset=preset)
+            payload = data["df"].to_csv(index=False).encode("utf-8")
+            filename = f"synth_{preset}_{count}_seed{seed}.csv"
+            st.session_state["registry_receipt"] = submit(engine, chosen, filename, payload)
     if receipt := st.session_state.get("registry_receipt"):
         st.success(f"Đã nhận lô {receipt}.")
 

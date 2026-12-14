@@ -29,7 +29,7 @@ Tương tự, dùng `B` và `C` ở hai cổng khác. Chế độ theo bệnh vi
 
 ## Nạp, kiểm tra và phát hành
 
-1. Bệnh viện gửi CSV hoặc JSONL và nhận mã lô. File gốc lưu trong `registry.batch`. Worker lấy từng lô bằng khóa PostgreSQL và tạo database xử lý riêng cho lô đó.
+1. Bệnh viện gửi CSV/JSONL hoặc chọn **Sinh dữ liệu giả lập** và nhận mã lô. File nguồn lưu trong `registry.batch`. Worker lấy từng lô bằng khóa PostgreSQL và tạo database xử lý riêng cho lô đó. Tắt **Tiêm lỗi giả lập** nếu muốn số dòng Bronze bằng đúng số dòng đã chọn.
 2. Quản trị viên cập nhật trạng thái, chọn lô, kiểm tra hoặc chỉnh ánh xạ, chạy thử rồi xác nhận. Worker chạy DQ. Một lô chờ duyệt vẫn để worker xử lý các lô khác.
 3. Quản trị viên duyệt đề xuất. Sau khi sửa hoặc hoàn tác, đưa lô vào hàng đợi DQ lần nữa. Khi đạt ngưỡng, chọn **Phát hành vào Gold chung**.
 4. `registry_gold.release` lưu lịch sử theo lô. Bốn bảng `registry_gold.omop_*` lưu dữ liệu đã phát hành, có mã bệnh viện, mã lô và ID dòng nguồn. ID người bệnh và ID sự kiện ở Gold là ID chung do PostgreSQL cấp. Phát hành lại cùng một lô trả về kết quả đã có.

@@ -60,7 +60,7 @@ def main():
         assert any("Gold chung" in heading.value for heading in operator.subheader)
         operator.selectbox(key="registry_hospital_filter").select("A").run()
         assert list(operator.dataframe[0].value["Dòng Bronze"]) == [100]
-        operator.checkbox[0].check().run()
+        operator.checkbox(key=f"bronze_rows_{a}").check().run()
         assert len(operator.dataframe[1].value) == 25
         assert not operator.exception and not operator.error
     with patch.dict("os.environ", {"HF_REGISTRY_MODE": "1", "HF_SUBMISSION_HOSPITAL": "B"}):
@@ -68,6 +68,19 @@ def main():
         assert not hospital.exception and not hospital.error
         assert list(hospital.dataframe[0].value["Bệnh viện"]) == ["B"]
         assert not hospital.subheader
+    generated = {}
+    for source, count in (("A", 2000), ("B", 3000)):
+        with patch.dict("os.environ", {"HF_REGISTRY_MODE": "1", "HF_SUBMISSION_HOSPITAL": source}):
+            view = AppTest.from_file(str(APP_PATH), default_timeout=15).run()
+            view.number_input(key="registry_synthetic_size").set_value(count)
+            next(button for button in view.button if button.label == "Sinh và gửi lô").click().run()
+            assert not view.exception and not view.error
+            generated[source] = view.session_state["registry_receipt"]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        assert all(pool.map(lambda _: process_next(engine), range(2)))
+    batches = {row["batch_id"]: row for row in list_batches(engine)}
+    assert batches[generated["A"]]["bronze_rows"] == 2020
+    assert batches[generated["B"]]["bronze_rows"] == 3030
     print("PASS: isolated batches, independent failures, DQ recheck and shared Gold.")
 
 
