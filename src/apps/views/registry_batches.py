@@ -103,6 +103,18 @@ def _review(engine, batch, isolated) -> None:
         st.rerun()
 
 
+def _bronze_preview(batch: dict) -> None:
+    count = batch["bronze_rows"]
+    if count is None:
+        st.caption("Chưa có số dòng Bronze cho lô này.")
+        return
+    st.metric("Dòng Bronze của lô", f"{count:,}")
+    if st.checkbox("Xem tối đa 25 dòng Bronze", key=f"bronze_rows_{batch['batch_id']}"):
+        with batch_engine(batch["batch_id"]) as isolated, isolated.connect() as conn:
+            rows = pd.read_sql_query("SELECT * FROM bronze.raw_source LIMIT 25", conn)
+        st.dataframe(rows, hide_index=True)
+
+
 def render_registry_batches() -> None:
     hospital = os.getenv("HF_SUBMISSION_HOSPITAL") or None
     if hospital and hospital not in HOSPITALS:
@@ -114,21 +126,25 @@ def render_registry_batches() -> None:
         initialize(engine)
         _submit(engine, hospital)
         st.button("Cập nhật trạng thái")
-        batches = list_batches(engine, hospital)
+        hospital_filter = hospital or st.selectbox(
+            "Lọc theo bệnh viện", ["Tất cả", *HOSPITALS], key="registry_hospital_filter",
+        )
+        batches = list_batches(engine, None if hospital_filter == "Tất cả" else hospital_filter)
         if batches:
             st.dataframe([{"Lô": b["batch_id"], "Bệnh viện": b["hospital"], "Tệp": b["filename"],
-                           "Trạng thái": _STATE[b["state"]]} for b in batches], hide_index=True)
-        if hospital:
-            return
-        if batches:
+                           "Dòng Bronze": b["bronze_rows"], "Trạng thái": _STATE[b["state"]]} for b in batches],
+                         hide_index=True, column_config={"Dòng Bronze": st.column_config.NumberColumn(format="%d")})
             by_id = {b["batch_id"]: b for b in batches}
-            batch_id = st.selectbox("Lô cần xử lý", list(by_id),
+            batch_id = st.selectbox("Chọn lô", list(by_id),
                                     format_func=lambda key: f"{by_id[key]['hospital']} · {by_id[key]['filename']} · {key[:8]}")
+            batch = by_id[batch_id]
+            _bronze_preview(batch)
+            if hospital:
+                return
             if st.session_state.get("registry_selected_batch") != batch_id:
                 for key in ("review_status", "review_kind", "review_choice", "review_feedback"):
                     st.session_state.pop(key, None)
                 st.session_state["registry_selected_batch"] = batch_id
-            batch = by_id[batch_id]
             if batch["error"]:
                 st.warning(batch["error"])
                 if st.button("Đưa lô vào hàng đợi lại"):
@@ -140,6 +156,8 @@ def render_registry_batches() -> None:
                         _mapping(engine, batch, isolated)
                     else:
                         _review(engine, batch, isolated)
+        if hospital:
+            return
         st.subheader("Các lô đã vào Gold chung")
         if releases := list_releases(engine):
             st.dataframe(releases, hide_index=True)

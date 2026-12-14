@@ -36,4 +36,11 @@ Tương tự, dùng `B` và `C` ở hai cổng khác. Chế độ theo bệnh vi
 
 Gold cộng dồn các lô đã phát hành. Danh tính trong bản demo được giữ theo lô. Đối chiếu cùng một người qua nhiều lần gửi hoặc nhiều bệnh viện cần một quy trình định danh riêng. Bản thử nghiệm giữ lại database xử lý và file gốc từng lô để xem lịch sử.
 
+Trang quản trị cho phép lọc theo bệnh viện, xem số dòng Bronze từng lô và mở mẫu tối đa 25 dòng của lô đang chọn. Để chỉ xem trạng thái và số dòng trong terminal, dùng `--list`. Có thể thêm `--hospital` để lọc từng nguồn.
+
+```powershell
+.\.venv\Scripts\python.exe -m hf_omop_demo.registry_batches --list --hospital A
+.\.venv\Scripts\python.exe -m hf_omop_demo.registry_batches --list --hospital B
+```
+
 Để kiểm tra tích hợp, dùng một máy chủ PostgreSQL thử nghiệm riêng với database trung tâm trống rồi chạy `python tests/registry_batches_e2e.py`.

@@ -20,15 +20,16 @@ def main():
     engine = get_engine()
     initialize(engine)
     assert not list_batches(engine), "Use an empty, isolated database."
-    data = build_single_source_dataset(n=300, seed=42, preset="unseen_vn_abbrev")
-    payload = data["df"].to_csv(index=False).encode()
-    a = submit(engine, "A", "a.csv", payload)
+    data_a = build_single_source_dataset(n=100, seed=42, rates={}, preset="vn_hospital")["df"]
+    data_c = build_single_source_dataset(n=200, seed=43, rates={}, preset="unseen_vn_abbrev")["df"]
+    a = submit(engine, "A", "a.csv", data_a.to_csv(index=False).encode())
     b = submit(engine, "B", "bad.csv", b"only_a_header")
-    c = submit(engine, "C", "c.csv", payload)
+    c = submit(engine, "C", "c.csv", data_c.to_csv(index=False).encode())
     with ThreadPoolExecutor(max_workers=3) as pool:
         assert all(pool.map(lambda _: process_next(engine), range(3)))
     batches = {row["batch_id"]: row for row in list_batches(engine)}
     assert [batches[key]["state"] for key in (a, b, c)] == ["mapping", "failed_prepare", "mapping"]
+    assert [batches[key]["bronze_rows"] for key in (a, b, c)] == [100, None, 200]
     assert len(list_batches(engine, hospital="B")) == 1
     for key in (a, c):
         approve_mapping(engine, key, MappingSpec.model_validate_json(batches[key]["mapping_json"]), "reviewer")
@@ -43,6 +44,9 @@ def main():
     assert release(engine, a, 0) == published[0]
     releases = list_releases(engine)
     assert len(releases) == 2 and {row["hospital"] for row in releases} == {"A", "C"}
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE registry.batch SET bronze_rows = NULL WHERE batch_id = :id"), {"id": a})
+    assert list_batches(engine, hospital="A")[0]["bronze_rows"] == 100
     with engine.connect() as conn:
         assert conn.execute(text("SELECT count(*) FROM registry_gold.omop_person")).scalar_one() == sum(published)
         assert conn.execute(text("""
@@ -54,6 +58,11 @@ def main():
         operator = AppTest.from_file(str(APP_PATH)).run()
         assert not operator.exception and not operator.error
         assert any("Gold chung" in heading.value for heading in operator.subheader)
+        operator.selectbox(key="registry_hospital_filter").select("A").run()
+        assert list(operator.dataframe[0].value["Dòng Bronze"]) == [100]
+        operator.checkbox[0].check().run()
+        assert len(operator.dataframe[1].value) == 25
+        assert not operator.exception and not operator.error
     with patch.dict("os.environ", {"HF_REGISTRY_MODE": "1", "HF_SUBMISSION_HOSPITAL": "B"}):
         hospital = AppTest.from_file(str(APP_PATH)).run()
         assert not hospital.exception and not hospital.error

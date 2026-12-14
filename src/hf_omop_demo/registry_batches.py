@@ -9,6 +9,7 @@ from pathlib import Path
 from uuid import UUID, uuid4
 
 from sqlalchemy import MetaData, Table, text
+from sqlalchemy.exc import SQLAlchemyError
 
 from agent.cdm_stub import REVIEW_LOCK, run_demo_check
 from agent.harmonizer.models import MappingSpec
@@ -41,10 +42,18 @@ def initialize(engine) -> None:
                 mapping_json text,
                 reviewer text,
                 run_id varchar(36),
+                bronze_rows bigint,
                 error text,
                 submitted_at timestamptz NOT NULL DEFAULT now()
             )
         """)
+        if not conn.exec_driver_sql("""
+            SELECT EXISTS (
+                SELECT 1 FROM information_schema.columns
+                WHERE table_schema = 'registry' AND table_name = 'batch' AND column_name = 'bronze_rows'
+            )
+        """).scalar_one():
+            conn.exec_driver_sql("ALTER TABLE registry.batch ADD COLUMN bronze_rows bigint")
         conn.exec_driver_sql("""
             CREATE INDEX IF NOT EXISTS registry_batch_queue
             ON registry.batch (state, submitted_at, batch_id)
@@ -67,11 +76,15 @@ def submit(engine, hospital: str, filename: str, payload: bytes) -> str:
 
 def list_batches(engine, hospital: str | None = None) -> list[dict]:
     with engine.connect() as conn:
-        return [dict(row) for row in conn.execute(text("""
-            SELECT batch_id, hospital, filename, state, mapping_json, run_id, error, submitted_at
+        batches = [dict(row) for row in conn.execute(text("""
+            SELECT batch_id, hospital, filename, state, mapping_json, run_id, bronze_rows, error, submitted_at
             FROM registry.batch WHERE CAST(:hospital AS text) IS NULL OR hospital = :hospital
             ORDER BY submitted_at DESC, batch_id DESC
         """), {"hospital": hospital}).mappings()]
+    for batch in batches:
+        if batch["bronze_rows"] is None and batch["mapping_json"] is not None:
+            _backfill_bronze_rows(engine, batch)
+    return batches
 
 
 def _database(batch_id: str) -> str:
@@ -87,7 +100,29 @@ def batch_engine(batch_id: str):
         engine.dispose()
 
 
-def _prepare(batch) -> MappingSpec:
+def _backfill_bronze_rows(engine, batch: dict) -> None:
+    """Recover the count for submissions made before the central column existed."""
+    try:
+        with batch_engine(batch["batch_id"]) as isolated, isolated.connect() as conn:
+            count = conn.exec_driver_sql("""
+                SELECT row_count FROM analytics.source_upload
+                ORDER BY uploaded_at DESC, upload_id DESC LIMIT 1
+            """).scalar_one_or_none()
+    except SQLAlchemyError:
+        LOGGER.warning("Could not read Bronze count for batch %s", batch["batch_id"])
+        return
+    if count is not None:
+        with engine.begin() as conn:
+            conn.execute(text("""
+                UPDATE registry.batch SET bronze_rows = :count WHERE batch_id IN (
+                    SELECT batch_id FROM registry.batch WHERE batch_id = :id AND bronze_rows IS NULL
+                    FOR UPDATE SKIP LOCKED
+                )
+            """), {"count": count, "id": batch["batch_id"]})
+        batch["bronze_rows"] = count
+
+
+def _prepare(batch) -> tuple[MappingSpec, int]:
     data = read_uploaded_file(bytes(batch["file_bytes"]), batch["filename"])
     if data.empty:
         raise ValueError("File không có dòng dữ liệu.")
@@ -102,9 +137,10 @@ def _prepare(batch) -> MappingSpec:
         admin.dispose()
     with batch_engine(batch["batch_id"]) as engine:
         execute_sql_file(engine, SOURCE_ROOT / "sql" / "00_schema.sql")
-        load_single_source_dataframe(data, batch["filename"], engine=engine)
+        upload = load_single_source_dataframe(data, batch["filename"], engine=engine)
         profile = profile_bronze_table(engine, source_name=batch["filename"])
-        return create_orchestrator_from_env().propose_mapping(profile, mode="heuristic")
+        spec = create_orchestrator_from_env().propose_mapping(profile, mode="heuristic")
+        return spec, upload["row_count"]
 
 
 def _process_check(conn, batch) -> None:
@@ -136,11 +172,12 @@ def process_next(engine) -> bool:
                     payload = conn.execute(text("""
                         SELECT file_bytes FROM registry.batch WHERE batch_id = :id
                     """), {"id": batch["batch_id"]}).scalar_one()
-                    spec = _prepare({**batch, "file_bytes": payload})
+                    spec, count = _prepare({**batch, "file_bytes": payload})
                     conn.execute(text("""
-                        UPDATE registry.batch SET state = 'mapping', mapping_json = :mapping, error = NULL
+                        UPDATE registry.batch
+                        SET state = 'mapping', mapping_json = :mapping, bronze_rows = :count, error = NULL
                         WHERE batch_id = :id
-                    """), {"id": batch["batch_id"], "mapping": spec.model_dump_json()})
+                    """), {"id": batch["batch_id"], "mapping": spec.model_dump_json(), "count": count})
         except Exception:
             # Driver errors can include patient rows, so keep them out of shared status and logs.
             LOGGER.warning("Batch %s failed during %s", batch["batch_id"], batch["state"])
@@ -306,12 +343,24 @@ def list_releases(engine) -> list[dict]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--once", action="store_true", help="Process at most one queued job.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--once", action="store_true", help="Process at most one queued job.")
+    mode.add_argument("--list", action="store_true", help="Show Bronze row counts by hospital and batch.")
+    parser.add_argument("--hospital", choices=HOSPITALS, help="Filter --list to one hospital.")
     args = parser.parse_args()
+    if args.hospital and not args.list:
+        parser.error("--hospital requires --list")
     logging.basicConfig(level=logging.INFO)
     engine = get_engine()
     initialize(engine)
     try:
+        if args.list:
+            print("hospital\tbatch_id\tbronze_rows\tstate\tfilename")
+            for batch in list_batches(engine, args.hospital):
+                count = batch["bronze_rows"]
+                print(batch["hospital"], batch["batch_id"], count if count is not None else "-",
+                      batch["state"], repr(batch["filename"]), sep="\t")
+            return
         if args.once:
             process_next(engine)
             return
