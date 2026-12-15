@@ -7,11 +7,10 @@ MedHarmoniQ là prototype kiểm soát chất lượng và hài hòa dữ liệu
 ```text
 bigdata-hf-dq/
 ├── README.md                   # Tổng quan, cấu trúc và mục lục tài liệu
-├── README2.md                  # Build, triển khai, cấu hình, vận hành và sử dụng
 ├── Dockerfile                  # Image Python 3.11
 ├── docker-compose.yml          # PostgreSQL local
 ├── docker-compose.cloud.yml    # App + worker + PostgreSQL trên VM
-├── deploy/ansible/             # Playbook và inventory/env mẫu; hướng dẫn ở README2.md
+├── deploy/ansible/             # Playbook và inventory/env mẫu; hướng dẫn bên dưới
 ├── docs/
 │   ├── solution-specification.pdf
 │   ├── deployment-architecture.md
@@ -36,9 +35,32 @@ bigdata-hf-dq/
 
 ## Build, triển khai và sử dụng
 
-- [Hướng dẫn build, triển khai, cấu hình, vận hành và sử dụng](README2.md).
-- [Cloud: triển khai tự động bằng Ansible](README2.md#33-cloud-triển-khai-tự-động-bằng-ansible).
+- [Cài đặt và chạy local](#local).
+- [Triển khai Docker Compose trên VM](#docker-compose-vm).
+- [Cloud: triển khai tự động bằng Ansible](#ansible).
 - [Đặc tả giải pháp](docs/solution-specification.pdf) là tài liệu tham chiếu.
+
+<a id="local"></a>
+### Cài đặt và chạy local
+
+Yêu cầu Python 3.10+ và Docker Compose; Dockerfile dùng Python 3.11, PostgreSQL dùng phiên bản 16. Chạy các lệnh sau từ thư mục gốc dự án trên PowerShell:
+
+```powershell
+python -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe -m pip install -e .
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Trong `.env`, đặt `POSTGRES_HOST=localhost`, `DECISION_BACKEND=heuristic`, `HARMONIZER_MODE=heuristic` và `LLM_BACKEND=none` để chạy không gọi API sau khi cài các thư viện. Sau đó:
+
+```powershell
+docker compose up -d --wait postgres
+.venv/Scripts/python.exe src/scripts/init_database.py
+.venv/Scripts/python.exe -m streamlit run src/apps/review_app.py
+```
+
+Trên Linux/macOS, dùng `python3` và thay `.venv/Scripts/python.exe` bằng `.venv/bin/python`; sao chép `.env.example` thành `.env` nếu chưa có. Mở <http://localhost:8501>, nạp dữ liệu, duyệt mapping và dry-run, import CDM, kiểm tra DQ, duyệt đề xuất sửa rồi chạy lại DQ. Phát hành Gold cần thao tác duyệt rõ ràng. Chỉ khởi tạo database mới; không chạy script seed/reset trên database có dữ liệu cần giữ.
 
 ## Benchmark
 
@@ -59,8 +81,33 @@ báo cáo, đơn vị dữ liệu và đường dẫn kết quả.
 
 ## Triển khai và vận hành
 
-- [Triển khai trên VM bằng Docker Compose](README2.md#32-docker-compose-trên-vm-linux).
+- [Triển khai trên VM bằng Docker Compose](#docker-compose-vm).
 - [Điều kiện sẵn sàng production](docs/production-readiness.md).
+
+<a id="docker-compose-vm"></a>
+### Docker Compose trên VM Linux
+
+Trên VM đã cài Docker Compose, chuẩn bị `.env` từ `.env.example` nếu chưa có. Đặt mật khẩu riêng trong `POSTGRES_PASSWORD` trước khi tạo volume, cùng `HF_WEB_BIND=127.0.0.1`, `HF_WEB_PORT=8501` và các tùy chọn heuristic như hướng dẫn local. Chạy:
+
+```bash
+docker compose -f docker-compose.cloud.yml up -d --build --wait
+docker compose -f docker-compose.cloud.yml logs --tail 100 app worker
+```
+
+Compose chạy app, worker và PostgreSQL. Từ máy cá nhân, mở tunnel `ssh -N -L 8501:127.0.0.1:8501 USER@VM`, rồi truy cập <http://localhost:8501>. Lệnh `docker compose -f docker-compose.cloud.yml down` giữ volume; chỉ thêm `-v` khi chủ động muốn xóa dữ liệu. Xem [kiến trúc triển khai](docs/deployment-architecture.md).
+
+<a id="ansible"></a>
+### Triển khai tự động bằng Ansible
+
+Chạy Ansible từ Linux/WSL để cấu hình VM Ubuntu hiện hữu. Playbook không tạo VM. Cài thư viện trong `deploy/ansible/requirements.txt`, sao chép `inventory.example.ini` thành `inventory.ini` và `runtime.env.example` thành `runtime.env` trong cùng thư mục. Điền địa chỉ VM, tài khoản SSH và mật khẩu PostgreSQL riêng; giữ các giá trị bind/port trong file mẫu.
+
+Từ thư mục gốc dự án, chạy lệnh sau với `COMMIT_SHA` là SHA Git đầy đủ 40 ký tự và `ABSOLUTE_ENV_PATH` là đường dẫn tuyệt đối đến `runtime.env` trên máy chạy Ansible:
+
+```bash
+ansible-playbook -i deploy/ansible/inventory.ini deploy/ansible/deploy.yml --ask-become-pass -e hf_revision=COMMIT_SHA -e hf_env_source=ABSOLUTE_ENV_PATH
+```
+
+Nếu VM chưa có Docker, thêm `-e hf_install_docker=true`. Sau khi triển khai, truy cập ứng dụng qua SSH tunnel như phần Docker Compose.
 
 ## Sơ đồ và hình minh họa
 

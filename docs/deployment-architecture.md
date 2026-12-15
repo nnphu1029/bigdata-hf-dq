@@ -20,6 +20,6 @@ flowchart LR
 
 PostgreSQL không công bố cổng ra host. Bốn trang UI: Nạp & Harmonize, Dashboard, Duyệt & Gold, Benchmark. Worker cần quyền tạo database khi xử lý các lô registry. Gold chỉ được phát hành qua luồng có người duyệt.
 
-Ansible cấu hình VM hiện hữu, checkout source theo commit, build và chạy Compose: [hướng dẫn](../README2.md#33-cloud-triển-khai-tự-động-bằng-ansible). Playbook không tạo VM, không cấu hình DNS/Tailscale và không mở dịch vụ công khai. Mặc định chạy heuristic không gọi API.
+Ansible cấu hình VM hiện hữu, checkout source theo commit, build và chạy Compose: [hướng dẫn](../README.md#ansible). Playbook không tạo VM, không cấu hình DNS/Tailscale và không mở dịch vụ công khai. Mặc định chạy heuristic không gọi API.
 
 4 vCPU/16 GB/60 GB là cấu hình tham chiếu, không bảo đảm chạy hết mọi mức tải. Tải dày có bằng chứng OOM; không nhầm giới hạn container trong benchmark với cấu hình vận hành mặc định.
