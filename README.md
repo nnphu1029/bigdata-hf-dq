@@ -1,29 +1,33 @@
-# Vietnam Heart Failure Registry - Data Quality Agent
+# Vietnam Heart Failure Registry — Data Quality Agent
 
-Hệ thống mô phỏng pipeline kiểm soát chất lượng và hài hòa dữ liệu cho registry suy tim quốc gia
-từ nhiều bệnh viện: sinh dữ liệu giả lập, chuẩn hóa sang OMOP rút gọn, phát hiện lỗi bằng luật và
-Isolation Forest, Agent đề xuất sửa, người duyệt phê duyệt, phát hành dữ liệu tin cậy lên Gold.
+Hệ thống demo kiểm soát chất lượng và hài hòa dữ liệu registry suy tim từ nhiều bệnh viện: nạp dữ liệu nguồn, ánh xạ sang OMOP CDM 5.4 rút gọn, phát hiện lỗi, đề xuất sửa có người duyệt và phát hành dữ liệu đạt điều kiện vào Gold.
 
-Dữ liệu demo hoàn toàn giả lập. Xem [pipeline phát hiện](docs/pipeline.pdf), [tài liệu đặc tả giải pháp](docs/T%C3%A0i%20li%E1%BB%87u%20%C4%91%E1%BA%B7c%20t%E1%BA%A3%20gi%E1%BA%A3i%20ph%C3%A1p.pdf) và [bộ 7 lược đồ chuẩn CNPM (UML 2.5 & Crow's Foot ERD)](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md).
+README này hướng dẫn **build mã nguồn, triển khai hệ thống, cấu hình, vận hành và sử dụng**. Dữ liệu demo hoàn toàn giả lập; phạm vi CDM gồm bốn bảng `person`, `condition_occurrence`, `measurement` và `drug_exposure`.
 
-**Màn hình chính** mở trang Nạp & Harmonize với thanh điều hướng bên trái. Luồng tạo dữ liệu và kiểm tra OMOP, cùng luồng Bronze → Gold, có mã nguồn trong repo. PostgreSQL có thể chạy bằng container PostgreSQL 16 trong Compose hoặc trên máy chủ được cấu hình qua `.env`.
+## 1. Kiến trúc và các cách chạy
 
-Để chạy bản demo trên Cloud Run với Cloud SQL PostgreSQL, xem [hướng dẫn triển khai Google Cloud](docs/DEPLOY_GCP_VI.md).
+Luồng chính: **CSV/JSONL → Bronze → Harmonization + duyệt ánh xạ → CDM → DQ → duyệt/sửa → chạy lại DQ → Gold**.
 
-## 1. Yêu cầu
-- PostgreSQL 16. Nếu dùng container, cài Docker Desktop hoặc Docker Engine + Compose.
-- Python 3.10 trở lên (Python 3.11 đã dùng để kiểm thử)
-- Git
+- **Harmonization Agent**: lập hồ sơ dữ liệu, chấm điểm ánh xạ bằng heuristic hoặc Decision API, giải bài toán gán Hungarian; có thể gọi LLM cho các cột chưa rõ. Người dùng duyệt ánh xạ và dry-run trước khi nạp CDM.
+- **Phát hiện DQ**: 33 luật SQL, chuẩn hóa đơn vị phục vụ phân tích, IQR, PSI và Isolation Forest; lưu kết quả trong schema `analytics`.
+- **Correction Agent**: đề xuất sửa, xem trước Before/After, duyệt và áp dụng có sổ cái `analytics.cdm_correction`, hỗ trợ hoàn tác. LLM mặc định chỉ giải thích.
+- **Gold Gate**: kiểm tra revision, kết quả DQ mới nhất, lỗi chặn và ngưỡng bệnh nhân sạch trước khi phát hành thủ công vào `gold.omop_*`.
+- **Chế độ nhiều bệnh viện**: hàng đợi lô trong database trung tâm, database xử lý riêng từng lô, worker và bộ dữ liệu chung `registry_gold.omop_*`.
 
-## 2. Build và khởi động bản demo local
+| Cách chạy | Thành phần | Phù hợp |
+|---|---|---|
+| Local | Python/Streamlit trên máy, PostgreSQL qua `docker-compose.yml` hoặc máy chủ riêng | Phát triển, chạy demo từng nguồn |
+| Docker trên VM | `docker-compose.cloud.yml`: `app`, `worker`, `postgres` | Triển khai cả hệ thống demo |
+| Registry nhiều bệnh viện | Bật `HF_REGISTRY_MODE=1`, chạy worker | Gửi lô A/B/C, duyệt và phát hành Gold chung |
 
-Lệnh `pip install -e .` build và cài package Python ở chế độ editable từ `pyproject.toml`. Streamlit chạy bằng Python trên máy. Compose khởi động PostgreSQL từ image `postgres:16`.
+## 2. Yêu cầu và build mã nguồn
 
-Nếu cập nhật từ bản cũ, chạy lại `pip install -e .` trong môi trường ảo để Python nhận cấu trúc `src/`, rồi khởi động Streamlit theo đường dẫn mới bên dưới.
+- Git; Python **3.10 trở lên** (Dockerfile dùng Python 3.11).
+- PostgreSQL **16**. Cài Docker Desktop hoặc Docker Engine và Docker Compose v2 nếu dùng container.
+- Kết nối mạng để tải các gói Python và image khi cài/build lần đầu. Demo heuristic không cần API key.
+- Chạy các lệnh trong README từ thư mục gốc repository.
 
-### Windows PowerShell
-
-Khởi động Docker Desktop, rồi chạy từ terminal:
+### 2.1. Cài đặt trên Windows PowerShell
 
 ```powershell
 git clone https://github.com/nnphu1029/bigdata-hf-dq.git
@@ -32,19 +36,12 @@ Copy-Item .env.example .env
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe -m pip install -e .
-docker compose up -d postgres
-docker compose ps
-```
-
-Nếu máy dùng Python Launcher, có thể tạo môi trường bằng `py -3.11 -m venv .venv`. Khi PostgreSQL báo `healthy`, chạy các lệnh sau.
-
-```powershell
 .\.venv\Scripts\python.exe src\scripts\validate_project.py
-.\.venv\Scripts\python.exe src\scripts\init_database.py
-.\.venv\Scripts\python.exe -m streamlit run src\apps\review_app.py
 ```
 
-### Linux/macOS
+Nếu đã có `.env`, giữ cấu hình hiện tại. Có thể dùng `py -3.11 -m venv .venv` để chọn Python 3.11.
+
+### 2.2. Cài đặt trên Linux/macOS
 
 ```bash
 git clone https://github.com/nnphu1029/bigdata-hf-dq.git
@@ -53,191 +50,297 @@ cp .env.example .env
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python -m pip install -e .
-docker compose up -d postgres
-docker compose ps
-```
-
-Khi PostgreSQL báo `healthy`:
-
-```bash
 .venv/bin/python src/scripts/validate_project.py
-.venv/bin/python src/scripts/init_database.py
-.venv/bin/python -m streamlit run src/apps/review_app.py
 ```
 
-Mở [http://localhost:8501](http://localhost:8501). Khi khởi tạo volume lần đầu, PostgreSQL chạy `src/sql/init.sql` để tạo các schema nền. `src/scripts/init_database.py` tạo và kiểm tra các bảng OMOP và bảng theo dõi. Nếu cổng 5432 đã được dùng, đổi `POSTGRES_PORT` trong `.env` trước khi chạy Compose. Dùng `docker compose down` để dừng PostgreSQL và giữ volume dữ liệu.
+`requirements.txt` cài cả thư viện lõi và giao diện Streamlit/Plotly; `pip install -e .` build và cài package theo `pyproject.toml` ở chế độ editable. Dự án Python không có bước biên dịch ứng dụng riêng. Kiểm tra tĩnh thành công sẽ in `PROJECT VALIDATION PASSED`.
 
-Nếu gặp `ImportError: cannot import name ...` ngay sau khi sửa code, kiểm tra lại từ một tiến trình Streamlit mới bằng cách nhấn `Ctrl+C` trong terminal đang chạy app rồi chạy lại lệnh trên. Khi phát triển, có thể bật theo dõi mã nguồn ở ngoài `src/apps/` bằng cách chạy `$env:PYTHONPATH = (Join-Path (Get-Location).Path 'src')` trên PowerShell hoặc `export PYTHONPATH="$PWD/src"` trên Bash từ thư mục gốc repo trước khi khởi động Streamlit.
+### 2.3. Đóng gói wheel hoặc build image
 
-Nếu dùng PostgreSQL có sẵn, tạo database demo riêng, cập nhật `POSTGRES_*` trong `.env` và bỏ qua các lệnh Compose. Chạy `python src/loader/run_sql.py src/sql/init.sql` bằng Python của môi trường ảo trước bước `src/scripts/init_database.py`.
-
-### Tạo wheel (tùy chọn)
-
-Để tạo gói Python trong `dist/`, chạy lệnh sau từ thư mục gốc repo. Lần build đầu cần truy cập nguồn gói Python để lấy các phụ thuộc build.
+Tạo wheel trong `dist/`:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip wheel --no-deps --wheel-dir dist .
 ```
 
-Trên Linux/macOS, dùng `.venv/bin/python -m pip wheel --no-deps --wheel-dir dist .`. Wheel chỉ đóng gói các module Python khai báo trong `pyproject.toml`. Demo dùng cả mã giao diện, luật SQL và tệp cấu hình trong repo, vì vậy hãy dùng bản cài editable ở trên để chạy local.
+Trên Linux/macOS thay đường dẫn Python bằng `.venv/bin/python`. Wheel chứa các package Python khai báo trong `pyproject.toml`; ứng dụng còn sử dụng SQL, CSV cấu hình và tệp kết quả trong repository. Để chạy demo, dùng checkout cùng bản cài editable hoặc Docker image chứa các tài nguyên này.
 
-## 3. Cấu hình
-Tệp `.env` (mẫu trong `.env.example`):
-| Biến | Mặc định | Ý nghĩa |
-|---|---|---|
-| POSTGRES_USER / PASSWORD / DB | hf / hf_password / hfregistry | Tài khoản và CSDL |
-| POSTGRES_HOST / PORT | localhost / 5432 | Địa chỉ PostgreSQL |
+Build image từ `Dockerfile`:
 
-Các tham số cho demo OMOP:
-
-- Danh mục 33 luật, trạng thái bật/tắt và mức nghiêm trọng nằm trong `src/rules/rule_catalog.csv`. Truy vấn cho từng luật nằm trong `src/rules/sql/`.
-- Định nghĩa phép đo và ánh xạ đơn vị nằm trong `config/measurement_definitions.csv` và `config/unit_mapping.csv`. Chạy `src/scripts/load_configuration.py` để nạp lại sau khi sửa.
-- Tỷ lệ lỗi khi sinh dữ liệu chỉnh trên trang **Sinh dữ liệu**. Biến `DQ_IF_CONTAMINATION` đặt tỷ lệ bất thường dự kiến cho Isolation Forest, mặc định `0.05`.
-- Chu kỳ đo và ngưỡng Gold chỉnh trong **Cài đặt làm mới**. Agent stub dùng mẫu cố định và không cần khóa API.
-
-## 4. Chạy demo trên Streamlit
-
-Khởi chạy giao diện duy nhất bằng `streamlit run src/apps/review_app.py` (hoặc `python -m streamlit run src/apps/review_app.py`).
-
-Thanh điều hướng bên trái có thể thu gọn và gồm 4 trang theo thứ tự nghiệp vụ.
-
-1. **Nạp & Harmonize** mở tại `/`. Nạp tệp hoặc tiếp tục từ `bronze.raw_source`, duyệt ánh xạ cùng giá trị mẫu, chạy Dry-run và xác nhận nạp CDM. Sau khi nạp, Dashboard tự chạy DQ.
-2. **Dashboard** hiển thị tiến độ DQ, số phát hiện, điểm chất lượng và bước tiếp theo. Mở **Luật** để cấu hình 33 luật SQL. Nhật ký đọc từ `analytics.event_log` mỗi 3 giây. Chọn Run cũ trong menu **⋯** để xem lịch sử.
-3. **Duyệt & Gold** mở toàn màn hình tại `/duyet-va-gold`. Chọn nhóm đề xuất, đối chiếu trước và sau khi sửa rồi ghi quyết định. Chạy lại DQ sau khi áp dụng hoặc hoàn tác để đánh giá lại Cổng Gold. Tab phát hành cho phép chỉnh ngưỡng và xem lịch sử.
-4. **Benchmark** theo dõi kết quả đánh giá hiệu năng và độ chính xác ánh xạ.
-
-### Kiểm thử sau khi cài
-
-Trên Windows, với PostgreSQL đang chạy:
-
-```powershell
-.\.venv\Scripts\python.exe src\scripts\validate_project.py
-.\.venv\Scripts\pytest.exe -q
+```bash
+docker build -t hf-dq-vm:local .
 ```
 
-Trên Linux/macOS dùng `.venv/bin/python src/scripts/validate_project.py` và `.venv/bin/pytest -q`.
+Image cài dependencies, mã nguồn và cấu hình; chạy bằng user `hf-dq`, nghe cổng `8080`. Lệnh mặc định khởi tạo bảng rồi mở Streamlit. Build image chưa khởi động PostgreSQL; dùng Compose ở mục 3.2 để triển khai đầy đủ.
 
-## 5. Vận hành bằng dòng lệnh
+## 3. Triển khai hệ thống
 
-### Pipeline OMOP dùng cho demo Streamlit
+### 3.1. Local: PostgreSQL container và ứng dụng Python
 
-Chạy từ thư mục gốc repo sau khi cài đặt mục 2. Ví dụ dưới đây tạo một database riêng cho CLI trong Compose với tài khoản mặc định `hf`.
+Sửa `.env` theo mục 4. Để chạy hoàn toàn offline sau cài đặt, đặt `DECISION_BACKEND=heuristic` và `LLM_BACKEND=none`.
+
+```bash
+docker compose up -d postgres
+docker compose ps
+```
+
+Khi PostgreSQL báo `healthy`, chạy trên Windows:
+
+```powershell
+.\.venv\Scripts\python.exe src\scripts\init_database.py
+.\.venv\Scripts\python.exe -m streamlit run src\apps\review_app.py
+```
+
+Hoặc trên Linux/macOS:
+
+```bash
+.venv/bin/python src/scripts/init_database.py
+.venv/bin/python -m streamlit run src/apps/review_app.py
+```
+
+Mở [http://localhost:8501](http://localhost:8501). Compose local chỉ chạy PostgreSQL, gắn cổng vào `127.0.0.1` và lưu database trong volume `pgdata`. Khi tạo volume lần đầu, PostgreSQL chạy `src/sql/init.sql`. Script `init_database.py` tạo đối tượng còn thiếu và kiểm tra schema CDM, không seed hoặc xóa dữ liệu lâm sàng.
+
+Nếu dùng PostgreSQL có sẵn, tạo database demo riêng, cấu hình `POSTGRES_*`, bỏ qua lệnh Compose và chạy lần lượt bằng Python của môi trường ảo:
+
+```bash
+python src/loader/run_sql.py src/sql/init.sql
+python src/scripts/init_database.py
+```
+
+### 3.2. Docker Compose trên VM Linux
+
+Trên VM đã có Docker Engine và Compose v2, clone repository rồi tạo `.env` từ `.env.example`. Đặt `POSTGRES_PASSWORD` riêng trước lần chạy đầu tiên, `DECISION_BACKEND=heuristic`, `LLM_BACKEND=none`; chọn `HF_REGISTRY_MODE=0` cho giao diện mặc định hoặc `1` cho quản trị lô.
+
+```bash
+chmod 600 .env
+docker compose -f docker-compose.cloud.yml up -d --build --wait
+docker compose -f docker-compose.cloud.yml ps
+```
+
+Compose này khởi động `postgres`, `app` và `worker`. Ứng dụng/worker kết nối nội bộ tới `postgres:5432`; PostgreSQL không công bố cổng ra máy host. Dữ liệu nằm trong volume `pgdata`, kết quả DQ nằm trong `runoutputs`.
+
+Giao diện mặc định ở `127.0.0.1:8501` của VM. Từ máy cá nhân mở SSH tunnel:
+
+```bash
+ssh -N -L 8501:127.0.0.1:8501 user@vm
+```
+
+Sau đó truy cập [http://127.0.0.1:8501](http://127.0.0.1:8501). Muốn công bố cổng demo ra ngoài, đặt `HF_WEB_BIND=0.0.0.0`, mở firewall phù hợp và tạo lại `app`. Giao diện có quyền duyệt/phát hành; khi cần kiểm soát truy cập, đặt HTTPS và xác thực phía trước. Chi tiết trong [hướng dẫn triển khai VM](docs/DEPLOY_VM_VI.md).
+
+Nếu dùng tệp môi trường khác, phải truyền cùng tệp cho cả Compose interpolation và runtime:
+
+```bash
+HF_ENV_FILE=.env.vm docker compose --env-file .env.vm -f docker-compose.cloud.yml up -d --build --wait
+```
+
+## 4. Cấu hình
+
+Ứng dụng đọc `.env` ở gốc repository; biến đã đặt trong môi trường tiến trình được ưu tiên. Không commit `.env` hoặc API key. Khởi động lại tiến trình/container sau khi đổi cấu hình môi trường.
+
+### 4.1. Database và giao diện
+
+| Biến | Giá trị mẫu/mặc định | Ý nghĩa |
+|---|---|---|
+| `POSTGRES_USER` | `hf` | User PostgreSQL |
+| `POSTGRES_PASSWORD` | `hf_password` trong mẫu local | Mật khẩu; thay khi triển khai |
+| `POSTGRES_DB` | `hfregistry` | Database chính; database trung tâm trong registry mode |
+| `POSTGRES_HOST` | `localhost` trong mẫu | Host khi chạy Python local; cloud Compose dùng `postgres` |
+| `POSTGRES_PORT` | `5432` | Cổng kết nối local; cloud Compose dùng cổng nội bộ 5432 |
+| `HF_WEB_BIND` / `HF_WEB_PORT` | `127.0.0.1` / `8501` | Địa chỉ/cổng công bố của cloud Compose |
+| `HF_REGISTRY_MODE` | `0` trong cloud Compose | `1`: giao diện quản trị lô; thêm vào `.env` khi cần |
+| `HF_SUBMISSION_HOSPITAL` | Trống | Cổng gửi lô riêng `A`, `B` hoặc `C` khi chạy local; cloud Compose để trống |
+
+### 4.2. Harmonization và Correction Agent
+
+| Biến | Giá trị trong `.env.example` | Ý nghĩa |
+|---|---|---|
+| `HARMONIZER_MODE` | `hybrid` | `hybrid`, `decision_only`, `llm_only`, `heuristic` |
+| `DECISION_BACKEND` | `heuristic` | System-1: heuristic offline, `liquid_api` hoặc `jev_api` |
+| `DECISION_API_URL`, `DECISION_API_KEY`, `DECISION_MODEL` | Trống | Endpoint, khóa và model của Decision API |
+| `LLM_BACKEND` | `google_ai_studio` | System-2; đặt `none` để tắt gọi LLM |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | Tên model cấu hình trong repository |
+| `GOOGLE_AI_STUDIO_API_KEY` | Trống | Khóa khi dùng backend Google AI Studio |
+| `LLM_API_URL`, `LLM_API_KEY` | Trống | Base URL và khóa khi dùng `openai_compatible` |
+| `HARMONIZER_CONF_THRESHOLD` | `0.80` | Ngưỡng tin cậy System-1 |
+| `HARMONIZER_MARGIN_THRESHOLD` | `0.20` | Chênh lệch tối thiểu giữa hai ứng viên đứng đầu |
+| `CORRECTION_ALLOW_LLM_EDITS` | Không bật | `1` cho phép thử nghiệm sinh phép sửa từ LLM |
+
+Các tên model trên là giá trị mẫu của mã nguồn; khi dùng API cần cấu hình endpoint/model được tài khoản của bạn hỗ trợ. Có thể nhập backend và khóa tại phần **Nâng cao: Backend & Model** trong luồng ánh xạ. Chế độ sinh phép sửa bằng LLM chỉ dành cho thử nghiệm dữ liệu giả lập; luồng mặc định dùng bộ sửa tất định và người duyệt.
+
+### 4.3. Luật, đơn vị đo và tham số DQ
+
+- `src/rules/rule_catalog.csv`: danh mục 33 luật, mức nghiêm trọng và bật/tắt; truy vấn trong `src/rules/sql/`. Giao diện **Luật** cho phép cấu hình luật của demo.
+- `config/measurement_definitions.csv` và `config/unit_mapping.csv`: định nghĩa phép đo và chuyển đổi đơn vị. `python src/scripts/load_configuration.py` nạp cấu hình ban đầu khi các bảng cấu hình còn trống; script **không ghi đè cấu hình đã có**. Thay đổi cấu hình đang sử dụng cần được rà soát và cập nhật có chủ đích.
+- Ngưỡng Gold và cài đặt làm mới được điều chỉnh trên giao diện. Tỷ lệ lỗi giả lập được chọn khi sinh dữ liệu.
+
+Các biến DQ có thể bổ sung vào `.env`; định nghĩa và kiểm tra hợp lệ nằm trong `src/hf_omop_demo/settings.py`:
+
+| Biến | Mặc định |
+|---|---|
+| `DQ_REFERENCE_START` / `DQ_REFERENCE_END` | `2024-01-01` / `2025-12-31` |
+| `DQ_CURRENT_START` / `DQ_CURRENT_END` | `2026-01-01` / `2026-12-31` |
+| `DQ_IQR_MULTIPLIER` | `1.5` |
+| `DQ_PSI_WARNING_THRESHOLD` / `DQ_PSI_HIGH_THRESHOLD` | `0.10` / `0.25` |
+| `DQ_MIN_REFERENCE_GROUP` / `DQ_MIN_CURRENT_GROUP` | `20` / `10` |
+| `DQ_IF_CONTAMINATION` / `DQ_IF_MIN_REFERENCE_ROWS` | `0.05` / `30` |
+| `DQ_MINIMUM_BIRTH_YEAR` | `1850` |
+
+Chọn cửa sổ phù hợp dữ liệu thực nghiệm; khoảng tham chiếu phải kết thúc trước khoảng hiện tại. Contamination phải thuộc `(0, 0.5]`.
+
+## 5. Hướng dẫn sử dụng
+
+### 5.1. Luồng demo trên Streamlit
+
+1. **Nạp & Harmonize** (`/`): upload một bảng phẳng CSV/JSONL hoặc sinh dữ liệu giả lập; chọn nguồn, lập hồ sơ và suy luận ánh xạ. Xem/chỉnh ánh xạ, chạy **Dry-run** rồi xác nhận nạp CDM.
+2. **Dashboard** (`/dashboard`): theo dõi lần chạy DQ, số phát hiện, điểm chất lượng và nhật ký; chọn run cũ để xem lịch sử. DQ được kích hoạt sau bước nạp dữ liệu.
+3. **Duyệt & Gold** (`/duyet-va-gold`): xem nhóm đề xuất, đối chiếu Before/After và ghi quyết định. Sau khi áp dụng sửa hoặc hoàn tác, chạy lại DQ trước khi đánh giá Gold.
+4. Trong tab **Cổng Gold & Phát hành**, xem điều kiện chặn và ngưỡng, rồi bấm **Phát hành Gold** khi đủ điều kiện. Việc chấp nhận rủi ro không đồng nghĩa lỗi đã được sửa.
+5. **Benchmark** (`/benchmark`): xem kết quả đánh giá hiệu năng và độ chính xác đã lưu.
+
+### 5.2. Vận hành bằng CLI
+
+Ví dụ PowerShell sau tạo database demo CLI riêng bằng tài khoản mẫu `hf`. `seed_demo.py` **reset dữ liệu demo trong database đang chọn**; chỉ bật `ALLOW_DEMO_RESET` cho database thử nghiệm này.
 
 ```powershell
 docker compose exec postgres createdb -U hf hfregistry_cdm_demo
-$env:POSTGRES_DB = "hfregistry_cdm_demo"
+$env:POSTGRES_DB = 'hfregistry_cdm_demo'
 .\.venv\Scripts\python.exe src\loader\run_sql.py src\sql\init.sql
 .\.venv\Scripts\python.exe src\scripts\init_database.py
-$env:ALLOW_DEMO_RESET = "true"
+$env:ALLOW_DEMO_RESET = 'true'
 .\.venv\Scripts\python.exe src\scripts\seed_demo.py
 Remove-Item Env:ALLOW_DEMO_RESET
 .\.venv\Scripts\python.exe src\scripts\run_pipeline.py
 ```
 
-Trên Linux/macOS, dùng `export POSTGRES_DB=hfregistry_cdm_demo`, `.venv/bin/python` và đường dẫn với dấu `/`.
+Trên Linux/macOS dùng `.venv/bin/python`, dấu `/`, `export POSTGRES_DB=hfregistry_cdm_demo`, `export ALLOW_DEMO_RESET=true` và `unset ALLOW_DEMO_RESET` tương ứng. Nếu tài khoản/database khác mẫu, thay tham số `createdb` cho phù hợp.
 
-`run_pipeline.py` chạy hồ sơ dữ liệu, 33 luật SQL, chuẩn hóa đơn vị phục vụ phân tích, IQR, PSI và Isolation Forest. Kết quả và mã lần chạy lưu trong `analytics`; các tệp JSONL và Parquet nằm dưới `outputs/runs/<run_id>/`. Để chạy kiểm tra và Correction Agent từ dòng lệnh:
+Để chạy DQ cùng bước sinh đề xuất Correction Agent:
 
 ```powershell
 .\.venv\Scripts\python.exe -c "from agent.cdm_stub import run_demo_check; from hf_omop_demo.db import get_engine; from hf_omop_demo.pipeline import run_pipeline; run_demo_check(get_engine(), run_pipeline, report=print)"
 ```
 
-Mở Streamlit từ cùng terminal để xem và duyệt đề xuất trên database này. Mở **Duyệt & Gold**, chọn tab **Cổng Gold & Phát hành** và bấm **Phát hành Gold** khi đạt điều kiện.
+Mở Streamlit từ cùng terminal để duyệt trên database vừa chọn. Khi quay về database trong `.env`, dùng `Remove-Item Env:POSTGRES_DB` (Bash: `unset POSTGRES_DB`) trước khi mở lại ứng dụng.
 
-### Kiểm tra trực tiếp dữ liệu OMOP đã nạp
-
-Bốn bảng đầu vào là `cdm.person`, `cdm.condition_occurrence`, `cdm.measurement` và `cdm.drug_exposure`. Nếu dùng dữ liệu đã ETL, trỏ kết nối đến database đó rồi chạy `src/scripts/load_configuration.py`, `src/scripts/validate_schema.py` và `src/scripts/run_pipeline.py`. Xem [luồng xử lý OMOP](docs/PIPELINE_OVERVIEW.md) và [danh mục luật](docs/SQL_RULES.md).
-
-## 6. Kiến trúc tóm tắt
-
-Hệ thống theo kiến trúc Medallion + 2 vòng lặp Human-in-the-Loop (HITL) trên PostgreSQL 16 (OMOP CDM 5.4):
-- **Bronze & Hybrid Harmonization Agent (`src/agent/harmonizer/`)**: Nạp 1 bảng phẳng vào `bronze.raw_source`, lập hồ sơ phân bố (`<= 1,000` dòng), chấm điểm System-1 (`heuristic` / `liquid_api`) + Hungarian Solver + kiểm tra cặp cột, leo thang cột mơ hồ sang System-2 LLM, duyệt HITL & dry-run `pg_temp`, biên dịch SQL an toàn sang 4 bảng `cdm.*`.
-- **Phát hiện lỗi DQ (`src/hf_omop_demo/`, `src/rules/`, `src/ml/`)**: 33 luật SQL kiểm định OMOP, chuẩn hóa đơn vị phân tích, IQR, PSI và Isolation Forest -> lưu `analytics.dq_run`, `issue_detail`, `issue_group`.
-- **Hardened Correction Agent (`src/agent/correction/`, `src/agent/cdm_stub.py`)**: 19 bộ sửa tất định (+ LLM giải thích tùy chọn mặc định không tự sinh lệnh sửa), xem trước Before/After & dual-row duplicate snapshot, thực thi nguyên tử với `REVIEW_LOCK`, ghi sổ cái append-only `analytics.cdm_correction`, hỗ trợ hoàn tác an toàn.
-- **Gold Gate (`src/hf_omop_demo/gold.py`)**: Kiểm tra bền vững trong PostgreSQL (khớp revision, chặn nếu có sửa/hoàn tác sau lần DQ cuối, không còn run-wide `ERROR`/`CRITICAL`, đạt ngưỡng tỷ lệ bệnh nhân sạch) trước khi phát hành thủ công vào `gold.omop_*`.
-
-## 7. Hạn chế đã biết
-- Dữ liệu demo là dữ liệu giả lập; không thay thế thẩm định lâm sàng trên dữ liệu bệnh viện thật.
-- Phạm vi khóa ở 4 bảng OMOP CDM 5.4 (`person`, `condition_occurrence`, `measurement`, `drug_exposure`), chưa nạp OHDSI Standardized Vocabularies đầy đủ.
-- Chưa có Airflow, SSO/phân quyền hay incremental batching cho môi trường production (xem [PRODUCTION_READINESS.md](docs/PRODUCTION_READINESS.md)).
-
-## 8. Cấu trúc thư mục
-| Thư mục | Nội dung |
-|---|---|
-| `src/apps/` | Giao diện Streamlit 4 trang (`Nạp & Harmonize`, `Dashboard`, `Duyệt & Gold`, `Benchmark`), Mini Rail & CSS |
-| `src/agent/` | Hybrid Harmonization Agent (`harmonizer/`) và Hardened Correction Agent (`correction/`, `cdm_stub.py`) |
-| `src/hf_omop_demo/` | Điều phối pipeline DQ, chuẩn hóa đặc trưng, Gold Gate, UI backend và quản trị demo |
-| `src/rules/`, `src/ml/` | Danh mục 33 luật SQL OMOP và mô hình thống kê/ML (IQR, PSI, Isolation Forest) |
-| `src/generator/`, `src/loader/`, `src/sql/` | Sinh dữ liệu nguồn giả lập, DDL nền và tiện ích chạy SQL |
-| `src/benchmark/`, `src/scripts/`, `tests/` | Benchmark Harmonization/Scalability, script CLI và bộ kiểm thử tự động |
-| `config/` | Cấu hình dùng chung (`measurement_definitions.csv`, `unit_mapping.csv`) |
-| `docs/` | Tài liệu thiết kế, [bộ 7 lược đồ CNPM](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md) và bộ 3 hình kiến trúc (`docs/figures/`) |
-
-## 10. Cổng nạp 1 nguồn tổng quát (`bronze.raw_source`) & Harmonization Agent (HITL)
-
-Bên cạnh luồng sinh dữ liệu demo mặc định, giao diện Streamlit (`src/apps/review_app.py`, trang **Nạp & Harmonize** dạng wizard 4 bước) cung cấp cổng nạp 1 nguồn bảng phẳng tổng quát vào `bronze.raw_source` và tự động suy luận ánh xạ sang 4 bảng OMOP CDM 5.4 (`cdm.person`, `cdm.condition_occurrence`, `cdm.measurement`, `cdm.drug_exposure`) có kiểm duyệt thủ công (Human-in-the-Loop):
-
-1. **Nguồn dữ liệu đầu vào**: Upload file CSV/JSONL bất kỳ từ bệnh viện hoặc sinh dữ liệu giả lập từ 5 presets (`SCHEMA_PRESETS`).
-2. **Profiler**: Nạp dữ liệu vào `bronze.raw_source` và trích xuất thống kê phân bố từng cột (kiểu dữ liệu, tỷ lệ null, mẫu giá trị, phân bố số/chuỗi).
-3. **System-1 Decision Backend**: Chấm điểm ứng viên ánh xạ cho từng cột theo một trong các backend:
-   - `heuristic`: Chế độ offline mặc định, chạy không cần API key.
-   - `liquid_api` / `jev_api`: Gọi Liquid AI Hosted Decision API (`d1.3-ultra` hoặc `d1.2`).
-4. **Hungarian Solver**: Giải bài toán gán tối ưu toàn cục giữa cột nguồn và trường đích OMOP CDM, tránh xung đột ánh xạ trùng lặp.
-5. **System-2 LLM Fallback**: Với các cột có độ tin cậy hoặc khoảng cách điểm (`margin`) dưới ngưỡng trong chế độ `hybrid`, Agent chuyển tiếp sang LLM (mặc định `google_ai_studio` với `gemini-3.5-flash-lite`, hoặc `openai_compatible` cho FPT Token Factory / Groq / vLLM).
-6. **Duyệt tay (`st.data_editor`) & Dry-run (`pg_temp`)**: Người dùng xem lại, chỉnh sửa hoặc phê duyệt bảng ánh xạ trực tiếp trên `st.data_editor`, sau đó chạy thử (dry-run) trên bảng tạm `pg_temp` để bắt lỗi ép kiểu/ràng buộc trước khi ghi thật.
-7. **Nạp OMOP CDM 5.4 & Kiểm soát chất lượng**: Ghi dữ liệu vào 4 bảng OMOP CDM 5.4 trong `cdm`, sau đó tự động kích hoạt kiểm tra chất lượng dữ liệu (DQ check) ở chế độ nền với pipeline 33 luật SQL + IQR/PSI/Isolation Forest và kết nối tới Gold Gate (`gold.omop_*`).
-
-### Cấu hình biến môi trường Harmonization Agent
-
-Sao chép `.env.example` thành `.env` (không bao giờ commit `.env` lên Git). Mặc định `DECISION_BACKEND=heuristic` cho phép chạy toàn bộ luồng offline mà **không cần bất kỳ API key nào**. Khi demo trên máy khác mà chưa cấu hình `.env`, bạn cũng có thể nhập trực tiếp API key ở phần **Nâng cao: Backend & Model** trong Bước 3 (ô mật khẩu chỉ giữ tạm trong session trình duyệt, không ghi ra đĩa).
-
-| Biến | Mặc định | Ý nghĩa |
-|---|---|---|
-| `HARMONIZER_MODE` | `hybrid` | Chế độ điều phối: `hybrid`, `decision_only`, `llm_only`, `heuristic` |
-| `DECISION_BACKEND` | `heuristic` | Backend System-1: `heuristic` (offline, không cần key), `liquid_api`, `jev_api` |
-| `DECISION_API_URL` | *(trống)* | Endpoint System-1 (ví dụ `https://api.liquid.ai/decisions/v1/systemone`) |
-| `DECISION_API_KEY` | *(trống)* | API key cho `liquid_api` / `jev_api` |
-| `DECISION_MODEL` | *(trống)* | Model System-1: `d1.3-ultra` hoặc `d1.2` (`liquid_api`) |
-| `LLM_BACKEND` | `google_ai_studio` | Backend System-2: `google_ai_studio`, `openai_compatible`, `none` |
-| `LLM_API_URL` | *(trống)* | Base URL cho `openai_compatible` (FPT Token Factory / Groq / vLLM) |
-| `LLM_MODEL` | `gemini-3.5-flash-lite` | Model System-2 (ví dụ `gemini-3.5-flash-lite`, `Gemma-4-31B-it`) |
-| `GOOGLE_AI_STUDIO_API_KEY` | *(trống)* | API key khi dùng `LLM_BACKEND=google_ai_studio` |
-| `LLM_API_KEY` | *(trống)* | API key khi dùng `LLM_BACKEND=openai_compatible` |
-| `HARMONIZER_CONF_THRESHOLD` | `0.80` | Ngưỡng độ tin cậy tối thiểu để System-1 tự chốt không cần gọi System-2 |
-| `HARMONIZER_MARGIN_THRESHOLD` | `0.20` | Ngưỡng chênh lệch điểm tối thiểu giữa top-1 và top-2 của System-1 |
-
-### Lệnh kiểm thử & benchmark
-
-Chạy kiểm tra cấu trúc dự án, unit test, E2E test và benchmark harmonization từ thư mục gốc repo (trên Windows thay `.venv/bin/python` bằng `.\.venv\Scripts\python.exe`):
+Với bốn bảng OMOP đã ETL sẵn, trỏ kết nối đến database đó, kiểm tra/nạp cấu hình ban đầu nếu cần rồi chạy:
 
 ```bash
-# Kiểm tra cấu trúc project, cấu hình và luật SQL
-.venv/bin/python src/scripts/validate_project.py
-
-# Unit test lõi, Harmonization Agent, UI backend và giao diện Streamlit
-.venv/bin/python -m unittest tests/test_core.py tests/test_harmonizer.py tests/test_ui_backend.py tests/test_streamlit_ui.py
-
-# E2E test cho Harmonization Agent (cần PostgreSQL đang chạy)
-.venv/bin/python -m unittest tests/test_harmonizer_e2e.py
-
-# Smoke test toàn pipeline Bronze -> Gold (cần PostgreSQL đang chạy)
-.venv/bin/python tests/smoke_e2e.py
-
-# Benchmark đánh giá độ chính xác ánh xạ Harmonization Agent
-.venv/bin/python src/benchmark/harmonization/eval_harmonizer.py
+python src/scripts/validate_schema.py
+python src/scripts/run_pipeline.py
 ```
 
+Dùng Python trong môi trường ảo. Kết quả lưu trong `analytics.dq_run`, `analytics.issue_detail`, `analytics.issue_group` và `outputs/runs/<run_id>/`, gồm `pipeline_summary.json` hoặc `pipeline_error.json` khi thất bại.
 
-## Agent sửa lỗi
+### 5.3. Registry nhiều bệnh viện
 
-Xem `docs/CORRECTION_AGENT_VI.md`: đề xuất sửa kèm giải thích, duyệt & áp dụng vào `cdm.*` có sổ cái `analytics.cdm_correction` và hoàn tác. Test: `python -m unittest test_correction_agent` (cần PostgreSQL đã seed).
+Database trung tâm lưu hàng đợi và Gold chung. Worker cần quyền tạo database xử lý riêng từng lô. Với local, mở terminal worker:
 
+```powershell
+.\.venv\Scripts\python.exe -m hf_omop_demo.registry_batches
+```
 
-## Correction Agent — Bản vá an toàn
+Ở terminal khác, bật giao diện quản trị:
 
-Xem [báo cáo các thay đổi và hướng dẫn kiểm thử](docs/CORRECTION_HARDENING_VI.md).
-Đề xuất xóa trùng cũ không có snapshot sẽ bị từ chối: phải chạy lại DQ.
-Phân biệt `accepted_risk` (chưa sửa), `applied_partial` (sửa một phần)
-và dữ liệu đã qua lần DQ kiểm tra lại. AI chỉ giải thích theo mặc định;
-chế độ thử nghiệm tạo phép sửa từ LLM cần bật `CORRECTION_ALLOW_LLM_EDITS=1`
-và không được dùng cho dữ liệu y tế thật.
+```powershell
+$env:HF_REGISTRY_MODE = '1'
+.\.venv\Scripts\python.exe -m streamlit run src/apps/review_app.py
+```
+
+Gửi lô A/B/C → worker chuẩn bị ánh xạ → quản trị viên dry-run và duyệt → worker chạy DQ → duyệt sửa và đưa lô chạy DQ lại → phát hành Gold chung. Cloud Compose đã có worker; chỉ cần đặt `HF_REGISTRY_MODE=1` rồi tạo lại dịch vụ.
+
+Kiểm tra hàng đợi local:
+
+```powershell
+.\.venv\Scripts\python.exe -m hf_omop_demo.registry_batches --list --hospital A
+```
+
+Gold chung lưu trong `registry_gold.release` và bốn bảng `registry_gold.omop_*`. Danh tính demo giữ theo lô, chưa đối chiếu cùng người qua nhiều bệnh viện. Xem [hướng dẫn nhiều bệnh viện](docs/MULTI_HOSPITAL_GOLD_VI.md) để mở cổng gửi riêng và chạy nhiều worker.
+
+## 6. Vận hành, giám sát và bảo trì
+
+Với cloud Compose:
+
+```bash
+docker compose -f docker-compose.cloud.yml ps
+docker compose -f docker-compose.cloud.yml logs --tail 100 app worker
+docker compose -f docker-compose.cloud.yml exec app python -m hf_omop_demo.registry_batches --list
+curl --fail http://127.0.0.1:8501/_stcore/health
+```
+
+- **Dừng local**: nhấn `Ctrl+C` tại terminal Streamlit/worker, rồi `docker compose down`.
+- **Dừng cloud**: `docker compose -f docker-compose.cloud.yml down`. Lệnh `down` giữ named volume; thêm `-v` sẽ xóa volume dữ liệu.
+- **Cập nhật local**: cài lại `requirements.txt` và `pip install -e .`, chạy `validate_project.py`, `init_database.py`, sau đó mở lại ứng dụng.
+- **Cập nhật cloud**: sao lưu trước, giữ `.env` và tên project Compose `hf-dq-cloud`, rồi chạy lại `up -d --build --wait`.
+- **Sao lưu**: lưu PostgreSQL, `.env` tại nơi bảo mật và tệp kết quả. Với registry mode cần cả database trung tâm và các database từng lô để giữ lịch sử.
+
+Ví dụ sao lưu toàn bộ PostgreSQL cloud vào file bên trong container rồi sao chép ra host:
+
+```bash
+docker compose -f docker-compose.cloud.yml exec postgres sh -c 'pg_dumpall -U "$POSTGRES_USER" > /tmp/hf-registry-backup.sql'
+docker compose -f docker-compose.cloud.yml cp postgres:/tmp/hf-registry-backup.sql ./hf-registry-backup.sql
+```
+
+Khôi phục vào PostgreSQL thử nghiệm riêng trước khi thay hệ thống đang dùng. Với Compose local, bỏ `-f docker-compose.cloud.yml` trong ví dụ.
+
+| Hiện tượng | Cách xử lý |
+|---|---|
+| Không kết nối được database | Kiểm tra `compose ps`, log `postgres`, `POSTGRES_*` và database đã tạo; chờ trạng thái `healthy` |
+| Cổng 5432 đang bận | Đổi `POSTGRES_PORT` trong `.env` rồi tạo lại PostgreSQL local; cloud không công bố cổng này |
+| Đổi mật khẩu `.env` nhưng đăng nhập thất bại | Biến khởi tạo PostgreSQL chỉ có tác dụng với volume mới; database có sẵn cần đổi mật khẩu role tương ứng |
+| `ModuleNotFoundError` / lỗi import sau cập nhật | Dùng đúng Python của `.venv`, chạy lại `pip install -e .` và mở tiến trình Streamlit mới |
+| Lỗi API hoặc thiếu key | Chọn `DECISION_BACKEND=heuristic`, `LLM_BACKEND=none` để chạy offline; kiểm tra backend/model khi bật API |
+| Gold bị chặn sau khi sửa | Chạy lại DQ trên revision hiện tại, kiểm tra lỗi chặn và ngưỡng trong tab Gold |
+| Lô chờ không tiến triển | Kiểm tra worker, quyền tạo database và bước duyệt ánh xạ đang chờ |
+
+## 7. Kiểm tra và benchmark
+
+Trên Windows, dùng Python đã cài dependencies:
+
+```powershell
+.\.venv\Scripts\python.exe src\scripts\validate_project.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_core.py
+.\.venv\Scripts\python.exe -m unittest discover -s tests -p test_harmonizer.py
+```
+
+Kiểm tra toàn bộ bằng pytest (cài riêng vì không nằm trong `requirements.txt`):
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install pytest
+.\.venv\Scripts\python.exe -m pytest -q
+```
+
+Các kiểm tra tích hợp cần PostgreSQL và có thể tạo/xóa database thử nghiệm hoặc sửa fixture. Chạy trên máy chủ/database demo riêng. Kiểm tra luồng registry riêng: `python tests/registry_batches_e2e.py`. Trên Linux/macOS thay executable bằng `.venv/bin/python`.
+
+Benchmark ánh xạ offline, không cần gọi LLM:
+
+```powershell
+.\.venv\Scripts\python.exe src\benchmark\harmonization\eval_harmonizer.py --modes heuristic --n 1000
+```
+
+Xem [thiết kế và kết quả benchmark](docs/benchmarks/README.md) để chạy scalability, Correction Agent và Bronze → Gold. Kết quả chính nằm trong `outputs/runs/`, smoke test nhỏ trong `outputs/smoke/`. N của scalability là dòng Bronze; N của Correction benchmark là tổng dòng CDM, cần phân biệt khi so sánh.
+
+## 8. Cấu trúc mã nguồn và tài liệu
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `src/apps/` | Giao diện Streamlit, các trang và thành phần UI |
+| `src/agent/harmonizer/` | Profiler, backend, solver, compiler và điều phối ánh xạ |
+| `src/agent/correction/`, `src/agent/cdm_stub.py` | Đề xuất, giải thích, preview, áp dụng và hoàn tác sửa |
+| `src/hf_omop_demo/` | Pipeline DQ, Gold Gate, registry worker và backend UI |
+| `src/rules/`, `src/ml/` | Luật SQL và mô hình thống kê/ML |
+| `src/generator/`, `src/loader/`, `src/sql/` | Sinh dữ liệu, nạp SQL và schema |
+| `src/scripts/`, `src/benchmark/`, `tests/` | CLI, benchmark và kiểm thử |
+| `config/` | Định nghĩa phép đo và ánh xạ đơn vị |
+| `docs/`, `outputs/`, `logs/` | Tài liệu, kết quả chạy và log |
+
+Tài liệu liên quan:
+
+- [Mục lục tài liệu](docs/README.md), [luồng pipeline OMOP](docs/PIPELINE_OVERVIEW.md) và [33 luật SQL](docs/SQL_RULES.md).
+- [Thiết kế Harmonization Agent](docs/HARMONIZATION_AGENT_DESIGN_VI.md).
+- [Correction Agent](docs/CORRECTION_AGENT_VI.md) và [cơ chế an toàn khi sửa/hoàn tác](docs/CORRECTION_HARDENING_VI.md).
+- [Bộ 7 sơ đồ thiết kế phần mềm](docs/SOFTWARE_ENGINEERING_DIAGRAMS_VI.md) và [pipeline PDF](docs/pipeline.pdf).
+- [Mức sẵn sàng production](docs/PRODUCTION_READINESS.md).
+
+## 9. Phạm vi và hạn chế
+
+Đây là bản demo trên dữ liệu giả lập, chưa thay thế thẩm định lâm sàng. Phạm vi gồm bốn bảng OMOP CDM 5.4, chưa nạp đầy đủ OHDSI Standardized Vocabularies. Chưa tích hợp SSO/phân quyền, Airflow hoặc incremental batching cho production. Các cổng theo bệnh viện giới hạn phạm vi hiển thị của tiến trình; triển khai thực tế cần cơ chế xác thực và định tuyến riêng.
