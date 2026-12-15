@@ -1,0 +1,18 @@
+execution_host=local_docker
+utc_start=2026-12-15T03:28:01Z
+worker_memory=6g
+postgres_memory=2g
+cpus_per_container=2
+host=suygiugi-Nitro-AN515-57 os=Ubuntu 26.04.1 LTS cpus=12 ram_bytes=15976042496
+worker_image=sha256:26807b909512f1177491387a99d7dedde798151063dae4d6c6cb88e56a9cd825
+postgres_image=sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+checkout_commit=5b6cbdc1bef4abd2b824213bcb8cc186adef7a44
+ M .gitignore
+?? docs/figures/registry_challenges/
+?? docs/prompt-bao-cao-latex.md
+?? docs/slide-30-phut.html
+?? outputs/runs/presentation_benchmark/
+?? report/
+?? src/benchmark/eval_e2e.py
+?? src/benchmark/eval_quality.py
+?? src/benchmark/run_vm_benchmarks.sh

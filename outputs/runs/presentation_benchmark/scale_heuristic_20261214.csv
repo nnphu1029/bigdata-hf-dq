@@ -1,0 +1,4 @@
+n_rows,status,gen_s,bronze_copy_s,ingest_total_s,copy_rows_per_s,profile_o1_s,agent_heuristic_s,agent_hybrid_s,agent_input_tokens,agent_output_tokens,escalated_cols,system1_backend,system2_backend,slot_accuracy,sql_compile_ms,sql_transform_s,transform_rows_per_s,cdm_out_rows_per_s,cdm_person,cdm_condition_occurrence,cdm_measurement,cdm_drug_exposure,cdm_total_rows,current_rss_mb,peak_rss_mb,hybrid_error,transform_error
+10000,OK,0.0367,0.0699,0.1066,143142.4,0.168,0.0027,0.0023,0,0,0,heuristic,none,1.0,0.102,1.0571,9459.8,94933.3,3334,10000,80000,7020,100354,211.71,312.71,,
+100000,OK,0.3207,0.7017,1.0224,142507.1,0.1576,0.0025,0.0024,0,0,0,heuristic,none,1.0,0.099,10.2136,9790.9,98250.7,33334,100000,800000,70159,1003493,212.58,312.71,,
+1000000,OK,3.1827,6.6876,9.8703,149531.0,0.1865,0.0024,0.0023,0,0,0,heuristic,none,1.0,0.099,109.4766,9134.4,91650.0,333334,1000000,8000000,700196,10033530,210.16,312.71,,

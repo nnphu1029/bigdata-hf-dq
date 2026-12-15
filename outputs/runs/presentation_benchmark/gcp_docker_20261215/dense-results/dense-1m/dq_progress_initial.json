@@ -1,0 +1,12 @@
+{
+  "sql_rules": {
+    "status": "COMPLETED",
+    "started_at_utc": "2026-12-15T03:56:55.341360+00:00",
+    "wall_s": 204.19583057300042,
+    "finished_at_utc": "2026-12-15T04:00:19.537470+00:00"
+  },
+  "feature_preparation": {
+    "status": "RUNNING",
+    "started_at_utc": "2026-12-15T04:00:19.538321+00:00"
+  }
+}

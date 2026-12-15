@@ -1,0 +1,30 @@
+{
+  "measured_at_utc": "2026-12-15T03:37:25.162882+00:00",
+  "postgres_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "mapping_mode": "heuristic",
+  "expected_canonical_value": 88.4,
+  "expected_canonical_unit": "umol/L",
+  "absolute_tolerance": 1e-06,
+  "cases": [
+    {
+      "preset": "vn_hospital",
+      "source_value": 1.0,
+      "source_unit": "mg/dL",
+      "expected_rows": 300,
+      "observed_creatinine_rows": 300,
+      "correct_source_rows": 300,
+      "correct_canonical_rows": 300,
+      "passed": true
+    },
+    {
+      "preset": "eu_si_hospital",
+      "source_value": 88.4,
+      "source_unit": "umol/L",
+      "expected_rows": 300,
+      "observed_creatinine_rows": 300,
+      "correct_source_rows": 300,
+      "correct_canonical_rows": 300,
+      "passed": true
+    }
+  ]
+}

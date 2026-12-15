@@ -1,0 +1,651 @@
+{
+  "measured_at_utc": "2026-12-14T16:28:54.818552+00:00",
+  "trials": [
+    {
+      "seed": 42,
+      "cases": [
+        {
+          "case": "vn_hospital",
+          "preset": "vn_hospital",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 1.0,
+          "date_format_accuracy": 1.0,
+          "ece": 0.1734,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.81,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "eu_si_hospital",
+          "preset": "eu_si_hospital",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 0.875,
+          "date_format_accuracy": 1.0,
+          "ece": 0.1508,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.58,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "compact_jsonl",
+          "preset": "compact_jsonl",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.092,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.06,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "unseen_vn_abbrev",
+          "preset": "unseen_vn_abbrev",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 0.8333,
+          "macro_f1": 0.8125,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.3995,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.31,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "ma_cd_id",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.1533
+            },
+            {
+              "col": "nt_tim",
+              "true_slot": "meas_heart_rate",
+              "pred_slot": "meas_diastolic_bp",
+              "decided_by": "heuristic",
+              "conf": 0.4564
+            },
+            {
+              "col": "ha_ttr",
+              "true_slot": "meas_diastolic_bp",
+              "pred_slot": "meas_heart_rate",
+              "decided_by": "heuristic",
+              "conf": 0.104
+            },
+            {
+              "col": "pstm_thap",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            }
+          ]
+        },
+        {
+          "case": "header_blind",
+          "preset": "header_blind",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 0.8261,
+          "macro_f1": 0.7917,
+          "unit_accuracy": 0.75,
+          "date_format_accuracy": 1.0,
+          "ece": 0.4516,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 1.99,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "c08",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            },
+            {
+              "col": "c14",
+              "true_slot": "meas_heart_rate",
+              "pred_slot": "meas_diastolic_bp",
+              "decided_by": "heuristic",
+              "conf": 0.4564
+            },
+            {
+              "col": "c16",
+              "true_slot": "meas_diastolic_bp",
+              "pred_slot": "meas_heart_rate",
+              "decided_by": "heuristic",
+              "conf": 0.104
+            },
+            {
+              "col": "c17",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            }
+          ]
+        },
+        {
+          "case": "unseen_vn_abbrev_dirty15",
+          "preset": "unseen_vn_abbrev",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 0.75,
+          "macro_f1": 0.7,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.3461,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.78,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "ngay_vv",
+              "true_slot": "event_date",
+              "pred_slot": "drug_start_date",
+              "decided_by": "heuristic",
+              "conf": 0.3091
+            },
+            {
+              "col": "ngay_kt_cd",
+              "true_slot": "condition_end_date",
+              "pred_slot": "event_date",
+              "decided_by": "heuristic",
+              "conf": 0.1294
+            },
+            {
+              "col": "ma_cd_id",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.1533
+            },
+            {
+              "col": "pstm",
+              "true_slot": "meas_lvef",
+              "pred_slot": "birth_date",
+              "decided_by": "heuristic",
+              "conf": 0.0357
+            },
+            {
+              "col": "pstm_thap",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            },
+            {
+              "col": "ngay_bd_thuoc",
+              "true_slot": "drug_start_date",
+              "pred_slot": "condition_end_date",
+              "decided_by": "heuristic",
+              "conf": 0.0498
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 43,
+      "cases": [
+        {
+          "case": "vn_hospital",
+          "preset": "vn_hospital",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 1.0,
+          "date_format_accuracy": 1.0,
+          "ece": 0.1734,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.4,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "eu_si_hospital",
+          "preset": "eu_si_hospital",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 0.875,
+          "date_format_accuracy": 1.0,
+          "ece": 0.1504,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.26,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "compact_jsonl",
+          "preset": "compact_jsonl",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.092,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 1.95,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "unseen_vn_abbrev",
+          "preset": "unseen_vn_abbrev",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 0.9167,
+          "macro_f1": 0.8958,
+          "unit_accuracy": 0.75,
+          "date_format_accuracy": 1.0,
+          "ece": 0.4612,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.09,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "ma_cd_id",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.1533
+            },
+            {
+              "col": "pstm_thap",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            }
+          ]
+        },
+        {
+          "case": "header_blind",
+          "preset": "header_blind",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 0.913,
+          "macro_f1": 0.875,
+          "unit_accuracy": 1.0,
+          "date_format_accuracy": 1.0,
+          "ece": 0.5384,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 1.78,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "c08",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            },
+            {
+              "col": "c17",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            }
+          ]
+        },
+        {
+          "case": "unseen_vn_abbrev_dirty15",
+          "preset": "unseen_vn_abbrev",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 0.6667,
+          "macro_f1": 0.62,
+          "unit_accuracy": 0.5,
+          "date_format_accuracy": 1.0,
+          "ece": 0.2949,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.08,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "ngay_vv",
+              "true_slot": "event_date",
+              "pred_slot": "drug_start_date",
+              "decided_by": "heuristic",
+              "conf": 0.3091
+            },
+            {
+              "col": "ngay_kt_cd",
+              "true_slot": "condition_end_date",
+              "pred_slot": "event_date",
+              "decided_by": "heuristic",
+              "conf": 0.1294
+            },
+            {
+              "col": "ma_cd_id",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.1533
+            },
+            {
+              "col": "pstm",
+              "true_slot": "meas_lvef",
+              "pred_slot": "birth_date",
+              "decided_by": "heuristic",
+              "conf": 0.0357
+            },
+            {
+              "col": "nt_tim",
+              "true_slot": "meas_heart_rate",
+              "pred_slot": "meas_diastolic_bp",
+              "decided_by": "heuristic",
+              "conf": 0.4564
+            },
+            {
+              "col": "ha_ttr",
+              "true_slot": "meas_diastolic_bp",
+              "pred_slot": "meas_heart_rate",
+              "decided_by": "heuristic",
+              "conf": 0.104
+            },
+            {
+              "col": "pstm_thap",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            },
+            {
+              "col": "ngay_bd_thuoc",
+              "true_slot": "drug_start_date",
+              "pred_slot": "condition_end_date",
+              "decided_by": "heuristic",
+              "conf": 0.0498
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "seed": 44,
+      "cases": [
+        {
+          "case": "vn_hospital",
+          "preset": "vn_hospital",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 1.0,
+          "date_format_accuracy": 1.0,
+          "ece": 0.1733,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.54,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "eu_si_hospital",
+          "preset": "eu_si_hospital",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 0.875,
+          "date_format_accuracy": 1.0,
+          "ece": 0.1505,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.35,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "compact_jsonl",
+          "preset": "compact_jsonl",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 1.0,
+          "macro_f1": 1.0,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.0919,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.07,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": []
+        },
+        {
+          "case": "unseen_vn_abbrev",
+          "preset": "unseen_vn_abbrev",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 0.8333,
+          "macro_f1": 0.8125,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.3993,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.13,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "ma_cd_id",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.1533
+            },
+            {
+              "col": "nt_tim",
+              "true_slot": "meas_heart_rate",
+              "pred_slot": "meas_diastolic_bp",
+              "decided_by": "heuristic",
+              "conf": 0.4564
+            },
+            {
+              "col": "ha_ttr",
+              "true_slot": "meas_diastolic_bp",
+              "pred_slot": "meas_heart_rate",
+              "decided_by": "heuristic",
+              "conf": 0.104
+            },
+            {
+              "col": "pstm_thap",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            }
+          ]
+        },
+        {
+          "case": "header_blind",
+          "preset": "header_blind",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 23,
+          "top1_slot_accuracy": 0.8261,
+          "macro_f1": 0.7917,
+          "unit_accuracy": 0.75,
+          "date_format_accuracy": 1.0,
+          "ece": 0.4514,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 1.77,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "c08",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            },
+            {
+              "col": "c14",
+              "true_slot": "meas_heart_rate",
+              "pred_slot": "meas_diastolic_bp",
+              "decided_by": "heuristic",
+              "conf": 0.4564
+            },
+            {
+              "col": "c16",
+              "true_slot": "meas_diastolic_bp",
+              "pred_slot": "meas_heart_rate",
+              "decided_by": "heuristic",
+              "conf": 0.104
+            },
+            {
+              "col": "c17",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            }
+          ]
+        },
+        {
+          "case": "unseen_vn_abbrev_dirty15",
+          "preset": "unseen_vn_abbrev",
+          "mode": "heuristic",
+          "system1_backend": "heuristic",
+          "system2_backend": "none",
+          "n_columns": 24,
+          "top1_slot_accuracy": 0.75,
+          "macro_f1": 0.7,
+          "unit_accuracy": 0.625,
+          "date_format_accuracy": 1.0,
+          "ece": 0.3464,
+          "escalation_rate": 0.0,
+          "escalated_cols": 0,
+          "latency_ms": 2.1,
+          "input_tokens": 0,
+          "output_tokens": 0,
+          "mismatches": [
+            {
+              "col": "ngay_vv",
+              "true_slot": "event_date",
+              "pred_slot": "drug_start_date",
+              "decided_by": "heuristic",
+              "conf": 0.3091
+            },
+            {
+              "col": "ngay_kt_cd",
+              "true_slot": "condition_end_date",
+              "pred_slot": "event_date",
+              "decided_by": "heuristic",
+              "conf": 0.1294
+            },
+            {
+              "col": "ma_cd_id",
+              "true_slot": "condition_concept_id",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.1533
+            },
+            {
+              "col": "pstm",
+              "true_slot": "meas_lvef",
+              "pred_slot": "birth_date",
+              "decided_by": "heuristic",
+              "conf": 0.0357
+            },
+            {
+              "col": "pstm_thap",
+              "true_slot": "meas_lvef_range_low",
+              "pred_slot": "unmapped_ignore",
+              "decided_by": "heuristic",
+              "conf": 0.2006
+            },
+            {
+              "col": "ngay_bd_thuoc",
+              "true_slot": "drug_start_date",
+              "pred_slot": "condition_end_date",
+              "decided_by": "heuristic",
+              "conf": 0.0498
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

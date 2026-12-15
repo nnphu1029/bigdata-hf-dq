@@ -1,0 +1,7 @@
+Running conversion in results/conversion
+Running quality in results/quality
+Running sparse-100k in results/sparse-100k
+Running sparse-1m in results/sparse-1m
+Running sparse-1m-high in results/sparse-1m-high
+Running sparse-10m in results/sparse-10m
+Running dense-1m in dense-results/dense-1m

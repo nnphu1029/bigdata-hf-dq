@@ -1,5 +1,7 @@
 # Benchmark: thiết kế và kết quả
 
+[Tổng hợp thực nghiệm theo RQ1–RQ3 và kết quả Docker trên Google Cloud](MEDHARMONIQ_RQ_EVIDENCE_VI.md).
+
 ## Correction Agent
 
 - [Thiết kế và cách chạy](CORRECTION_BENCHMARK_VI.md).
@@ -43,4 +45,4 @@ giữ nguyên log lịch sử. Các log này không thay thế báo cáo benchma
 - Kết quả chính ở `outputs/runs/`; kiểm tra thử nhỏ ở `outputs/smoke/`.
 - Tên lần chạy dùng UTC; xem manifest để biết cấu hình và thời điểm.
 - Các thư mục harmonization/scalability cũ được giữ nguyên vì UI đang đọc chúng.
-- Script Bronze → Gold đã có; ma trận mật độ lỗi chưa triển khai.
+- Benchmark tải thưa có hai mức mật độ lỗi tại 1 triệu dòng nguồn. Runner Linux lưu riêng cấu hình Docker, kết quả từng ca và checkpoint tải dày.

@@ -1,0 +1,9 @@
+execution_host=gcp_compute_engine
+utc_start=2026-12-15T03:49:14Z
+worker_memory=10g
+postgres_memory=2g
+cpus_per_container=2
+host=instance-20261214-170343 os=Ubuntu 26.10 cpus=4 ram_bytes=16759701504
+worker_image=sha256:54eba32a88c06ab51b89f2c3e99ade5a09cdf1f4ca8ddadbdd44fac95535029f
+postgres_image=sha256:ce81150802644ddfac1db4da9e63be6f2a3818aa6ee98a7a28838aeea65dc37a
+checkout_commit=5b6cbdc1bef4abd2b824213bcb8cc186adef7a44

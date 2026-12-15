@@ -1,0 +1,8 @@
+docker_cpus=4 docker_ram_bytes=16759701504 os=Ubuntu 26.10
+provider=Google
+Architecture:                            x86_64
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) CPU @ 2.20GHz
+Hypervisor vendor:                       KVM
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        58G  5.4G   52G  10% /

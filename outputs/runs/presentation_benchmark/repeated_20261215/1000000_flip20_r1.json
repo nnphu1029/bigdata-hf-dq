@@ -1,0 +1,72 @@
+{
+  "source_rows": 1000000,
+  "status": "complete",
+  "python_peak_rss_mb": 575.65,
+  "threshold": 90,
+  "sample_size": 1000,
+  "flip_every": 20,
+  "stages": {
+    "bronze": 3.28169,
+    "profile": 0.08042,
+    "harmonization_agent": 0.002388,
+    "silver": 9.83662,
+    "detection": 5.181771,
+    "correction_agent": 0.033823,
+    "apply": 1.070196,
+    "recheck": 4.470494,
+    "recheck_proposals": 0.00469,
+    "gold": 0.36789
+  },
+  "postgres_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "stage": "gold",
+  "ingestion": {
+    "source_generation_s": 1.1956435150132165,
+    "serialize_copy_commit_s": 2.080545885990432
+  },
+  "silver": {
+    "person": 10000,
+    "condition_occurrence": 10000,
+    "measurement": 200000,
+    "drug_exposure": 10000
+  },
+  "initial_dq": {
+    "issues": 1381,
+    "stages": {
+      "profile_s": 0.068,
+      "sql_rules_s": 1.632,
+      "phase2_s": 2.301,
+      "phase3_s": 0.92,
+      "persist_s": 0.236,
+      "total_s": 5.157
+    }
+  },
+  "proposal_count": 3,
+  "applied_operations": 1000,
+  "final_dq": {
+    "issues": 381,
+    "stages": {
+      "profile_s": 0.052,
+      "sql_rules_s": 1.407,
+      "phase2_s": 2.058,
+      "phase3_s": 0.86,
+      "persist_s": 0.079,
+      "total_s": 4.456
+    }
+  },
+  "final_proposal_count": 1,
+  "gold_gate": {
+    "run_id": "c9d3217f-9331-4a5e-9617-3bfa09df012b",
+    "total": 10000,
+    "eligible": 9619,
+    "percent": 96.19,
+    "passed": true,
+    "published": false
+  },
+  "gold_rows": {
+    "person": 9619,
+    "condition_occurrence": 9619,
+    "measurement": 192380,
+    "drug_exposure": 9619
+  },
+  "elapsed_s": 24.350365
+}

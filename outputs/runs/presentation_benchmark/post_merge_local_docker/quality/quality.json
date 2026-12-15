@@ -1,0 +1,207 @@
+{
+  "measured_at_utc": "2026-12-15T03:28:07.061614+00:00",
+  "postgres_version": "16.16 (Debian 16.16-1.pgdg13+1)",
+  "people_per_trial": 1000,
+  "scored_rules": [
+    "MEASUREMENT_RANGE_ORDER",
+    "DRUG_DATE_ORDER",
+    "MEASUREMENT_RESULT_MISSING"
+  ],
+  "trials": [
+    {
+      "seed": 42,
+      "enabled_sql_rules": 33,
+      "detection": {
+        "MEASUREMENT_RANGE_ORDER": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "DRUG_DATE_ORDER": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "MEASUREMENT_RESULT_MISSING": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "correct": {
+        "MEASUREMENT_RANGE_ORDER": 50,
+        "DRUG_DATE_ORDER": 50,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "repairable": {
+        "MEASUREMENT_RANGE_ORDER": 50,
+        "DRUG_DATE_ORDER": 50,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "remaining": {
+        "MEASUREMENT_RANGE_ORDER": 0,
+        "DRUG_DATE_ORDER": 0,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "manual_missing_left": 25,
+      "unexpected_changes": 0,
+      "gold_before": {
+        "run_id": "352df1e3-e241-4172-91cb-8054b7185de6",
+        "total": 1000,
+        "eligible": 850,
+        "percent": 85.0,
+        "passed": false,
+        "published": false
+      },
+      "gold_after": {
+        "run_id": "425b77ea-3e4a-460c-b46c-16b56251d059",
+        "total": 1000,
+        "eligible": 975,
+        "percent": 97.5,
+        "passed": true,
+        "published": false
+      },
+      "published_expected_people": true,
+      "stale_after_edit": true,
+      "stale_after_rollback": true,
+      "rollback_restored": true,
+      "seconds": {
+        "dq_and_proposals": 0.22394,
+        "apply": 0.146906,
+        "dq_recheck": 0.146208,
+        "gold_publish": 0.012563,
+        "rollback": 0.092922
+      }
+    },
+    {
+      "seed": 43,
+      "enabled_sql_rules": 33,
+      "detection": {
+        "MEASUREMENT_RANGE_ORDER": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "DRUG_DATE_ORDER": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "MEASUREMENT_RESULT_MISSING": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "correct": {
+        "MEASUREMENT_RANGE_ORDER": 50,
+        "DRUG_DATE_ORDER": 50,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "repairable": {
+        "MEASUREMENT_RANGE_ORDER": 50,
+        "DRUG_DATE_ORDER": 50,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "remaining": {
+        "MEASUREMENT_RANGE_ORDER": 0,
+        "DRUG_DATE_ORDER": 0,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "manual_missing_left": 25,
+      "unexpected_changes": 0,
+      "gold_before": {
+        "run_id": "976b0926-6875-463e-a367-a285770524cc",
+        "total": 1000,
+        "eligible": 850,
+        "percent": 85.0,
+        "passed": false,
+        "published": false
+      },
+      "gold_after": {
+        "run_id": "b26da5b6-297b-4645-893d-78c432d42a46",
+        "total": 1000,
+        "eligible": 975,
+        "percent": 97.5,
+        "passed": true,
+        "published": false
+      },
+      "published_expected_people": true,
+      "stale_after_edit": true,
+      "stale_after_rollback": true,
+      "rollback_restored": true,
+      "seconds": {
+        "dq_and_proposals": 0.194304,
+        "apply": 0.140297,
+        "dq_recheck": 0.142882,
+        "gold_publish": 0.012429,
+        "rollback": 0.092564
+      }
+    },
+    {
+      "seed": 44,
+      "enabled_sql_rules": 33,
+      "detection": {
+        "MEASUREMENT_RANGE_ORDER": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "DRUG_DATE_ORDER": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        },
+        "MEASUREMENT_RESULT_MISSING": {
+          "tp": 50,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      "correct": {
+        "MEASUREMENT_RANGE_ORDER": 50,
+        "DRUG_DATE_ORDER": 50,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "repairable": {
+        "MEASUREMENT_RANGE_ORDER": 50,
+        "DRUG_DATE_ORDER": 50,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "remaining": {
+        "MEASUREMENT_RANGE_ORDER": 0,
+        "DRUG_DATE_ORDER": 0,
+        "MEASUREMENT_RESULT_MISSING": 25
+      },
+      "manual_missing_left": 25,
+      "unexpected_changes": 0,
+      "gold_before": {
+        "run_id": "2d9fa3d4-6074-48b1-bb09-9b630f10e3b0",
+        "total": 1000,
+        "eligible": 850,
+        "percent": 85.0,
+        "passed": false,
+        "published": false
+      },
+      "gold_after": {
+        "run_id": "113244b9-4d4d-4ef1-a4a9-eddd40c13a54",
+        "total": 1000,
+        "eligible": 975,
+        "percent": 97.5,
+        "passed": true,
+        "published": false
+      },
+      "published_expected_people": true,
+      "stale_after_edit": true,
+      "stale_after_rollback": true,
+      "rollback_restored": true,
+      "seconds": {
+        "dq_and_proposals": 0.192203,
+        "apply": 0.15248,
+        "dq_recheck": 0.142456,
+        "gold_publish": 0.024956,
+        "rollback": 0.094131
+      }
+    }
+  ]
+}
