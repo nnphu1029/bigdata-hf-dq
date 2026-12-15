@@ -1,0 +1,11 @@
+{
+  "group_ids": [
+    "39d9e92e6dbecc0cf925120af33c070a",
+    "90f29e5b91d77b4193a731a47f1ac536"
+  ],
+  "reviewer": "codex-authorized-synthetic",
+  "reason": "User-delegated synthetic benchmark review: every old/new operation matches independently labelled clean values",
+  "timestamp_utc": "2026-12-15T00:44:00.284964+00:00",
+  "review_mode": "delegated_synthetic_oracle",
+  "verified_operations": 22500
+}

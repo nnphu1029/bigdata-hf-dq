@@ -1,0 +1,5 @@
+id,metric,value,target,status
+SRS-2.3.1-BRONZE,bronze_rows_per_s,99577.39354180857,>= 5000,PASS
+SRS-2.3.1-SQL,sql_rules_s,8.707,< 30,PASS
+SRS-2.3.1-ANOMALY,anomaly_with_preparation_s,12.534,< 60,PASS
+SRS-2.3.1-TO-PROPOSALS,machine_to_proposals_s,50.204100999999994,< 300,PASS

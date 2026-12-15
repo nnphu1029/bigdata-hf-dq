@@ -1,0 +1,15 @@
+{"stage": "bronze_to_cdm", "started_at_utc": "2026-12-15T00:42:57.966731+00:00", "finished_at_utc": "2026-12-15T00:43:07.706274+00:00", "wall_s": 9.739539, "worker_cpu_s": 0.055092, "worker_rss_start_mb": 230.211, "worker_rss_peak_sampled_mb": 231.773}
+{"stage": "oracle_prepare", "started_at_utc": "2026-12-15T00:43:07.749511+00:00", "finished_at_utc": "2026-12-15T00:43:17.432407+00:00", "wall_s": 9.682885, "worker_cpu_s": 0.023125, "worker_rss_start_mb": 231.773, "worker_rss_peak_sampled_mb": 231.773}
+[1/5] Kiểm tra cấu trúc và thống kê dữ liệu OMOP.
+[1/5] Hoàn tất · 4 bảng, 1,050,000 dòng.
+[2/5] Phát hiện lỗi bằng luật SQL.
+[2/5] Hoàn tất · 33/33 luật đã chạy, 22,500 phát hiện.
+[3/5] Chuẩn hóa đơn vị và tạo đặc trưng người-năm.
+[3/5] Hoàn tất · 800,000 phép đo, 100,000 dòng người-năm.
+[4/5] Chạy IQR, PSI và Isolation Forest.
+[4/5] Hoàn tất · IQR 0, PSI 0, Isolation Forest 2,478.
+[5/5] Chuẩn hóa phát hiện, gom nhóm và xuất JSONL.
+[5/5] Hoàn tất · 24,978 phát hiện, 4 nhóm · Run b64de7d8-36d3-4796-b163-51d4a1d476a2.
+{"stage": "dq_initial", "started_at_utc": "2026-12-15T00:43:17.476384+00:00", "finished_at_utc": "2026-12-15T00:43:43.753796+00:00", "wall_s": 26.277414, "worker_cpu_s": 11.435882, "worker_rss_start_mb": 231.773, "worker_rss_peak_sampled_mb": 1461.66}
+{"stage": "proposal_initial", "started_at_utc": "2026-12-15T00:43:43.792045+00:00", "finished_at_utc": "2026-12-15T00:43:55.429272+00:00", "wall_s": 11.637228, "worker_cpu_s": 0.287759, "worker_rss_start_mb": 850.422, "worker_rss_peak_sampled_mb": 851.785}
+{"stage": "persist_initial", "started_at_utc": "2026-12-15T00:43:55.439801+00:00", "finished_at_utc": "2026-12-15T00:43:55.649636+00:00", "wall_s": 0.209838, "worker_cpu_s": 0.15996, "worker_rss_start_mb": 851.785, "worker_rss_peak_sampled_mb": 851.785}

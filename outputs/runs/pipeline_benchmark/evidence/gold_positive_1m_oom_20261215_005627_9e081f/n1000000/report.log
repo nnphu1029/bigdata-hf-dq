@@ -1,0 +1,56 @@
+=== COPY THIS REPORT FOR ANALYSIS ===
+N_BRONZE=1000000 OUTCOME=CRASHED
+SCENARIO=gold_positive REVIEW_MODE=delegated_synthetic_oracle
+Reference SRS: 4 vCPU / 16 GB RAM. Read environment.json to qualify PASS/FAIL.
+Machine timings exclude fixture generation, operator waiting and verification probes.
+METRIC bronze_rows_per_s=132153.15281741272
+METRIC mapping_input_tokens=16190
+METRIC mapping_output_tokens=0
+METRIC mapping_system1_backend="liquid_api:d1.3-ultra"
+METRIC mapping_system2_backend="none"
+METRIC cdm_counts={"person": 500000, "condition_occurrence": 1000000, "measurement": 8000000, "drug_exposure": 1000000}
+METRIC worker_processing_peak_rss_mib=275.637
+PERF SRS-2.3.1-BRONZE REPORT_ONLY value=132153.15281741272 target=Measure and report (SRS)
+PERF SRS-2.3.1-SQL NOT_MEASURED value=None target=Measure and report (SRS)
+PERF SRS-2.3.1-ANOMALY NOT_MEASURED value=None target=Measure and report (SRS)
+PERF SRS-2.3.1-TO-PROPOSALS NOT_MEASURED value=None target=Measure and report (SRS)
+CHECK FR-ING-01 PARTIAL Streaming CSV COPY: 1000000 rows, types=['text']. JSONL/arbitrary schemas not tested; this bypasses the UI file reader.
+CHECK FR-ING-02 PASS sample=1000; reported rows=1000000; COUNT(*) remains a full-table count
+CHECK FR-ING-03 PARTIAL Mapping produced; selective escalation/assignment optimality not exhaustively tested. See mapping.json.
+CHECK FR-ING-04 PARTIAL Dry-run generated previews; CDM empty after preview. Await explicit mapping approval.
+CHECK FR-ING-05 NOT_TESTED Outside the evidence collected so far
+CHECK FR-DET-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-DET-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-DET-03 NOT_TESTED Outside the evidence collected so far
+CHECK FR-DET-04 NOT_TESTED Outside the evidence collected so far
+CHECK FR-DET-05 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-03 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-04 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-05 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-06 NOT_TESTED Outside the evidence collected so far
+CHECK FR-GLD-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-GLD-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-GLD-03 NOT_TESTED Outside the evidence collected so far
+CHECK FR-REG-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-REG-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-UI-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-UI-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-UI-03 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-01 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-02 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-03 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-04 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-05 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-01 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-02 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-03 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-04 NOT_TESTED Outside the evidence collected so far
+CHECK AI-DETECTION-PRECISION NOT_TESTED SRS: overall >=95%, each error type >=85%. No injected-error oracle in this workload.
+CHECK AI-DETECTION-RECALL NOT_TESTED SRS: >=92%. No injected-error oracle in this workload.
+CHECK AI-CORRECTION-ACCURACY NOT_TESTED SRS: >=85% repaired records match original clean values. Remediation precision is not this metric; no clean-value oracle here.
+CHECK AI-REGRESSION NOT_TESTED SRS: 0 clean records damaged. Requires before/after clean-truth scoring; not inferred from DQ counts.
+ERROR {"phase": "propose", "oom_killed": "true", "exit_code": 137}
+=== END REPORT ===
+

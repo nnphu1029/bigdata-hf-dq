@@ -1,0 +1,42 @@
+{
+  "timestamp_utc": "20261214_232536",
+  "db_name": "hfregistry_scale_bench_10m_20261215",
+  "db_dropped": true,
+  "chunk_size": 25000,
+  "sample_rows": 1000,
+  "scales": [
+    10000000
+  ],
+  "results": [
+    {
+      "n_rows": 10000000,
+      "status": "OK",
+      "gen_s": 25.6193,
+      "bronze_copy_s": 68.0033,
+      "ingest_total_s": 93.6226,
+      "copy_rows_per_s": 147051.7,
+      "profile_o1_s": 0.9346,
+      "agent_heuristic_s": 0.003,
+      "agent_hybrid_s": 4.4614,
+      "agent_input_tokens": 19632,
+      "agent_output_tokens": 113,
+      "escalated_cols": 1,
+      "system1_backend": "liquid_api:d1.3-ultra",
+      "system2_backend": "google_ai_studio:gemini-3.5-flash-lite",
+      "slot_accuracy": 1.0,
+      "sql_compile_ms": 0.201,
+      "sql_transform_s": 899.465,
+      "transform_rows_per_s": 11117.7,
+      "cdm_out_rows_per_s": 111547.4,
+      "cdm_person": 3333334,
+      "cdm_condition_occurrence": 10000000,
+      "cdm_measurement": 80000000,
+      "cdm_drug_exposure": 6999687,
+      "cdm_total_rows": 100333021,
+      "current_rss_mb": 214.11,
+      "peak_rss_mb": 226.59,
+      "hybrid_error": null,
+      "transform_error": null
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "n_bronze_rows": 1000000,
+  "outcome": "CRASHED",
+  "metrics": {
+    "bronze_rows_per_s": 132153.15281741272,
+    "mapping_input_tokens": 16190,
+    "mapping_output_tokens": 0,
+    "mapping_system1_backend": "liquid_api:d1.3-ultra",
+    "mapping_system2_backend": "none",
+    "cdm_counts": {
+      "person": 500000,
+      "condition_occurrence": 1000000,
+      "measurement": 8000000,
+      "drug_exposure": 1000000
+    },
+    "worker_processing_peak_rss_mib": 275.637
+  },
+  "performance": [
+    {
+      "id": "SRS-2.3.1-BRONZE",
+      "metric": "bronze_rows_per_s",
+      "value": 132153.15281741272,
+      "target": "Measure and report (SRS)",
+      "status": "REPORT_ONLY"
+    },
+    {
+      "id": "SRS-2.3.1-SQL",
+      "metric": "sql_rules_s",
+      "value": null,
+      "target": "Measure and report (SRS)",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "id": "SRS-2.3.1-ANOMALY",
+      "metric": "anomaly_with_preparation_s",
+      "value": null,
+      "target": "Measure and report (SRS)",
+      "status": "NOT_MEASURED"
+    },
+    {
+      "id": "SRS-2.3.1-TO-PROPOSALS",
+      "metric": "machine_to_proposals_s",
+      "value": null,
+      "target": "Measure and report (SRS)",
+      "status": "NOT_MEASURED"
+    }
+  ],
+  "checks": {
+    "FR-ING-01": {
+      "status": "PARTIAL",
+      "evidence": "Streaming CSV COPY: 1000000 rows, types=['text']. JSONL/arbitrary schemas not tested; this bypasses the UI file reader."
+    },
+    "FR-ING-02": {
+      "status": "PASS",
+      "evidence": "sample=1000; reported rows=1000000; COUNT(*) remains a full-table count"
+    },
+    "FR-ING-03": {
+      "status": "PARTIAL",
+      "evidence": "Mapping produced; selective escalation/assignment optimality not exhaustively tested. See mapping.json."
+    },
+    "FR-ING-04": {
+      "status": "PARTIAL",
+      "evidence": "Dry-run generated previews; CDM empty after preview. Await explicit mapping approval."
+    },
+    "FR-ING-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-06": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-REG-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-REG-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "AI-DETECTION-PRECISION": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: overall >=95%, each error type >=85%. No injected-error oracle in this workload."
+    },
+    "AI-DETECTION-RECALL": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: >=92%. No injected-error oracle in this workload."
+    },
+    "AI-CORRECTION-ACCURACY": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: >=85% repaired records match original clean values. Remediation precision is not this metric; no clean-value oracle here."
+    },
+    "AI-REGRESSION": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: 0 clean records damaged. Requires before/after clean-truth scoring; not inferred from DQ counts."
+    }
+  },
+  "error": {
+    "phase": "propose",
+    "oom_killed": "true",
+    "exit_code": 137
+  },
+  "human_decisions": [
+    {
+      "action": "approve_mapping",
+      "reviewer": "benchmark-operator",
+      "review_mode": "delegated_synthetic_oracle",
+      "timestamp_utc": "2026-12-15T00:57:21.153095+00:00"
+    }
+  ],
+  "scenario": "gold_positive",
+  "review_mode": "delegated_synthetic_oracle",
+  "db_dropped": true,
+  "scope": "synthetic single batch; correction oracle only for gold_positive; no global AI detection accuracy claim"
+}

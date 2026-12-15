@@ -1,0 +1,35 @@
+{
+  "timestamp_utc": "2026-12-14T23:43:19.208422+00:00",
+  "scales": [
+    100000,
+    1000000,
+    10000000
+  ],
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "modes": [
+    "rule_only",
+    "rule_llm"
+  ],
+  "n_unit": "total_cdm_rows",
+  "error_period": 20,
+  "python": "3.11.18",
+  "platform": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.36",
+  "fixture_version": "correction-v1-9variants-8rules",
+  "sample_interval_s": 0.1,
+  "source_sha256": {
+    "benchmark/correction/eval_correction.py": "3bf46f3c6fed95f7d513f10f82247bd7adaac91939b4f964564f6163c1290dbf",
+    "benchmark/correction/fixtures.py": "5863338f1b6317a80f43e91e5f24c4ae29095afefcb375631cf9eb0693ea757e",
+    "agent/correction/engine.py": "85ad145e68944d0a3f1f256978176840f3578c3d6d8d464c31bc0e8e010304cf",
+    "agent/correction/fixers.py": "862754945ec883cb85145e87df8486d87dba657ef6ab745248e5d4b157839df9",
+    "agent/correction/llm.py": "fde580989a337950996432a49dc9d835162852b0b1e24be54a4108a0e31e049f",
+    "agent/cdm_stub.py": "1f0b0032286c9b79168e652c1d85fde896474d624f369a1c5041c53d4eb577bf"
+  },
+  "scope": "build_proposals + separate persistence; oracle findings; no DQ/apply/Gold",
+  "llm_edits_enabled": false,
+  "quality_scope": "synthetic remediation policy, not clinical accuracy",
+  "llm_explanation_quality": "requires human review; not scored automatically"
+}

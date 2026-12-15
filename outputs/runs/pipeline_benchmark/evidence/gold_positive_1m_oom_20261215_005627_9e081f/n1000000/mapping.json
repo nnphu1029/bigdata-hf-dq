@@ -1,0 +1,692 @@
+{
+  "source_table": "bronze.raw_source",
+  "source_name": "srs_benchmark",
+  "mappings": [
+    {
+      "source_column": "ma_ban_ghi",
+      "semantic_slot": "source_record_id",
+      "target_table": "cdm.condition_occurrence",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9484,
+      "margin": 0.9366,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "source_record_id",
+          "prob": 0.9484
+        },
+        {
+          "slot": "unmapped_ignore",
+          "prob": 0.0117
+        },
+        {
+          "slot": "person_source_value",
+          "prob": 0.0089
+        }
+      ],
+      "explanation": "Mã bản ghi / mã lượt khám duy nhất của nguồn (p=0.95, margin=0.94)"
+    },
+    {
+      "source_column": "ma_bn",
+      "semantic_slot": "person_source_value",
+      "target_table": "cdm.person",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9942,
+      "margin": 0.9917,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "person_source_value",
+          "prob": 0.9942
+        },
+        {
+          "slot": "source_record_id",
+          "prob": 0.0026
+        },
+        {
+          "slot": "unmapped_ignore",
+          "prob": 0.0006
+        }
+      ],
+      "explanation": "Mã bệnh nhân định danh trong bệnh viện (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "gioi_tinh",
+      "semantic_slot": "gender",
+      "target_table": "cdm.person",
+      "unit": null,
+      "date_format": null,
+      "gender_map": "NAM_NU",
+      "confidence": 0.9958,
+      "margin": 0.9948,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "gender",
+          "prob": 0.9958
+        },
+        {
+          "slot": "person_source_value",
+          "prob": 0.001
+        },
+        {
+          "slot": "year_of_birth",
+          "prob": 0.0008
+        }
+      ],
+      "explanation": "Giới tính bệnh nhân (Nam/Nu, M/F, 1/2) (p=1.00, margin=0.99)"
+    },
+    {
+      "source_column": "nam_sinh",
+      "semantic_slot": "year_of_birth",
+      "target_table": "cdm.person",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9964,
+      "margin": 0.9959,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "year_of_birth",
+          "prob": 0.9964
+        },
+        {
+          "slot": "birth_date",
+          "prob": 0.0005
+        },
+        {
+          "slot": "gender",
+          "prob": 0.0005
+        }
+      ],
+      "explanation": "Năm sinh (số nguyên 4 chữ số, khoảng 1900-2026) (p=1.00, margin=1.00)"
+    },
+    {
+      "source_column": "ngay_nhap_vien",
+      "semantic_slot": "event_date",
+      "target_table": "cdm.condition_occurrence",
+      "unit": null,
+      "date_format": "DD/MM/YYYY",
+      "gender_map": null,
+      "confidence": 0.9649,
+      "margin": 0.9468,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "event_date",
+          "prob": 0.9649
+        },
+        {
+          "slot": "drug_start_date",
+          "prob": 0.0181
+        },
+        {
+          "slot": "condition_end_date",
+          "prob": 0.0033
+        }
+      ],
+      "explanation": "Ngày nhập viện / ngày khám / ngày ghi nhận sự kiện lâm sàng chính (p=0.96, margin=0.95)"
+    },
+    {
+      "source_column": "ma_icd10",
+      "semantic_slot": "condition_code",
+      "target_table": "cdm.condition_occurrence",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9938,
+      "margin": 0.9931,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "condition_code",
+          "prob": 0.9938
+        },
+        {
+          "slot": "event_date",
+          "prob": 0.0007
+        },
+        {
+          "slot": "condition_concept_id",
+          "prob": 0.0006
+        }
+      ],
+      "explanation": "Mã chẩn đoán bệnh (ICD-10 suy tim như I50.0, I50.9, I110) (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "ngay_ket_thuc_benh",
+      "semantic_slot": "condition_end_date",
+      "target_table": "cdm.condition_occurrence",
+      "unit": null,
+      "date_format": "DD/MM/YYYY",
+      "gender_map": null,
+      "confidence": 0.9851,
+      "margin": 0.9806,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "condition_end_date",
+          "prob": 0.9851
+        },
+        {
+          "slot": "event_date",
+          "prob": 0.0044
+        },
+        {
+          "slot": "drug_end_date",
+          "prob": 0.0017
+        }
+      ],
+      "explanation": "Ngày kết thúc chẩn đoán / ngày ra viện (p=0.99, margin=0.98)"
+    },
+    {
+      "source_column": "condition_concept_override",
+      "semantic_slot": "condition_concept_id",
+      "target_table": "cdm.condition_occurrence",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9975,
+      "margin": 0.997,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "condition_concept_id",
+          "prob": 0.9975
+        },
+        {
+          "slot": "unmapped_ignore",
+          "prob": 0.0004
+        },
+        {
+          "slot": "event_date",
+          "prob": 0.0004
+        }
+      ],
+      "explanation": "Mã concept_id OMOP chẩn đoán (thường để trống hoặc số nguyên lớn/âm test lỗi) (p=1.00, margin=1.00)"
+    },
+    {
+      "source_column": "lvef_pct",
+      "semantic_slot": "meas_lvef",
+      "target_table": "cdm.measurement",
+      "unit": "%",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9954,
+      "margin": 0.9945,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_lvef",
+          "prob": 0.9954
+        },
+        {
+          "slot": "meas_lvef_range_low",
+          "prob": 0.0008
+        },
+        {
+          "slot": "meas_lvef_range_high",
+          "prob": 0.0008
+        }
+      ],
+      "explanation": "Chỉ số LVEF / Phân suất tống máu thất trái (% , khoảng ~10-80) (p=1.00, margin=0.99)"
+    },
+    {
+      "source_column": "bnp_pgml",
+      "semantic_slot": "meas_bnp",
+      "target_table": "cdm.measurement",
+      "unit": "pg/mL",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9861,
+      "margin": 0.98,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_bnp",
+          "prob": 0.9861
+        },
+        {
+          "slot": "meas_nt_probnp",
+          "prob": 0.0061
+        },
+        {
+          "slot": "meas_lvef",
+          "prob": 0.0014
+        }
+      ],
+      "explanation": "Xét nghiệm BNP (pg/mL hoặc ng/L, thường vài chục đến vài nghìn) (p=0.99, margin=0.98)"
+    },
+    {
+      "source_column": "nt_probnp_pgml",
+      "semantic_slot": "meas_nt_probnp",
+      "target_table": "cdm.measurement",
+      "unit": "pg/mL",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9965,
+      "margin": 0.9952,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_nt_probnp",
+          "prob": 0.9965
+        },
+        {
+          "slot": "meas_bnp",
+          "prob": 0.0013
+        },
+        {
+          "slot": "meas_lvef",
+          "prob": 0.0003
+        }
+      ],
+      "explanation": "Xét nghiệm NT-proBNP (pg/mL hoặc ng/L, thường hàng trăm đến chục nghìn) (p=1.00, margin=1.00)"
+    },
+    {
+      "source_column": "creatinine_mgdl",
+      "semantic_slot": "meas_creatinine",
+      "target_table": "cdm.measurement",
+      "unit": "mg/dL",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9969,
+      "margin": 0.9965,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_creatinine",
+          "prob": 0.9969
+        },
+        {
+          "slot": "meas_creatinine_unit_col",
+          "prob": 0.0004
+        },
+        {
+          "slot": "meas_bnp",
+          "prob": 0.0002
+        }
+      ],
+      "explanation": "Creatinine máu (mg/dL khoảng 0.4-6.0 hoặc umol/L khoảng 35-550) (p=1.00, margin=1.00)"
+    },
+    {
+      "source_column": "kali_mmol",
+      "semantic_slot": "meas_potassium",
+      "target_table": "cdm.measurement",
+      "unit": "mmol/L",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9974,
+      "margin": 0.9971,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_potassium",
+          "prob": 0.9974
+        },
+        {
+          "slot": "meas_creatinine",
+          "prob": 0.0003
+        },
+        {
+          "slot": "meas_lvef",
+          "prob": 0.0003
+        }
+      ],
+      "explanation": "Kali máu / Potassium (mmol/L hoặc mEq/L, khoảng hẹp ~2.8-6.5) (p=1.00, margin=1.00)"
+    },
+    {
+      "source_column": "nhip_tim",
+      "semantic_slot": "meas_heart_rate",
+      "target_table": "cdm.measurement",
+      "unit": "bpm",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9943,
+      "margin": 0.9935,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_heart_rate",
+          "prob": 0.9943
+        },
+        {
+          "slot": "meas_systolic_bp",
+          "prob": 0.0008
+        },
+        {
+          "slot": "meas_diastolic_bp",
+          "prob": 0.0008
+        }
+      ],
+      "explanation": "Nhịp tim (/min hoặc bpm, khoảng ~45-150) (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "huyet_ap_tam_thu",
+      "semantic_slot": "meas_systolic_bp",
+      "target_table": "cdm.measurement",
+      "unit": "mmHg",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9776,
+      "margin": 0.968,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_systolic_bp",
+          "prob": 0.9776
+        },
+        {
+          "slot": "meas_diastolic_bp",
+          "prob": 0.0096
+        },
+        {
+          "slot": "meas_heart_rate",
+          "prob": 0.0026
+        }
+      ],
+      "explanation": "Huyết áp tâm thu (mmHg, luôn lớn hơn tâm trương, khoảng ~85-185) (p=0.98, margin=0.97)"
+    },
+    {
+      "source_column": "huyet_ap_tam_truong",
+      "semantic_slot": "meas_diastolic_bp",
+      "target_table": "cdm.measurement",
+      "unit": "mmHg",
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9831,
+      "margin": 0.9776,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_diastolic_bp",
+          "prob": 0.9831
+        },
+        {
+          "slot": "meas_systolic_bp",
+          "prob": 0.0055
+        },
+        {
+          "slot": "meas_heart_rate",
+          "prob": 0.0024
+        }
+      ],
+      "explanation": "Huyết áp tâm trương (mmHg, luôn nhỏ hơn tâm thu, khoảng ~45-120) (p=0.98, margin=0.98)"
+    },
+    {
+      "source_column": "lvef_range_low",
+      "semantic_slot": "meas_lvef_range_low",
+      "target_table": "cdm.measurement",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9962,
+      "margin": 0.9948,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_lvef_range_low",
+          "prob": 0.9962
+        },
+        {
+          "slot": "meas_lvef_range_high",
+          "prob": 0.0013
+        },
+        {
+          "slot": "meas_lvef",
+          "prob": 0.0007
+        }
+      ],
+      "explanation": "Ngưỡng dưới tham chiếu của LVEF (p=1.00, margin=0.99)"
+    },
+    {
+      "source_column": "lvef_range_high",
+      "semantic_slot": "meas_lvef_range_high",
+      "target_table": "cdm.measurement",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9943,
+      "margin": 0.9927,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_lvef_range_high",
+          "prob": 0.9943
+        },
+        {
+          "slot": "meas_lvef_range_low",
+          "prob": 0.0016
+        },
+        {
+          "slot": "meas_lvef",
+          "prob": 0.0013
+        }
+      ],
+      "explanation": "Ngưỡng trên tham chiếu của LVEF (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "creatinine_unit_override",
+      "semantic_slot": "meas_creatinine_unit_col",
+      "target_table": "cdm.measurement",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9978,
+      "margin": 0.9971,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "meas_creatinine_unit_col",
+          "prob": 0.9978
+        },
+        {
+          "slot": "unmapped_ignore",
+          "prob": 0.0007
+        },
+        {
+          "slot": "meas_creatinine",
+          "prob": 0.0003
+        }
+      ],
+      "explanation": "Cột ghi đè đơn vị của Creatinine (thường rỗng hoặc nhãn đơn vị lỗi) (p=1.00, margin=1.00)"
+    },
+    {
+      "source_column": "ma_thuoc",
+      "semantic_slot": "drug_code",
+      "target_table": "cdm.drug_exposure",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9955,
+      "margin": 0.9944,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "drug_code",
+          "prob": 0.9955
+        },
+        {
+          "slot": "unmapped_ignore",
+          "prob": 0.0011
+        },
+        {
+          "slot": "drug_refills",
+          "prob": 0.0004
+        }
+      ],
+      "explanation": "Mã thuốc / tên thuốc điều trị suy tim (p=1.00, margin=0.99)"
+    },
+    {
+      "source_column": "ngay_bat_dau_thuoc",
+      "semantic_slot": "drug_start_date",
+      "target_table": "cdm.drug_exposure",
+      "unit": null,
+      "date_format": "DD/MM/YYYY",
+      "gender_map": null,
+      "confidence": 0.9908,
+      "margin": 0.9864,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "drug_start_date",
+          "prob": 0.9908
+        },
+        {
+          "slot": "event_date",
+          "prob": 0.0044
+        },
+        {
+          "slot": "condition_end_date",
+          "prob": 0.0007
+        }
+      ],
+      "explanation": "Ngày bắt đầu dùng thuốc (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "ngay_ket_thuc_thuoc",
+      "semantic_slot": "drug_end_date",
+      "target_table": "cdm.drug_exposure",
+      "unit": null,
+      "date_format": "DD/MM/YYYY",
+      "gender_map": null,
+      "confidence": 0.9881,
+      "margin": 0.9851,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "drug_end_date",
+          "prob": 0.9881
+        },
+        {
+          "slot": "drug_start_date",
+          "prob": 0.0029
+        },
+        {
+          "slot": "condition_end_date",
+          "prob": 0.0021
+        }
+      ],
+      "explanation": "Ngày kết thúc dùng thuốc (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "so_ngay_dung_thuoc",
+      "semantic_slot": "drug_days_supply",
+      "target_table": "cdm.drug_exposure",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9938,
+      "margin": 0.9925,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "drug_days_supply",
+          "prob": 0.9938
+        },
+        {
+          "slot": "drug_quantity",
+          "prob": 0.0013
+        },
+        {
+          "slot": "drug_refills",
+          "prob": 0.0012
+        }
+      ],
+      "explanation": "Số ngày cấp / dùng thuốc (thường 7, 14, 28, 30) (p=0.99, margin=0.99)"
+    },
+    {
+      "source_column": "khoa_dieu_tri",
+      "semantic_slot": "unmapped_ignore",
+      "target_table": "UNMAPPED",
+      "unit": null,
+      "date_format": null,
+      "gender_map": null,
+      "confidence": 0.9855,
+      "margin": 0.9759,
+      "decided_by": "system1",
+      "needs_review": false,
+      "conflict": false,
+      "top_candidates": [
+        {
+          "slot": "unmapped_ignore",
+          "prob": 0.9855
+        },
+        {
+          "slot": "care_site",
+          "prob": 0.0097
+        },
+        {
+          "slot": "event_date",
+          "prob": 0.0005
+        }
+      ],
+      "explanation": "Cột hành chính, khoa hoặc phòng ban điều trị nội bộ, ghi chú tự do không thuộc 4 bảng OMOP mục tiêu (p=0.99, margin=0.98)"
+    }
+  ],
+  "metrics": {
+    "mode": "hybrid",
+    "system1_backend": "liquid_api:d1.3-ultra",
+    "system2_backend": "none",
+    "total_columns": 24,
+    "system1_resolved": 24,
+    "escalated_to_llm": 0,
+    "escalation_rate": 0.0,
+    "latency_ms": 1246.21,
+    "system1_latency_ms": 1242.25,
+    "system2_latency_ms": 0.0,
+    "input_tokens": 16190,
+    "output_tokens": 0
+  }
+}

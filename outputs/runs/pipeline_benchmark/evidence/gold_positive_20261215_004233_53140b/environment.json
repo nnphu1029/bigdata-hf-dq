@@ -1,0 +1,21 @@
+{
+    "docker_memory_bytes":  8171720704,
+    "scales":  [
+                   100000
+               ],
+    "matches_docker_capacity":  false,
+    "gold_threshold":  80,
+    "docker_cpus":  20,
+    "image_id":  "sha256:e4cc377bd7f4d1a09a30782f0aa9f1870cbc8a91dd0ef06b633ea411faf0880b",
+    "worker_memory_gib":  5,
+    "synthetic_review":  true,
+    "scenario":  "gold_positive",
+    "reference_vm":  "4 vCPU, 16 GB RAM (SRS)",
+    "cpu_quota_per_container":  2,
+    "offline":  false,
+    "qualification":  "Container quotas approximate workload limits; not proof of a dedicated reference VM.",
+    "sampling":  "Docker stats every approximately 4-6s; excludes inactive file cache; worker RSS every 0.1s",
+    "postgres_memory_gib":  1,
+    "seed":  42,
+    "timestamp_utc":  "2026-12-15T00:42:33.9068193Z"
+}

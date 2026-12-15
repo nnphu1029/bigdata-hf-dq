@@ -1,0 +1,221 @@
+{
+  "n_bronze_rows": 100000,
+  "outcome": "GOLD_BLOCKED",
+  "metrics": {
+    "bronze_rows_per_s": 228323.01313313973,
+    "cdm_counts": {
+      "person": 33334,
+      "condition_occurrence": 100000,
+      "measurement": 800000,
+      "drug_exposure": 70159
+    },
+    "issues_initial": 19968,
+    "groups_initial": 11,
+    "group_findings_with_ops_ratio_initial": 0.0,
+    "group_findings_manual_ratio_initial": 1.0,
+    "llm_input_tokens_initial": 987,
+    "llm_output_tokens_initial": 173,
+    "llm_usage_complete_initial": true,
+    "llm_advice_failures_initial": 0,
+    "sql_rules_s": 8.449,
+    "anomaly_models_s": 3.968,
+    "anomaly_with_preparation_s": 13.32,
+    "machine_to_proposals_s": 46.279633,
+    "applied_cells_or_rows": 0
+  },
+  "performance": [
+    {
+      "id": "SRS-2.3.1-BRONZE",
+      "metric": "bronze_rows_per_s",
+      "value": 228323.01313313973,
+      "target": ">= 5000",
+      "status": "PASS"
+    },
+    {
+      "id": "SRS-2.3.1-SQL",
+      "metric": "sql_rules_s",
+      "value": 8.449,
+      "target": "< 30",
+      "status": "PASS"
+    },
+    {
+      "id": "SRS-2.3.1-ANOMALY",
+      "metric": "anomaly_with_preparation_s",
+      "value": 13.32,
+      "target": "< 60",
+      "status": "PASS"
+    },
+    {
+      "id": "SRS-2.3.1-TO-PROPOSALS",
+      "metric": "machine_to_proposals_s",
+      "value": 46.279633,
+      "target": "< 300",
+      "status": "PASS"
+    }
+  ],
+  "checks": {
+    "FR-ING-01": {
+      "status": "PARTIAL",
+      "evidence": "Streaming CSV COPY: 100000 rows, types=['text']. JSONL/arbitrary schemas not tested; this bypasses the UI file reader."
+    },
+    "FR-ING-02": {
+      "status": "PASS",
+      "evidence": "sample=1000; reported rows=100000; COUNT(*) remains a full-table count"
+    },
+    "FR-ING-03": {
+      "status": "PARTIAL",
+      "evidence": "Mapping produced; selective escalation/assignment optimality not exhaustively tested. See mapping.json."
+    },
+    "FR-ING-04": {
+      "status": "PARTIAL",
+      "evidence": "Operator approved mapping; isolated preview + SQL ETL completed. Arbitrary malformed-value preservation not exhaustively tested."
+    },
+    "FR-ING-05": {
+      "status": "PARTIAL",
+      "evidence": "Production schema gate passed; negative schema cases not tested in this run."
+    },
+    "FR-DET-01": {
+      "status": "PASS",
+      "evidence": "Production profiling completed; field completeness saved as Parquet."
+    },
+    "FR-DET-02": {
+      "status": "PARTIAL",
+      "evidence": "Executed 33/33 SQL rules; read-only invariants not independently proven."
+    },
+    "FR-DET-03": {
+      "status": "PARTIAL",
+      "evidence": "Production unit normalization completed; concept/source precedence not tested with dedicated conflicting fixtures."
+    },
+    "FR-DET-04": {
+      "status": "PASS",
+      "evidence": "{'iqr_groups': 8, 'psi_groups': 8, 'isolation_forest_status': 'COMPLETED', 'iqr_issue_count': 15060, 'psi_issue_count': 0, 'isolation_forest_issue_count': 1391}"
+    },
+    "FR-DET-05": {
+      "status": "PASS",
+      "evidence": "Production normalization/grouping/persistence and Parquet/JSONL exports completed."
+    },
+    "FR-COR-01": {
+      "status": "PASS",
+      "evidence": "11 proposals / 11 groups; manual proposals allowed."
+    },
+    "FR-COR-02": {
+      "status": "PARTIAL",
+      "evidence": "LLM edits disabled; deterministic/manual production paths used; no clinical accuracy oracle."
+    },
+    "FR-COR-03": {
+      "status": "PARTIAL",
+      "evidence": "Terminal samples and full old/new JSON supplied; web side-by-side UI not tested."
+    },
+    "FR-COR-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-06": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-02": {
+      "status": "PARTIAL",
+      "evidence": "Production gate assessed at configured threshold=80%; all negative cases not tested."
+    },
+    "FR-GLD-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-REG-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-REG-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-03": {
+      "status": "PARTIAL",
+      "evidence": "Observed backend selected by config; failover/provider-switch scenarios not tested."
+    },
+    "NFR-OPS-04": {
+      "status": "PASS",
+      "evidence": "Run IDs, per-stage artifacts, summaries and history persisted."
+    },
+    "AI-DETECTION-PRECISION": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: overall >=95%, each error type >=85%. No injected-error oracle in this workload."
+    },
+    "AI-DETECTION-RECALL": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: >=92%. No injected-error oracle in this workload."
+    },
+    "AI-CORRECTION-ACCURACY": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: >=85% repaired records match original clean values. Remediation precision is not this metric; no clean-value oracle here."
+    },
+    "AI-REGRESSION": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: 0 clean records damaged. Requires before/after clean-truth scoring; not inferred from DQ counts."
+    }
+  },
+  "error": null,
+  "human_decisions": [
+    {
+      "action": "approve_mapping",
+      "reviewer": "terminal-reviewer",
+      "timestamp_utc": "2026-12-15T00:21:28.750603+00:00"
+    },
+    {
+      "timestamp_utc": "2026-12-15T00:23:52.1611081Z",
+      "reason": "",
+      "group_ids": [],
+      "reviewer": "terminal-reviewer"
+    }
+  ],
+  "scope": "single synthetic batch; terminal review; no AI ground-truth accuracy claim"
+}

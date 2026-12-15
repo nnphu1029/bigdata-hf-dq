@@ -1,0 +1,7 @@
+{"stage": "bronze_to_cdm", "started_at_utc": "2026-12-15T00:57:21.216203+00:00", "finished_at_utc": "2026-12-15T00:58:49.703920+00:00", "wall_s": 88.487737, "worker_cpu_s": 0.195336, "worker_rss_start_mb": 230.648, "worker_rss_peak_sampled_mb": 232.523}
+{"stage": "oracle_prepare", "started_at_utc": "2026-12-15T00:58:49.763774+00:00", "finished_at_utc": "2026-12-15T01:00:26.649699+00:00", "wall_s": 96.885934, "worker_cpu_s": 0.181824, "worker_rss_start_mb": 232.523, "worker_rss_peak_sampled_mb": 232.523}
+[1/5] Kiểm tra cấu trúc và thống kê dữ liệu OMOP.
+[1/5] Hoàn tất · 4 bảng, 10,500,000 dòng.
+[2/5] Phát hiện lỗi bằng luật SQL.
+[2/5] Hoàn tất · 33/33 luật đã chạy, 225,000 phát hiện.
+[3/5] Chuẩn hóa đơn vị và tạo đặc trưng người-năm.

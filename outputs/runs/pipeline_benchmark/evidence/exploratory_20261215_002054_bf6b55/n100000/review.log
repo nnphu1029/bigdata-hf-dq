@@ -1,0 +1,2 @@
+{"stage": "apply_reviewed_corrections", "started_at_utc": "2026-12-15T00:23:55.938599+00:00", "finished_at_utc": "2026-12-15T00:23:55.939153+00:00", "wall_s": 0.000549, "worker_cpu_s": 0.000513, "worker_rss_start_mb": 225.883, "worker_rss_peak_sampled_mb": 225.883}
+{"stage": "gold_gate", "started_at_utc": "2026-12-15T00:23:56.007991+00:00", "finished_at_utc": "2026-12-15T00:23:56.050721+00:00", "wall_s": 0.042724, "worker_cpu_s": 0.013204, "worker_rss_start_mb": 225.883, "worker_rss_peak_sampled_mb": 229.633}

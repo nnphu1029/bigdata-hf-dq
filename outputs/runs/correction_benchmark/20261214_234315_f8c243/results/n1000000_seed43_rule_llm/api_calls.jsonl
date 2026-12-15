@@ -1,0 +1,11 @@
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 4740.044, "input_tokens": 334, "output_tokens": 77, "total_tokens": 411, "rule_id": "CONCEPT_ID_NEGATIVE"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1000.592, "input_tokens": 277, "output_tokens": 99, "total_tokens": 376, "rule_id": "CONDITION_DATE_ORDER"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 967.852, "input_tokens": 260, "output_tokens": 67, "total_tokens": 327, "rule_id": "DRUG_NEGATIVE_QUANTITY"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 429, "latency_ms": 158.106, "input_tokens": null, "output_tokens": null, "total_tokens": null, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 2, "status_code": 429, "latency_ms": 71.579, "input_tokens": null, "output_tokens": null, "total_tokens": null, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 3, "status_code": 200, "latency_ms": 4397.228, "input_tokens": 272, "output_tokens": 120, "total_tokens": 392, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 5064.069, "input_tokens": 271, "output_tokens": 75, "total_tokens": 346, "rule_id": "MEASUREMENT_RANGE_ORDER"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 930.301, "input_tokens": 279, "output_tokens": 65, "total_tokens": 344, "rule_id": "MEASUREMENT_RESULT_MISSING"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1410.123, "input_tokens": 282, "output_tokens": 81, "total_tokens": 363, "rule_id": "PERSON_BIRTH_COMPONENTS_INVALID"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 503, "latency_ms": 1867.421, "input_tokens": null, "output_tokens": null, "total_tokens": null, "rule_id": "PERSON_BIRTH_YEAR_RANGE"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 2, "status_code": 200, "latency_ms": 823.202, "input_tokens": 258, "output_tokens": 56, "total_tokens": 314, "rule_id": "PERSON_BIRTH_YEAR_RANGE"}

@@ -1,0 +1,22 @@
+[
+  {
+    "backend": "google_ai_studio:gemini-3.5-flash-lite",
+    "attempt": 1,
+    "status_code": 200,
+    "latency_ms": 4799.723,
+    "input_tokens": 481,
+    "output_tokens": 93,
+    "total_tokens": 574,
+    "rule_id": "MEASUREMENT_RESULT_MISSING"
+  },
+  {
+    "backend": "google_ai_studio:gemini-3.5-flash-lite",
+    "attempt": 1,
+    "status_code": 200,
+    "latency_ms": 1144.367,
+    "input_tokens": 506,
+    "output_tokens": 80,
+    "total_tokens": 586,
+    "rule_id": "MEASUREMENT_UNIT_UNMAPPED"
+  }
+]

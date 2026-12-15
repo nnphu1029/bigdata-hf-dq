@@ -1,0 +1,20 @@
+[
+  {
+    "rule_id": "MEASUREMENT_RANGE_ORDER",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 3992.258
+  },
+  {
+    "rule_id": "DRUG_DURATION_MISMATCH",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 3747.078
+  },
+  {
+    "rule_id": "MEASUREMENT_OUTSIDE_RECORDED_RANGE",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 3634.785
+  }
+]

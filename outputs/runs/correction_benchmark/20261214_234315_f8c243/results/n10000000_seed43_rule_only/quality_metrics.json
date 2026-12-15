@@ -1,0 +1,64 @@
+{
+  "operations": 500001,
+  "correct_operations": 500001,
+  "incorrect_operations": 0,
+  "missed_operations": 0,
+  "operation_precision": 1.0,
+  "operation_recall": 1.0,
+  "invalid_operations": 0,
+  "manual_target_operations": 0,
+  "clean_target_operations": 0,
+  "manual_abstention_rate": 1.0,
+  "clean_record_damage_rate": 0.0,
+  "by_rule": {
+    "CONCEPT_ID_NEGATIVE": {
+      "tp": 62500,
+      "fp": 0,
+      "expected_operations": 62500,
+      "recall": 1.0
+    },
+    "CONDITION_DATE_ORDER": {
+      "tp": 125000,
+      "fp": 0,
+      "expected_operations": 125000,
+      "recall": 1.0
+    },
+    "DRUG_NEGATIVE_REFILLS": {
+      "tp": 62500,
+      "fp": 0,
+      "expected_operations": 62500,
+      "recall": 1.0
+    },
+    "MEASUREMENT_RANGE_ORDER": {
+      "tp": 83334,
+      "fp": 0,
+      "expected_operations": 83334,
+      "recall": 1.0
+    },
+    "MEASUREMENT_RESULT_MISSING": {
+      "tp": 41667,
+      "fp": 0,
+      "expected_operations": 41667,
+      "recall": 1.0
+    },
+    "PERSON_BIRTH_COMPONENTS_INVALID": {
+      "tp": 125000,
+      "fp": 0,
+      "expected_operations": 125000,
+      "recall": 1.0
+    },
+    "PERSON_BIRTH_YEAR_RANGE": {
+      "tp": 0,
+      "fp": 0,
+      "expected_operations": 0,
+      "recall": null
+    },
+    "DRUG_NEGATIVE_QUANTITY": {
+      "tp": 0,
+      "fp": 0,
+      "expected_operations": 0,
+      "recall": null
+    }
+  },
+  "mismatch_samples": []
+}

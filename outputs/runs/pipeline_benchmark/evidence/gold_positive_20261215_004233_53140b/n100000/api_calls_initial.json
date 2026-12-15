@@ -1,0 +1,32 @@
+[
+  {
+    "backend": "google_ai_studio:gemini-3.5-flash-lite",
+    "attempt": 1,
+    "status_code": 200,
+    "latency_ms": 3911.65,
+    "input_tokens": 367,
+    "output_tokens": 100,
+    "total_tokens": 467,
+    "rule_id": "MEASUREMENT_RANGE_ORDER"
+  },
+  {
+    "backend": "google_ai_studio:gemini-3.5-flash-lite",
+    "attempt": 1,
+    "status_code": 200,
+    "latency_ms": 3732.537,
+    "input_tokens": 414,
+    "output_tokens": 124,
+    "total_tokens": 538,
+    "rule_id": "DRUG_DURATION_MISMATCH"
+  },
+  {
+    "backend": "google_ai_studio:gemini-3.5-flash-lite",
+    "attempt": 1,
+    "status_code": 200,
+    "latency_ms": 3617.98,
+    "input_tokens": 538,
+    "output_tokens": 80,
+    "total_tokens": 618,
+    "rule_id": "MEASUREMENT_OUTSIDE_RECORDED_RANGE"
+  }
+]

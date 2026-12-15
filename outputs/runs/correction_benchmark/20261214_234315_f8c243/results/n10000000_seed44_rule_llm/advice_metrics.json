@@ -1,0 +1,50 @@
+[
+  {
+    "rule_id": "CONCEPT_ID_NEGATIVE",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 5040.039
+  },
+  {
+    "rule_id": "CONDITION_DATE_ORDER",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 3107.765
+  },
+  {
+    "rule_id": "DRUG_NEGATIVE_QUANTITY",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 1022.207
+  },
+  {
+    "rule_id": "DRUG_NEGATIVE_REFILLS",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 733.941
+  },
+  {
+    "rule_id": "MEASUREMENT_RANGE_ORDER",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 750.292
+  },
+  {
+    "rule_id": "MEASUREMENT_RESULT_MISSING",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 1791.57
+  },
+  {
+    "rule_id": "PERSON_BIRTH_COMPONENTS_INVALID",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 1542.557
+  },
+  {
+    "rule_id": "PERSON_BIRTH_YEAR_RANGE",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 1719.795
+  }
+]

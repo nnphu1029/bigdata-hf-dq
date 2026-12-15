@@ -1,0 +1,37 @@
+﻿[CASE] n=100000 seed=42 mode=rule_only
+{"n_rows": 100000, "seed": 42, "mode": "rule_only", "status": "OK", "agent_s": 0.043092, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=100000 seed=42 mode=rule_llm
+{"n_rows": 100000, "seed": 42, "mode": "rule_llm", "status": "OK", "agent_s": 21.537934, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2183}
+[CASE] n=100000 seed=43 mode=rule_llm
+{"n_rows": 100000, "seed": 43, "mode": "rule_llm", "status": "OK", "agent_s": 16.995545, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2179}
+[CASE] n=100000 seed=43 mode=rule_only
+{"n_rows": 100000, "seed": 43, "mode": "rule_only", "status": "OK", "agent_s": 0.04785, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=100000 seed=44 mode=rule_only
+{"n_rows": 100000, "seed": 44, "mode": "rule_only", "status": "OK", "agent_s": 0.044068, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=100000 seed=44 mode=rule_llm
+{"n_rows": 100000, "seed": 44, "mode": "rule_llm", "status": "DEGRADED", "agent_s": 19.367232, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 1917}
+[CASE] n=1000000 seed=42 mode=rule_only
+{"n_rows": 1000000, "seed": 42, "mode": "rule_only", "status": "OK", "agent_s": 0.491302, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=1000000 seed=42 mode=rule_llm
+{"n_rows": 1000000, "seed": 42, "mode": "rule_llm", "status": "OK", "agent_s": 25.937977, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2235}
+[CASE] n=1000000 seed=43 mode=rule_llm
+{"n_rows": 1000000, "seed": 43, "mode": "rule_llm", "status": "OK", "agent_s": 28.203686, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2233}
+[CASE] n=1000000 seed=43 mode=rule_only
+{"n_rows": 1000000, "seed": 43, "mode": "rule_only", "status": "OK", "agent_s": 0.493452, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=1000000 seed=44 mode=rule_only
+{"n_rows": 1000000, "seed": 44, "mode": "rule_only", "status": "OK", "agent_s": 0.484874, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=1000000 seed=44 mode=rule_llm
+{"n_rows": 1000000, "seed": 44, "mode": "rule_llm", "status": "OK", "agent_s": 21.981796, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2230}
+[CASE] n=10000000 seed=42 mode=rule_only
+{"n_rows": 10000000, "seed": 42, "mode": "rule_only", "status": "OK", "agent_s": 6.637016, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=10000000 seed=42 mode=rule_llm
+{"n_rows": 10000000, "seed": 42, "mode": "rule_llm", "status": "OK", "agent_s": 16.290225, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2284}
+[CASE] n=10000000 seed=43 mode=rule_llm
+{"n_rows": 10000000, "seed": 43, "mode": "rule_llm", "status": "OK", "agent_s": 21.119914, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2283}
+[CASE] n=10000000 seed=43 mode=rule_only
+{"n_rows": 10000000, "seed": 43, "mode": "rule_only", "status": "OK", "agent_s": 6.242527, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=10000000 seed=44 mode=rule_only
+{"n_rows": 10000000, "seed": 44, "mode": "rule_only", "status": "OK", "agent_s": 5.891498, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 0}
+[CASE] n=10000000 seed=44 mode=rule_llm
+{"n_rows": 10000000, "seed": 44, "mode": "rule_llm", "status": "OK", "agent_s": 21.558357, "operation_precision": 1.0, "operation_recall": 1.0, "input_tokens": 2285}
+Saved: /app/outputs/runs/correction_benchmark/20261214_234315_f8c243/results

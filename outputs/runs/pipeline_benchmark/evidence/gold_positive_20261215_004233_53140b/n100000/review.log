@@ -1,0 +1,18 @@
+APPLY 39d9e92e6dbecc0cf925120af33c070a ok=True changed=20000
+APPLY 90f29e5b91d77b4193a731a47f1ac536 ok=True changed=2500
+{"stage": "apply_reviewed_corrections", "started_at_utc": "2026-12-15T00:44:07.571138+00:00", "finished_at_utc": "2026-12-15T00:46:59.791167+00:00", "wall_s": 172.220061, "worker_cpu_s": 14.020877, "worker_rss_start_mb": 226.441, "worker_rss_peak_sampled_mb": 251.84}
+[1/5] Kiểm tra cấu trúc và thống kê dữ liệu OMOP.
+[1/5] Hoàn tất · 4 bảng, 1,050,000 dòng.
+[2/5] Phát hiện lỗi bằng luật SQL.
+[2/5] Hoàn tất · 33/33 luật đã chạy, 0 phát hiện.
+[3/5] Chuẩn hóa đơn vị và tạo đặc trưng người-năm.
+[3/5] Hoàn tất · 800,000 phép đo, 100,000 dòng người-năm.
+[4/5] Chạy IQR, PSI và Isolation Forest.
+[4/5] Hoàn tất · IQR 0, PSI 0, Isolation Forest 2,478.
+[5/5] Chuẩn hóa phát hiện, gom nhóm và xuất JSONL.
+[5/5] Hoàn tất · 2,478 phát hiện, 1 nhóm · Run 6f2118c8-78af-494d-bdd7-76455025224a.
+{"stage": "dq_recheck", "started_at_utc": "2026-12-15T00:46:59.972343+00:00", "finished_at_utc": "2026-12-15T00:47:20.589145+00:00", "wall_s": 20.61681, "worker_cpu_s": 7.842963, "worker_rss_start_mb": 240.238, "worker_rss_peak_sampled_mb": 1446.438}
+{"stage": "proposal_recheck", "started_at_utc": "2026-12-15T00:47:20.600530+00:00", "finished_at_utc": "2026-12-15T00:47:20.602767+00:00", "wall_s": 0.002232, "worker_cpu_s": 0.001515, "worker_rss_start_mb": 802.414, "worker_rss_peak_sampled_mb": 802.414}
+{"stage": "persist_recheck", "started_at_utc": "2026-12-15T00:47:20.617814+00:00", "finished_at_utc": "2026-12-15T00:47:20.625309+00:00", "wall_s": 0.007494, "worker_cpu_s": 0.00314, "worker_rss_start_mb": 802.414, "worker_rss_peak_sampled_mb": 802.414}
+{"stage": "verify_clean_records", "started_at_utc": "2026-12-15T00:47:20.675314+00:00", "finished_at_utc": "2026-12-15T00:47:31.306975+00:00", "wall_s": 10.631683, "worker_cpu_s": 0.028002, "worker_rss_start_mb": 802.414, "worker_rss_peak_sampled_mb": 802.414}
+{"stage": "gold_gate", "started_at_utc": "2026-12-15T00:47:31.403987+00:00", "finished_at_utc": "2026-12-15T00:47:31.422241+00:00", "wall_s": 0.01824, "worker_cpu_s": 0.002824, "worker_rss_start_mb": 802.414, "worker_rss_peak_sampled_mb": 802.414}

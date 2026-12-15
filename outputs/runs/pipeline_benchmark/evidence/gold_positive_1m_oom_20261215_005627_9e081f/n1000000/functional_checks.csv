@@ -1,0 +1,38 @@
+id,status,evidence
+FR-ING-01,PARTIAL,"Streaming CSV COPY: 1000000 rows, types=['text']. JSONL/arbitrary schemas not tested; this bypasses the UI file reader."
+FR-ING-02,PASS,sample=1000; reported rows=1000000; COUNT(*) remains a full-table count
+FR-ING-03,PARTIAL,Mapping produced; selective escalation/assignment optimality not exhaustively tested. See mapping.json.
+FR-ING-04,PARTIAL,Dry-run generated previews; CDM empty after preview. Await explicit mapping approval.
+FR-ING-05,NOT_TESTED,Outside the evidence collected so far
+FR-DET-01,NOT_TESTED,Outside the evidence collected so far
+FR-DET-02,NOT_TESTED,Outside the evidence collected so far
+FR-DET-03,NOT_TESTED,Outside the evidence collected so far
+FR-DET-04,NOT_TESTED,Outside the evidence collected so far
+FR-DET-05,NOT_TESTED,Outside the evidence collected so far
+FR-COR-01,NOT_TESTED,Outside the evidence collected so far
+FR-COR-02,NOT_TESTED,Outside the evidence collected so far
+FR-COR-03,NOT_TESTED,Outside the evidence collected so far
+FR-COR-04,NOT_TESTED,Outside the evidence collected so far
+FR-COR-05,NOT_TESTED,Outside the evidence collected so far
+FR-COR-06,NOT_TESTED,Outside the evidence collected so far
+FR-GLD-01,NOT_TESTED,Outside the evidence collected so far
+FR-GLD-02,NOT_TESTED,Outside the evidence collected so far
+FR-GLD-03,NOT_TESTED,Outside the evidence collected so far
+FR-REG-01,NOT_TESTED,Outside the evidence collected so far
+FR-REG-02,NOT_TESTED,Outside the evidence collected so far
+FR-UI-01,NOT_TESTED,Outside the evidence collected so far
+FR-UI-02,NOT_TESTED,Outside the evidence collected so far
+FR-UI-03,NOT_TESTED,Outside the evidence collected so far
+NFR-SAF-01,NOT_TESTED,Outside the evidence collected so far
+NFR-SAF-02,NOT_TESTED,Outside the evidence collected so far
+NFR-SAF-03,NOT_TESTED,Outside the evidence collected so far
+NFR-SAF-04,NOT_TESTED,Outside the evidence collected so far
+NFR-SAF-05,NOT_TESTED,Outside the evidence collected so far
+NFR-OPS-01,NOT_TESTED,Outside the evidence collected so far
+NFR-OPS-02,NOT_TESTED,Outside the evidence collected so far
+NFR-OPS-03,NOT_TESTED,Outside the evidence collected so far
+NFR-OPS-04,NOT_TESTED,Outside the evidence collected so far
+AI-DETECTION-PRECISION,NOT_TESTED,"SRS: overall >=95%, each error type >=85%. No injected-error oracle in this workload."
+AI-DETECTION-RECALL,NOT_TESTED,SRS: >=92%. No injected-error oracle in this workload.
+AI-CORRECTION-ACCURACY,NOT_TESTED,SRS: >=85% repaired records match original clean values. Remediation precision is not this metric; no clean-value oracle here.
+AI-REGRESSION,NOT_TESTED,SRS: 0 clean records damaged. Requires before/after clean-truth scoring; not inferred from DQ counts.

@@ -1,0 +1,6 @@
+{
+    "combined_peak_same_sample_bytes":  1853387440.1279998,
+    "worker_peak_sampled_bytes":  1392643145.728,
+    "note":  "Whole run, including setup, review phases and exports; not pure agent memory.",
+    "postgres_peak_sampled_bytes":  1073741824
+}

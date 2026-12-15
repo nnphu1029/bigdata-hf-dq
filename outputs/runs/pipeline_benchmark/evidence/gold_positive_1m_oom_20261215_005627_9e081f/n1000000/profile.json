@@ -1,0 +1,880 @@
+{
+  "source_name": "srs_benchmark",
+  "row_count": 1000000,
+  "sample_size": 1000,
+  "columns": [
+    {
+      "name": "ma_ban_ghi",
+      "inferred_dtype": "text",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 1000,
+      "unique_ratio": 1.0,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "SYN-R00000001",
+        "SYN-R00000002",
+        "SYN-R00000003",
+        "SYN-R00000004",
+        "SYN-R00000005"
+      ]
+    },
+    {
+      "name": "ma_bn",
+      "inferred_dtype": "text",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "SYN-P00000001",
+        "SYN-P00000002",
+        "SYN-P00000003",
+        "SYN-P00000004",
+        "SYN-P00000005"
+      ]
+    },
+    {
+      "name": "gioi_tinh",
+      "inferred_dtype": "categorical",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "Nam",
+        "Nu"
+      ],
+      "sample_values": [
+        "Nam",
+        "Nu"
+      ]
+    },
+    {
+      "name": "nam_sinh",
+      "inferred_dtype": "integer",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 1,
+      "unique_ratio": 0.001,
+      "int_ratio": 1.0,
+      "numeric_stats": {
+        "min": 1970.0,
+        "p05": 1970.0,
+        "median": 1970.0,
+        "p95": 1970.0,
+        "max": 1970.0,
+        "mean": 1970.0,
+        "std": 0.0
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 1.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [
+        "1970"
+      ],
+      "sample_values": [
+        "1970"
+      ]
+    },
+    {
+      "name": "ngay_nhap_vien",
+      "inferred_dtype": "date",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 1.0,
+        "date_dmy_only": 0.5,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "01/12/2025",
+        "31/01/2026"
+      ],
+      "sample_values": [
+        "01/12/2025",
+        "31/01/2026"
+      ]
+    },
+    {
+      "name": "ma_icd10",
+      "inferred_dtype": "categorical",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 1,
+      "unique_ratio": 0.001,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 1.0,
+        "unit_token": 0.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "I50.9"
+      ],
+      "sample_values": [
+        "I50.9"
+      ]
+    },
+    {
+      "name": "ngay_ket_thuc_benh",
+      "inferred_dtype": "date",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 1.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "06/12/2025",
+        "05/02/2026"
+      ],
+      "sample_values": [
+        "06/12/2025",
+        "05/02/2026"
+      ]
+    },
+    {
+      "name": "condition_concept_override",
+      "inferred_dtype": "empty",
+      "row_count": 1000,
+      "non_null_count": 0,
+      "null_rate": 1.0,
+      "unique_count": 0,
+      "unique_ratio": 0.0,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {},
+      "top_values": [],
+      "sample_values": []
+    },
+    {
+      "name": "lvef_pct",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.012,
+      "numeric_stats": {
+        "min": 40.0,
+        "p05": 40.969,
+        "median": 49.95,
+        "p95": 58.953,
+        "max": 59.98,
+        "mean": 49.95852000000001,
+        "std": 5.784796954915531
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "47.3",
+        "43.23",
+        "59.19",
+        "55.12",
+        "51.05"
+      ]
+    },
+    {
+      "name": "bnp_pgml",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.014,
+      "numeric_stats": {
+        "min": 100.1,
+        "p05": 104.955,
+        "median": 149.95,
+        "p95": 194.945,
+        "max": 199.8,
+        "mean": 149.98829999999998,
+        "std": 28.94301096482534
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "109.82",
+        "189.78",
+        "169.64",
+        "149.5",
+        "129.37"
+      ]
+    },
+    {
+      "name": "nt_probnp_pgml",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.024,
+      "numeric_stats": {
+        "min": 600.6,
+        "p05": 632.051,
+        "median": 901.49,
+        "p95": 1170.2694999999999,
+        "max": 1199.4,
+        "mean": 901.1,
+        "std": 173.09987553663927
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "1099.4",
+        "979.76",
+        "860.12",
+        "740.48",
+        "620.83"
+      ]
+    },
+    {
+      "name": "creatinine_mgdl",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 375,
+      "unique_ratio": 0.375,
+      "int_ratio": 0.002,
+      "numeric_stats": {
+        "min": 0.8,
+        "p05": 0.81995,
+        "median": 0.9984999999999999,
+        "p95": 1.1780499999999998,
+        "max": 1.2,
+        "mean": 0.99911,
+        "std": 0.1154368481031945
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "1.026",
+        "0.947",
+        "0.868",
+        "1.19",
+        "1.111"
+      ]
+    },
+    {
+      "name": "kali_mmol",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 324,
+      "unique_ratio": 0.324,
+      "int_ratio": 0.002,
+      "numeric_stats": {
+        "min": 4.0,
+        "p05": 4.01995,
+        "median": 4.199999999999999,
+        "p95": 4.38005,
+        "max": 4.4,
+        "mean": 4.199888,
+        "std": 0.11581096431685561
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "4.119",
+        "4.041",
+        "4.363",
+        "4.285",
+        "4.207"
+      ]
+    },
+    {
+      "name": "nhip_tim",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.014,
+      "numeric_stats": {
+        "min": 65.0,
+        "p05": 65.987,
+        "median": 75.0,
+        "p95": 83.971,
+        "max": 84.96,
+        "mean": 74.99351999999999,
+        "std": 5.783421306596987
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "65.63",
+        "81.79",
+        "77.92",
+        "74.05",
+        "70.18"
+      ]
+    },
+    {
+      "name": "huyet_ap_tam_thu",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.014,
+      "numeric_stats": {
+        "min": 110.0,
+        "p05": 110.987,
+        "median": 119.99000000000001,
+        "p95": 128.991,
+        "max": 130.0,
+        "mean": 119.9925,
+        "std": 5.768374290040479
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "125.32",
+        "121.49",
+        "117.66",
+        "113.83",
+        "110.0"
+      ]
+    },
+    {
+      "name": "huyet_ap_tam_truong",
+      "inferred_dtype": "numeric",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 500,
+      "unique_ratio": 0.5,
+      "int_ratio": 0.002,
+      "numeric_stats": {
+        "min": 65.01,
+        "p05": 65.75750000000001,
+        "median": 72.495,
+        "p95": 79.24249999999999,
+        "max": 79.99,
+        "mean": 72.4936,
+        "std": 4.33514856031486
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [],
+      "sample_values": [
+        "72.49",
+        "69.64",
+        "66.8",
+        "78.97",
+        "76.13"
+      ]
+    },
+    {
+      "name": "lvef_range_low",
+      "inferred_dtype": "integer",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 1.0,
+      "numeric_stats": {
+        "min": 10.0,
+        "p05": 10.0,
+        "median": 10.0,
+        "p95": 80.0,
+        "max": 80.0,
+        "mean": 17.0,
+        "std": 21.0
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [
+        "10",
+        "80"
+      ],
+      "sample_values": [
+        "10",
+        "80"
+      ]
+    },
+    {
+      "name": "lvef_range_high",
+      "inferred_dtype": "integer",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 1.0,
+      "numeric_stats": {
+        "min": 10.0,
+        "p05": 10.0,
+        "median": 80.0,
+        "p95": 80.0,
+        "max": 80.0,
+        "mean": 73.0,
+        "std": 21.0
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [
+        "80",
+        "10"
+      ],
+      "sample_values": [
+        "80",
+        "10"
+      ]
+    },
+    {
+      "name": "creatinine_unit_override",
+      "inferred_dtype": "categorical",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 1,
+      "unique_ratio": 0.001,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 1.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "mg/dL"
+      ],
+      "sample_values": [
+        "mg/dL"
+      ]
+    },
+    {
+      "name": "ma_thuoc",
+      "inferred_dtype": "categorical",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 1,
+      "unique_ratio": 0.001,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "DEMO_DRUG_1"
+      ],
+      "sample_values": [
+        "DEMO_DRUG_1"
+      ]
+    },
+    {
+      "name": "ngay_bat_dau_thuoc",
+      "inferred_dtype": "date",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 1.0,
+        "date_dmy_only": 0.5,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "01/12/2025",
+        "31/01/2026"
+      ],
+      "sample_values": [
+        "01/12/2025",
+        "31/01/2026"
+      ]
+    },
+    {
+      "name": "ngay_ket_thuc_thuoc",
+      "inferred_dtype": "date",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 1.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "07/12/2025",
+        "06/02/2026"
+      ],
+      "sample_values": [
+        "07/12/2025",
+        "06/02/2026"
+      ]
+    },
+    {
+      "name": "so_ngay_dung_thuoc",
+      "inferred_dtype": "integer",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 2,
+      "unique_ratio": 0.002,
+      "int_ratio": 1.0,
+      "numeric_stats": {
+        "min": 7.0,
+        "p05": 7.0,
+        "median": 7.0,
+        "p95": 7.0,
+        "max": 21.0,
+        "mean": 7.35,
+        "std": 2.1857492994394394
+      },
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 0.0,
+        "numeric_str": 1.0,
+        "year_4d": 0.0,
+        "negative_rate": 0.0
+      },
+      "top_values": [
+        "7",
+        "21"
+      ],
+      "sample_values": [
+        "7",
+        "21"
+      ]
+    },
+    {
+      "name": "khoa_dieu_tri",
+      "inferred_dtype": "categorical",
+      "row_count": 1000,
+      "non_null_count": 1000,
+      "null_rate": 0.0,
+      "unique_count": 1,
+      "unique_ratio": 0.001,
+      "int_ratio": 0.0,
+      "numeric_stats": null,
+      "regex_rates": {
+        "date_ymd": 0.0,
+        "date_slash": 0.0,
+        "date_dmy_only": 0.0,
+        "date_mdy_only": 0.0,
+        "icd10": 0.0,
+        "unit_token": 0.0,
+        "has_alpha": 1.0,
+        "numeric_str": 0.0
+      },
+      "top_values": [
+        "Synthetic test"
+      ],
+      "sample_values": [
+        "Synthetic test"
+      ]
+    }
+  ],
+  "pairwise_hints": {
+    "bp_pairs": [
+      {
+        "higher": "bnp_pgml",
+        "lower": "nhip_tim",
+        "gt_rate": 1.0
+      },
+      {
+        "higher": "bnp_pgml",
+        "lower": "huyet_ap_tam_truong",
+        "gt_rate": 1.0
+      },
+      {
+        "higher": "bnp_pgml",
+        "lower": "lvef_range_high",
+        "gt_rate": 1.0
+      },
+      {
+        "higher": "huyet_ap_tam_thu",
+        "lower": "nhip_tim",
+        "gt_rate": 1.0
+      },
+      {
+        "higher": "huyet_ap_tam_thu",
+        "lower": "huyet_ap_tam_truong",
+        "gt_rate": 1.0
+      },
+      {
+        "higher": "huyet_ap_tam_thu",
+        "lower": "lvef_range_high",
+        "gt_rate": 1.0
+      }
+    ],
+    "range_pairs": [
+      {
+        "low": "so_ngay_dung_thuoc",
+        "high": "lvef_range_low"
+      },
+      {
+        "low": "so_ngay_dung_thuoc",
+        "high": "lvef_range_high"
+      }
+    ],
+    "date_pairs": [
+      {
+        "earlier": "ngay_nhap_vien",
+        "later": "ngay_ket_thuc_benh",
+        "relation": "ordered",
+        "rate": 1.0
+      },
+      {
+        "col_a": "ngay_nhap_vien",
+        "col_b": "ngay_bat_dau_thuoc",
+        "relation": "identical",
+        "rate": 1.0
+      },
+      {
+        "earlier": "ngay_nhap_vien",
+        "later": "ngay_ket_thuc_thuoc",
+        "relation": "ordered",
+        "rate": 1.0
+      },
+      {
+        "earlier": "ngay_bat_dau_thuoc",
+        "later": "ngay_ket_thuc_benh",
+        "relation": "ordered",
+        "rate": 1.0
+      },
+      {
+        "earlier": "ngay_ket_thuc_benh",
+        "later": "ngay_ket_thuc_thuoc",
+        "relation": "ordered",
+        "rate": 1.0
+      },
+      {
+        "earlier": "ngay_bat_dau_thuoc",
+        "later": "ngay_ket_thuc_thuoc",
+        "relation": "ordered",
+        "rate": 1.0
+      }
+    ]
+  }
+}

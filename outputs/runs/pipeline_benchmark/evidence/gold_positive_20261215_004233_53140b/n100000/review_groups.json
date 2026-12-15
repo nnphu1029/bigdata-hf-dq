@@ -1,0 +1,112 @@
+[
+  {
+    "group_id": "329bb30b77e86ec18bd0c26fbb5c0c2f",
+    "rule_id": "IF_PATIENT_YEAR_FEATURES",
+    "risk": "high",
+    "confidence": 0.0,
+    "finding_count": 2478,
+    "operation_count": 0,
+    "affected_rows": 0,
+    "explanation": "Cần người duyệt xử lý thủ công. Không đủ căn cứ trong dữ liệu để agent tự đề xuất giá trị đúng.",
+    "ops_file": "review_ops/329bb30b77e86ec18bd0c26fbb5c0c2f.json",
+    "preview": []
+  },
+  {
+    "group_id": "39d9e92e6dbecc0cf925120af33c070a",
+    "rule_id": "MEASUREMENT_RANGE_ORDER",
+    "risk": "high",
+    "confidence": 0.35,
+    "finding_count": 10000,
+    "operation_count": 20000,
+    "affected_rows": 10000,
+    "explanation": "Cận dưới lớn hơn cận trên – dấu hiệu nhập đảo vị trí. Hoán đổi range_low và range_high (giá trị không đổi, chỉ đúng chỗ).\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Giá trị giới hạn dưới (range_low) đang lớn hơn giới hạn trên (range_high) do nhập ngược thứ tự, giả định hệ thống đã ghi nhầm vị trí của hai trường này.",
+    "ops_file": "review_ops/39d9e92e6dbecc0cf925120af33c070a.json",
+    "preview": [
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 61,
+        "column": "range_low",
+        "old": "80",
+        "new": "10",
+        "expected_row": null,
+        "keeper_row": null
+      },
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 61,
+        "column": "range_high",
+        "old": "10",
+        "new": "80",
+        "expected_row": null,
+        "keeper_row": null
+      },
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 141,
+        "column": "range_low",
+        "old": "80",
+        "new": "10",
+        "expected_row": null,
+        "keeper_row": null
+      }
+    ]
+  },
+  {
+    "group_id": "90f29e5b91d77b4193a731a47f1ac536",
+    "rule_id": "DRUG_DURATION_MISMATCH",
+    "risk": "high",
+    "confidence": 0.35,
+    "finding_count": 2500,
+    "operation_count": 2500,
+    "affected_rows": 2500,
+    "explanation": "days_supply lệch quá 1 ngày so với khoảng start–end (tính cả hai đầu). Agent tính lại days_supply từ hai mốc ngày. Chỉ hợp lý nếu hai mốc ngày đúng; với thuốc có refill hoặc dùng ngắt quãng, days_supply có thể khác khoảng ngày một cách hợp lệ → cần người duyệt xác nhận.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Phát hiện sự không đồng nhất giữa khoảng thời gian dùng thuốc thực tế (inclusive_interval_days) và lượng thuốc cấp phát (days_supply). Giả định rằng khoảng thời gian tính theo ngày bắt đầu và kết thúc là chính xác, do đó cần cập nhật lại trường days_supply cho phù hợp.",
+    "ops_file": "review_ops/90f29e5b91d77b4193a731a47f1ac536.json",
+    "preview": [
+      {
+        "kind": "update",
+        "table": "drug_exposure",
+        "record_id": 40,
+        "column": "days_supply",
+        "old": "21",
+        "new": "7",
+        "expected_row": null,
+        "keeper_row": null
+      },
+      {
+        "kind": "update",
+        "table": "drug_exposure",
+        "record_id": 80,
+        "column": "days_supply",
+        "old": "21",
+        "new": "7",
+        "expected_row": null,
+        "keeper_row": null
+      },
+      {
+        "kind": "update",
+        "table": "drug_exposure",
+        "record_id": 120,
+        "column": "days_supply",
+        "old": "21",
+        "new": "7",
+        "expected_row": null,
+        "keeper_row": null
+      }
+    ]
+  },
+  {
+    "group_id": "ff74e09306ec50327ab3e9c894b368d3",
+    "rule_id": "MEASUREMENT_OUTSIDE_RECORDED_RANGE",
+    "risk": "high",
+    "confidence": 0.0,
+    "finding_count": 10000,
+    "operation_count": 0,
+    "affected_rows": 0,
+    "explanation": "Cần người duyệt xử lý thủ công. Giá trị ngoài khoảng tham chiếu có thể là kết quả bệnh lý thật, không phải lỗi dữ liệu.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Các giá trị ngưỡng thấp (range_low) và ngưỡng cao (range_high) của chỉ số LVEF bị đảo ngược trật tự bình thường. Giả định rằng hệ thống hoặc quá trình ETL đã nhầm lẫn vị trí giữa giới hạn dưới và giới hạn trên của khoảng tham chiếu.",
+    "ops_file": "review_ops/ff74e09306ec50327ab3e9c894b368d3.json",
+    "preview": []
+  }
+]

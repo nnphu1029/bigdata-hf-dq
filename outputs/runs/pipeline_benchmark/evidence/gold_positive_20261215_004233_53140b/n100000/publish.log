@@ -1,0 +1,2 @@
+{"stage": "gold_publish", "started_at_utc": "2026-12-15T00:47:36.564995+00:00", "finished_at_utc": "2026-12-15T00:47:38.162983+00:00", "wall_s": 1.598002, "worker_cpu_s": 0.01575, "worker_rss_start_mb": 226.086, "worker_rss_peak_sampled_mb": 229.68}
+{"stage": "verify_gold_membership", "started_at_utc": "2026-12-15T00:47:38.228509+00:00", "finished_at_utc": "2026-12-15T00:48:19.509387+00:00", "wall_s": 41.280892, "worker_cpu_s": 0.084571, "worker_rss_start_mb": 229.68, "worker_rss_peak_sampled_mb": 229.836}

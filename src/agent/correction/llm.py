@@ -43,6 +43,23 @@ class CorrectionLLM:
     def __init__(self, backend: str, model: str, api_key: str, base_url: str = "", timeout: float = 45.0):
         self.backend, self.model, self.api_key, self.base_url, self.timeout = backend, model, api_key.strip(), base_url.rstrip("/"), timeout
         self.name = f"{backend}:{model}"
+        # Provider usage only; never retain prompts, credentials or response text.
+        self.request_metrics: list[dict[str, Any]] = []
+
+    def _record_response(self, response, started: float, attempt: int) -> dict:
+        data = {}
+        if response.status_code < 400:
+            data = response.json()
+        usage = data.get("usageMetadata", {}) if self.backend == "google_ai_studio" else data.get("usage", {})
+        self.request_metrics.append({
+            "backend": self.name, "attempt": attempt + 1,
+            "status_code": response.status_code,
+            "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+            "input_tokens": usage.get("promptTokenCount" if self.backend == "google_ai_studio" else "prompt_tokens"),
+            "output_tokens": usage.get("candidatesTokenCount" if self.backend == "google_ai_studio" else "completion_tokens"),
+            "total_tokens": usage.get("totalTokenCount" if self.backend == "google_ai_studio" else "total_tokens"),
+        })
+        return data
 
     @classmethod
     def from_env(cls) -> "CorrectionLLM | None":
@@ -57,6 +74,8 @@ class CorrectionLLM:
     def _complete(self, prompt: str) -> str:
         with httpx.Client(timeout=self.timeout) as client:
             for attempt in range(3):
+                started = time.perf_counter()
+                recorded = False
                 try:
                     if self.backend == "google_ai_studio":
                         cfg: dict[str, Any] = {"temperature": 0.0, "maxOutputTokens": 4096}
@@ -64,20 +83,31 @@ class CorrectionLLM:
                             cfg["responseMimeType"] = "application/json"
                         url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.model}:generateContent"
                         resp = client.post(url, headers={"x-goog-api-key": self.api_key}, json={"contents": [{"parts": [{"text": prompt}]}], "generationConfig": cfg})
+                        data = self._record_response(resp, started, attempt)
+                        recorded = True
                         resp.raise_for_status()
-                        parts = resp.json().get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
                         return "".join(p.get("text", "") for p in parts if not p.get("thought"))
                     endpoint = self.base_url if self.base_url.endswith("/chat/completions") else f"{self.base_url}/chat/completions"
                     headers = {"Authorization": f"Bearer {self.api_key}"} if self.api_key else {}
                     body = {"model": self.model, "temperature": 0.0, "max_tokens": 2048, "messages": [{"role": "user", "content": prompt}]}
                     resp = client.post(endpoint, json=body, headers=headers)
+                    data = self._record_response(resp, started, attempt)
+                    recorded = True
                     resp.raise_for_status()
-                    return resp.json()["choices"][0]["message"]["content"]
+                    return data["choices"][0]["message"]["content"]
                 except httpx.HTTPStatusError as exc:
                     if attempt == 2:
                         raise RuntimeError(f"LLM backend {self.name} HTTP {exc.response.status_code}") from None
                     time.sleep(1.5 * (attempt + 1))
-                except Exception:
+                except Exception as exc:
+                    if not recorded:
+                        self.request_metrics.append({
+                            "backend": self.name, "attempt": attempt + 1,
+                            "latency_ms": round((time.perf_counter() - started) * 1000, 3),
+                            "error_type": type(exc).__name__, "status_code": None,
+                            "input_tokens": None, "output_tokens": None, "total_tokens": None,
+                        })
                     if attempt == 2:
                         raise
                     time.sleep(1.5 * (attempt + 1))

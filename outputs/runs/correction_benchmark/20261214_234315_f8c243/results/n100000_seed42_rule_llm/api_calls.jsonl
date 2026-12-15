@@ -1,0 +1,8 @@
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1381.921, "input_tokens": 329, "output_tokens": 154, "total_tokens": 483, "rule_id": "CONCEPT_ID_NEGATIVE"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 6001.276, "input_tokens": 268, "output_tokens": 62, "total_tokens": 330, "rule_id": "CONDITION_DATE_ORDER"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 3692.019, "input_tokens": 254, "output_tokens": 54, "total_tokens": 308, "rule_id": "DRUG_NEGATIVE_QUANTITY"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 2517.553, "input_tokens": 266, "output_tokens": 84, "total_tokens": 350, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1906.939, "input_tokens": 263, "output_tokens": 100, "total_tokens": 363, "rule_id": "MEASUREMENT_RANGE_ORDER"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 927.401, "input_tokens": 274, "output_tokens": 55, "total_tokens": 329, "rule_id": "MEASUREMENT_RESULT_MISSING"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 3256.203, "input_tokens": 275, "output_tokens": 73, "total_tokens": 348, "rule_id": "PERSON_BIRTH_COMPONENTS_INVALID"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1609.516, "input_tokens": 254, "output_tokens": 53, "total_tokens": 307, "rule_id": "PERSON_BIRTH_YEAR_RANGE"}

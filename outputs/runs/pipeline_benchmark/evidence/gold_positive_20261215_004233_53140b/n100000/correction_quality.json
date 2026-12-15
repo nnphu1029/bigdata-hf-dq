@@ -1,0 +1,7 @@
+{
+  "target_records": 12500,
+  "target_mismatches": 0,
+  "clean_records_damaged": 0,
+  "unexpected_records": 0,
+  "record_correction_accuracy": 1.0
+}

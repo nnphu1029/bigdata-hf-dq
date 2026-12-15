@@ -1,0 +1,16 @@
+[
+  {
+    "group_id": "39d9e92e6dbecc0cf925120af33c070a",
+    "ok": true,
+    "message": "Đã áp dụng 20000 thay đổi.",
+    "changed": 20000,
+    "skipped": 0
+  },
+  {
+    "group_id": "90f29e5b91d77b4193a731a47f1ac536",
+    "ok": true,
+    "message": "Đã áp dụng 2500 thay đổi.",
+    "changed": 2500,
+    "skipped": 0
+  }
+]

@@ -1,0 +1,233 @@
+{
+  "checks": {
+    "FR-ING-01": {
+      "status": "PARTIAL",
+      "evidence": "Streaming CSV COPY: 1000000 rows, types=['text']. JSONL/arbitrary schemas not tested; this bypasses the UI file reader."
+    },
+    "FR-ING-02": {
+      "status": "PASS",
+      "evidence": "sample=1000; reported rows=1000000; COUNT(*) remains a full-table count"
+    },
+    "FR-ING-03": {
+      "status": "PARTIAL",
+      "evidence": "Mapping produced; selective escalation/assignment optimality not exhaustively tested. See mapping.json."
+    },
+    "FR-ING-04": {
+      "status": "PARTIAL",
+      "evidence": "Dry-run generated previews; CDM empty after preview. Await explicit mapping approval."
+    },
+    "FR-ING-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-DET-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-COR-06": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-GLD-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-REG-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-REG-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "FR-UI-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-SAF-05": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-01": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-02": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-03": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "NFR-OPS-04": {
+      "status": "NOT_TESTED",
+      "evidence": "Outside the evidence collected so far"
+    },
+    "AI-DETECTION-PRECISION": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: overall >=95%, each error type >=85%. No injected-error oracle in this workload."
+    },
+    "AI-DETECTION-RECALL": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: >=92%. No injected-error oracle in this workload."
+    },
+    "AI-CORRECTION-ACCURACY": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: >=85% repaired records match original clean values. Remediation precision is not this metric; no clean-value oracle here."
+    },
+    "AI-REGRESSION": {
+      "status": "NOT_TESTED",
+      "evidence": "SRS: 0 clean records damaged. Requires before/after clean-truth scoring; not inferred from DQ counts."
+    }
+  },
+  "metrics": {
+    "bronze_rows_per_s": 132153.15281741272,
+    "mapping_input_tokens": 16190,
+    "mapping_output_tokens": 0,
+    "mapping_system1_backend": "liquid_api:d1.3-ultra",
+    "mapping_system2_backend": "none",
+    "cdm_counts": {
+      "person": 500000,
+      "condition_occurrence": 1000000,
+      "measurement": 8000000,
+      "drug_exposure": 1000000
+    }
+  },
+  "n": 1000000,
+  "seed": 42,
+  "threshold": 80,
+  "offline": false,
+  "reviewer": "benchmark-operator",
+  "db_name": "hf_pipeline_bench_b13dd7cbf44343e09c14",
+  "scenario": "gold_positive",
+  "review_mode": "delegated_synthetic_oracle",
+  "started_at_utc": "2026-12-15T00:56:33.409037+00:00",
+  "outcome": "CRASHED",
+  "source_hashes": {
+    "benchmark/pipeline/eval_pipeline.py": "7710bbb1e31235e92e0cea71d835bc914a672491e592fcc95f483aba59ae9475",
+    "benchmark/pipeline/requirements.py": "efa320ca14877096254bf3a8a14a796cfaf8038b9443389db8fe81fb2b4ce88e",
+    "benchmark/pipeline/positive_fixture.py": "ab0d315efe8f980f34fc51a497d47204f335e28239b0fee9f008f004e0107c0f",
+    "hf_omop_demo/pipeline.py": "a9b8248bcb5595698e287999407816aa531a08c5d6c00eeac1cf3947338beb2a",
+    "hf_omop_demo/gold.py": "e6b97e68dff8fa693173942cf36b0f8377bf5ab1dcaddbd2732f4cc08935cb3e"
+  },
+  "fixture_manifest": {
+    "scenario": "gold_positive_v1",
+    "n_source_rows": 1000000,
+    "seed": 42,
+    "reference_date": "2025-12-01",
+    "current_date": "2026-01-31",
+    "range_error_records": 100000,
+    "duration_error_records": 25000,
+    "expected_target_records": 125000,
+    "expected_operations": 225000,
+    "clean_values": {
+      "lvef_range_low": 10,
+      "lvef_range_high": 80,
+      "so_ngay_dung_thuoc": 7
+    },
+    "injection_schedule": "current events only; zero-based (patient+seed)%5=0 range swap; %20=1 days_supply=21",
+    "detector_policy": "unchanged production SQL, IQR, PSI, IF and Gold threshold"
+  },
+  "source_sha256": "37e49fe6563dc379189592b57c41045a6e0fe00c42987a4893a149c56359b41b",
+  "bronze_started_at_utc": "2026-12-15T00:56:57.745454+00:00",
+  "mapping_metrics": {
+    "mode": "hybrid",
+    "system1_backend": "liquid_api:d1.3-ultra",
+    "system2_backend": "none",
+    "total_columns": 24,
+    "system1_resolved": 24,
+    "escalated_to_llm": 0,
+    "escalation_rate": 0.0,
+    "latency_ms": 1246.21,
+    "system1_latency_ms": 1242.25,
+    "system2_latency_ms": 0.0,
+    "input_tokens": 16190,
+    "output_tokens": 0
+  },
+  "dry_run_isolated": true,
+  "synthetic_mapping_approved_sha256": "cf5d57b24112e0d1ffce93b0c0de4ee3860123b57e7a4fccfe0c6d53425dae0e",
+  "human_decisions": [
+    {
+      "action": "approve_mapping",
+      "reviewer": "benchmark-operator",
+      "review_mode": "delegated_synthetic_oracle",
+      "timestamp_utc": "2026-12-15T00:57:21.153095+00:00"
+    }
+  ],
+  "oracle_expected_operations": 225000,
+  "error": {
+    "phase": "propose",
+    "oom_killed": "true",
+    "exit_code": 137
+  },
+  "db_dropped": true
+}

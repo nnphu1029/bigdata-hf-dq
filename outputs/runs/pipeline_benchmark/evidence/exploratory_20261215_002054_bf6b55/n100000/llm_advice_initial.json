@@ -1,0 +1,14 @@
+[
+  {
+    "rule_id": "MEASUREMENT_RESULT_MISSING",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 4907.01
+  },
+  {
+    "rule_id": "MEASUREMENT_UNIT_UNMAPPED",
+    "ok": true,
+    "nonempty_explanation": true,
+    "latency_ms": 1159.815
+  }
+]

@@ -43,6 +43,11 @@ def create_proposals(conn, run_id, previous_run_id=None, *, llm=True):
     decision does NOT certify the newly checked dataset. ``llm=True`` uses
     the LLM from env if configured.
     """
+    return persist_proposals(conn, run_id, build_proposals(conn, run_id, llm=llm))
+
+
+def persist_proposals(conn, run_id, proposals):
+    """Store already-built proposals, so generation and persistence can be timed separately."""
     conn.exec_driver_sql("""
             CREATE TABLE IF NOT EXISTS analytics.cdm_proposal (
                 run_id VARCHAR(36) NOT NULL,
@@ -59,7 +64,7 @@ def create_proposals(conn, run_id, previous_run_id=None, *, llm=True):
     """)
     conn.exec_driver_sql("ALTER TABLE analytics.cdm_proposal ADD COLUMN IF NOT EXISTS sql_preview TEXT")
     ensure_correction_tables(conn)
-    agent_proposals = {p.group_id: p for p in build_proposals(conn, run_id, llm=llm)}
+    agent_proposals = {p.group_id: p for p in proposals}
     # DQ rechecks must make fresh proposals: carrying an "approved" status
     # forward can misreport an issue resolved without applying any changes.
     group_ids = [row["group_id"] for row in conn.execute(

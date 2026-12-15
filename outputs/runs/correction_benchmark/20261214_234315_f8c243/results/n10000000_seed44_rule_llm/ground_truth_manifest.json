@@ -1,0 +1,77 @@
+{
+  "cdm_counts": {
+    "person": 2500000,
+    "condition_occurrence": 2500000,
+    "measurement": 2500000,
+    "drug_exposure": 2500000
+  },
+  "finding_count": 500000,
+  "expected_operations": 500001,
+  "manual_records": 166666,
+  "case_counts": [
+    {
+      "table": "person",
+      "rule_id": "PERSON_BIRTH_COMPONENTS_INVALID",
+      "variant": 0,
+      "records": 62500,
+      "expected_operations": 125000
+    },
+    {
+      "table": "person",
+      "rule_id": "PERSON_BIRTH_YEAR_RANGE",
+      "variant": 1,
+      "records": 62500,
+      "expected_operations": 0
+    },
+    {
+      "table": "condition_occurrence",
+      "rule_id": "CONCEPT_ID_NEGATIVE",
+      "variant": 0,
+      "records": 62500,
+      "expected_operations": 62500
+    },
+    {
+      "table": "condition_occurrence",
+      "rule_id": "CONDITION_DATE_ORDER",
+      "variant": 1,
+      "records": 62500,
+      "expected_operations": 125000
+    },
+    {
+      "table": "measurement",
+      "rule_id": "MEASUREMENT_RANGE_ORDER",
+      "variant": 0,
+      "records": 41667,
+      "expected_operations": 83334
+    },
+    {
+      "table": "measurement",
+      "rule_id": "MEASUREMENT_RESULT_MISSING",
+      "variant": 1,
+      "records": 41667,
+      "expected_operations": 41667
+    },
+    {
+      "table": "measurement",
+      "rule_id": "MEASUREMENT_RESULT_MISSING",
+      "variant": 2,
+      "records": 41666,
+      "expected_operations": 0
+    },
+    {
+      "table": "drug_exposure",
+      "rule_id": "DRUG_NEGATIVE_REFILLS",
+      "variant": 0,
+      "records": 62500,
+      "expected_operations": 62500
+    },
+    {
+      "table": "drug_exposure",
+      "rule_id": "DRUG_NEGATIVE_QUANTITY",
+      "variant": 1,
+      "records": 62500,
+      "expected_operations": 0
+    }
+  ],
+  "actual_error_rate": 0.05
+}

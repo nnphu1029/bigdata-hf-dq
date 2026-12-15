@@ -1,0 +1,224 @@
+[
+  {
+    "rule_id": "CONCEPT_ID_NEGATIVE",
+    "finding_count": 62500,
+    "affected_rows": 62500,
+    "explanation": "Mã concept âm không tồn tại trong OMOP. Đặt về 0 (\"No matching concept\") – giá trị chuẩn cho mã chưa ánh xạ; giá trị nguồn vẫn còn ở cột *_source_value để ánh xạ lại.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Phát hiện các mã chẩn đoán (condition_concept_id) bị lỗi mang giá trị âm do lỗi hệ thống trong quá trình trích xuất dữ liệu. Giả định rằng các mã này không hợp lệ nên cần được đưa về 0 để biểu thị chưa ánh xạ.",
+    "risk": "medium",
+    "confidence": 0.8,
+    "ops_sample": [
+      {
+        "kind": "update",
+        "table": "condition_occurrence",
+        "record_id": 1300758,
+        "column": "condition_concept_id",
+        "old": "-7",
+        "new": "0"
+      },
+      {
+        "kind": "update",
+        "table": "condition_occurrence",
+        "record_id": 1601838,
+        "column": "condition_concept_id",
+        "old": "-7",
+        "new": "0"
+      },
+      {
+        "kind": "update",
+        "table": "condition_occurrence",
+        "record_id": 686838,
+        "column": "condition_concept_id",
+        "old": "-7",
+        "new": "0"
+      }
+    ]
+  },
+  {
+    "rule_id": "CONDITION_DATE_ORDER",
+    "finding_count": 62500,
+    "affected_rows": 62500,
+    "explanation": "Ngày kết thúc sớm hơn ngày bắt đầu – thường do nhập đảo hai mốc. Agent hoán đổi hai mốc (và căn lại giờ nếu có). Nếu một trong hai mốc là nhập sai thật sự (không chỉ đảo), hãy Từ chối và đối chiếu nguồn.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Phát hiện thời điểm kết thúc bệnh lý xảy ra trước thời điểm bắt đầu do lỗi nhập liệu hoặc đảo ngược trường dữ liệu. Giả định rằng thứ tự ngày bị ghi ngược và cần hoán đổi lại cho đúng.",
+    "risk": "high",
+    "confidence": 0.3,
+    "ops_sample": [
+      {
+        "kind": "update",
+        "table": "condition_occurrence",
+        "record_id": 18,
+        "column": "condition_start_date",
+        "old": "2025-01-05",
+        "new": "2025-01-01"
+      },
+      {
+        "kind": "update",
+        "table": "condition_occurrence",
+        "record_id": 18,
+        "column": "condition_end_date",
+        "old": "2025-01-01",
+        "new": "2025-01-05"
+      },
+      {
+        "kind": "update",
+        "table": "condition_occurrence",
+        "record_id": 58,
+        "column": "condition_start_date",
+        "old": "2025-01-05",
+        "new": "2025-01-01"
+      }
+    ]
+  },
+  {
+    "rule_id": "DRUG_NEGATIVE_QUANTITY",
+    "finding_count": 62500,
+    "affected_rows": 0,
+    "explanation": "Cần người duyệt xử lý thủ công. Số lượng âm có thể là bút toán hoàn/hủy thuốc hợp lệ; sửa thành dương hay NULL phụ thuộc nghiệp vụ.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Phát hiện số lượng thuốc (quantity) có giá trị âm, có thể do lỗi nhập liệu hoặc hoàn trả thuốc. Giả định cần đối chiếu lại với hồ sơ gốc để khôi phục đúng số lượng.",
+    "risk": "high",
+    "confidence": 0.0,
+    "ops_sample": []
+  },
+  {
+    "rule_id": "DRUG_NEGATIVE_REFILLS",
+    "finding_count": 62500,
+    "affected_rows": 62500,
+    "explanation": "Số lần refill không thể âm. Đặt về NULL (trường tùy chọn) để không đưa số liệu sai vào phân tích; cần đối chiếu hồ sơ nguồn nếu muốn bổ sung giá trị đúng.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Có 62.500 bản ghi trong bảng drug_exposure ghi nhận số lần cấp phát thuốc (refills) mang giá trị âm, điều này là sai về mặt y khoa và có thể do lỗi nhập liệu. Giả định rằng dữ liệu này không hợp lệ và cần được xóa bỏ bằng cách chuyển về giá trị NULL.",
+    "risk": "medium",
+    "confidence": 0.7,
+    "ops_sample": [
+      {
+        "kind": "update",
+        "table": "drug_exposure",
+        "record_id": 1878038,
+        "column": "refills",
+        "old": "-1",
+        "new": null
+      },
+      {
+        "kind": "update",
+        "table": "drug_exposure",
+        "record_id": 2109078,
+        "column": "refills",
+        "old": "-1",
+        "new": null
+      },
+      {
+        "kind": "update",
+        "table": "drug_exposure",
+        "record_id": 2432238,
+        "column": "refills",
+        "old": "-1",
+        "new": null
+      }
+    ]
+  },
+  {
+    "rule_id": "MEASUREMENT_RANGE_ORDER",
+    "finding_count": 41667,
+    "affected_rows": 41667,
+    "explanation": "Cận dưới lớn hơn cận trên – dấu hiệu nhập đảo vị trí. Hoán đổi range_low và range_high (giá trị không đổi, chỉ đúng chỗ).\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Phát hiện giá trị range_low lớn hơn range_high do nhập ngược thứ tự, giả định kỹ thuật viên đã đảo lẫn giới hạn dưới và trên của khoảng tham chiếu.",
+    "risk": "high",
+    "confidence": 0.35,
+    "ops_sample": [
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 18,
+        "column": "range_low",
+        "old": "80",
+        "new": "20"
+      },
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 18,
+        "column": "range_high",
+        "old": "20",
+        "new": "80"
+      },
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 78,
+        "column": "range_low",
+        "old": "80",
+        "new": "20"
+      }
+    ]
+  },
+  {
+    "rule_id": "MEASUREMENT_RESULT_MISSING",
+    "finding_count": 83333,
+    "affected_rows": 41667,
+    "explanation": "Chỉ sửa các dòng còn giá trị gốc dạng số ở value_source_value (41667 dòng). 41666 dòng còn lại không có giá trị nguồn – agent không tự bịa số, cần bổ sung từ hồ sơ nguồn.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Các bản ghi đo lường bị thiếu giá trị số nhưng có lưu thông tin gốc, giả định có thể ánh xạ ngược từ trường giá trị nguồn để khôi phục dữ liệu.",
+    "risk": "high",
+    "confidence": 0.45,
+    "ops_sample": [
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 38,
+        "column": "value_as_number",
+        "old": null,
+        "new": "42"
+      },
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 98,
+        "column": "value_as_number",
+        "old": null,
+        "new": "42"
+      },
+      {
+        "kind": "update",
+        "table": "measurement",
+        "record_id": 158,
+        "column": "value_as_number",
+        "old": null,
+        "new": "42"
+      }
+    ]
+  },
+  {
+    "rule_id": "PERSON_BIRTH_COMPONENTS_INVALID",
+    "finding_count": 62500,
+    "affected_rows": 62500,
+    "explanation": "Tháng/ngày sinh không tồn tại trên lịch. OMOP cho phép thiếu tháng/ngày nên agent đặt phần sai về NULL, không đoán giá trị (tránh bịa ngày sinh). Năm sinh được giữ nguyên.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Phát hiện thông tin ngày hoặc tháng sinh trong hồ sơ bệnh nhân không đúng định dạng chuẩn. Giả định rằng dữ liệu này bị lỗi ghi nhận, cần xóa bỏ phần ngày/tháng không hợp lệ để đảm bảo tính toàn vẹn của cấu trúc nhân khẩu học.",
+    "risk": "medium",
+    "confidence": 0.7,
+    "ops_sample": [
+      {
+        "kind": "update",
+        "table": "person",
+        "record_id": 38,
+        "column": "month_of_birth",
+        "old": "13",
+        "new": null
+      },
+      {
+        "kind": "update",
+        "table": "person",
+        "record_id": 38,
+        "column": "day_of_birth",
+        "old": "15",
+        "new": null
+      },
+      {
+        "kind": "update",
+        "table": "person",
+        "record_id": 78,
+        "column": "month_of_birth",
+        "old": "13",
+        "new": null
+      }
+    ]
+  },
+  {
+    "rule_id": "PERSON_BIRTH_YEAR_RANGE",
+    "finding_count": 62500,
+    "affected_rows": 0,
+    "explanation": "Cần người duyệt xử lý thủ công. Năm sinh ngoài khoảng hợp lý, không có nguồn thứ hai trong CDM để suy ra năm đúng.\\n\\n(Tham khảo LLM google_ai_studio:gemini-3.5-flash-lite, chưa xác minh): Năm sinh của bệnh nhân nằm ngoài khoảng hợp lý (ví dụ: quá lớn hoặc quá nhỏ), có thể do nhập sai từ nguồn dữ liệu gốc.",
+    "risk": "high",
+    "confidence": 0.0,
+    "ops_sample": []
+  }
+]

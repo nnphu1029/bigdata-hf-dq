@@ -1,0 +1,30 @@
+{"stage": "source_generation", "started_at_utc": "2026-12-15T00:42:40.100062+00:00", "finished_at_utc": "2026-12-15T00:42:42.193255+00:00", "wall_s": 2.093197, "worker_cpu_s": 1.019966, "worker_rss_start_mb": 223.07, "worker_rss_peak_sampled_mb": 272.402}
+{"stage": "bronze_load", "started_at_utc": "2026-12-15T00:42:42.226294+00:00", "finished_at_utc": "2026-12-15T00:42:43.230541+00:00", "wall_s": 1.004244, "worker_cpu_s": 0.110101, "worker_rss_start_mb": 269.828, "worker_rss_peak_sampled_mb": 269.828}
+{"stage": "bronze_profile", "started_at_utc": "2026-12-15T00:42:43.277407+00:00", "finished_at_utc": "2026-12-15T00:42:43.422010+00:00", "wall_s": 0.144601, "worker_cpu_s": 0.133937, "worker_rss_start_mb": 269.828, "worker_rss_peak_sampled_mb": 269.828}
+{"stage": "mapping_proposal", "started_at_utc": "2026-12-15T00:42:43.460071+00:00", "finished_at_utc": "2026-12-15T00:42:44.615135+00:00", "wall_s": 1.155063, "worker_cpu_s": 0.061305, "worker_rss_start_mb": 269.148, "worker_rss_peak_sampled_mb": 269.93}
+{"stage": "mapping_dry_run", "started_at_utc": "2026-12-15T00:42:44.637287+00:00", "finished_at_utc": "2026-12-15T00:42:44.673468+00:00", "wall_s": 0.036174, "worker_cpu_s": 0.007688, "worker_rss_start_mb": 269.93, "worker_rss_peak_sampled_mb": 269.93}
+Mapping preview (edit mapping.json on host before approval if necessary):
+  ma_ban_ghi                     -> source_record_id               confidence=0.963 unit=None date=None
+  ma_bn                          -> person_source_value            confidence=0.994 unit=None date=None
+  gioi_tinh                      -> gender                         confidence=0.996 unit=None date=None
+  nam_sinh                       -> year_of_birth                  confidence=0.996 unit=None date=None
+  ngay_nhap_vien                 -> event_date                     confidence=0.965 unit=None date=DD/MM/YYYY
+  ma_icd10                       -> condition_code                 confidence=0.994 unit=None date=None
+  ngay_ket_thuc_benh             -> condition_end_date             confidence=0.984 unit=None date=DD/MM/YYYY
+  condition_concept_override     -> condition_concept_id           confidence=0.998 unit=None date=None
+  lvef_pct                       -> meas_lvef                      confidence=0.996 unit=% date=None
+  bnp_pgml                       -> meas_bnp                       confidence=0.988 unit=pg/mL date=None
+  nt_probnp_pgml                 -> meas_nt_probnp                 confidence=0.996 unit=pg/mL date=None
+  creatinine_mgdl                -> meas_creatinine                confidence=0.997 unit=mg/dL date=None
+  kali_mmol                      -> meas_potassium                 confidence=0.997 unit=mmol/L date=None
+  nhip_tim                       -> meas_heart_rate                confidence=0.990 unit=bpm date=None
+  huyet_ap_tam_thu               -> meas_systolic_bp               confidence=0.987 unit=mmHg date=None
+  huyet_ap_tam_truong            -> meas_diastolic_bp              confidence=0.988 unit=mmHg date=None
+  lvef_range_low                 -> meas_lvef_range_low            confidence=0.997 unit=None date=None
+  lvef_range_high                -> meas_lvef_range_high           confidence=0.995 unit=None date=None
+  creatinine_unit_override       -> meas_creatinine_unit_col       confidence=0.998 unit=None date=None
+  ma_thuoc                       -> drug_code                      confidence=0.995 unit=None date=None
+  ngay_bat_dau_thuoc             -> drug_start_date                confidence=0.991 unit=None date=DD/MM/YYYY
+  ngay_ket_thuc_thuoc            -> drug_end_date                  confidence=0.987 unit=None date=DD/MM/YYYY
+  so_ngay_dung_thuoc             -> drug_days_supply               confidence=0.993 unit=None date=None
+  khoa_dieu_tri                  -> unmapped_ignore                confidence=0.984 unit=None date=None

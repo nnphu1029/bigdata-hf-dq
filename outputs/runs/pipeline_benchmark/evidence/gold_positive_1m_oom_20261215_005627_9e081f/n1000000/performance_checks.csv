@@ -1,0 +1,5 @@
+id,metric,value,target,status
+SRS-2.3.1-BRONZE,bronze_rows_per_s,132153.15281741272,Measure and report (SRS),REPORT_ONLY
+SRS-2.3.1-SQL,sql_rules_s,,Measure and report (SRS),NOT_MEASURED
+SRS-2.3.1-ANOMALY,anomaly_with_preparation_s,,Measure and report (SRS),NOT_MEASURED
+SRS-2.3.1-TO-PROPOSALS,machine_to_proposals_s,,Measure and report (SRS),NOT_MEASURED

@@ -1,0 +1,62 @@
+=== COPY THIS REPORT FOR ANALYSIS ===
+N_BRONZE=100000 OUTCOME=GOLD_BLOCKED
+Reference SRS: 4 vCPU / 16 GB RAM. Read environment.json to qualify PASS/FAIL.
+Machine timings exclude fixture generation, operator waiting and verification probes.
+METRIC bronze_rows_per_s=228323.01313313973
+METRIC cdm_counts={"person": 33334, "condition_occurrence": 100000, "measurement": 800000, "drug_exposure": 70159}
+METRIC issues_initial=19968
+METRIC groups_initial=11
+METRIC group_findings_with_ops_ratio_initial=0.0
+METRIC group_findings_manual_ratio_initial=1.0
+METRIC llm_input_tokens_initial=987
+METRIC llm_output_tokens_initial=173
+METRIC llm_usage_complete_initial=true
+METRIC llm_advice_failures_initial=0
+METRIC sql_rules_s=8.449
+METRIC anomaly_models_s=3.968
+METRIC anomaly_with_preparation_s=13.32
+METRIC machine_to_proposals_s=46.279633
+METRIC applied_cells_or_rows=0
+PERF SRS-2.3.1-BRONZE PASS value=228323.01313313973 target=>= 5000
+PERF SRS-2.3.1-SQL PASS value=8.449 target=< 30
+PERF SRS-2.3.1-ANOMALY PASS value=13.32 target=< 60
+PERF SRS-2.3.1-TO-PROPOSALS PASS value=46.279633 target=< 300
+CHECK FR-ING-01 PARTIAL Streaming CSV COPY: 100000 rows, types=['text']. JSONL/arbitrary schemas not tested; this bypasses the UI file reader.
+CHECK FR-ING-02 PASS sample=1000; reported rows=100000; COUNT(*) remains a full-table count
+CHECK FR-ING-03 PARTIAL Mapping produced; selective escalation/assignment optimality not exhaustively tested. See mapping.json.
+CHECK FR-ING-04 PARTIAL Operator approved mapping; isolated preview + SQL ETL completed. Arbitrary malformed-value preservation not exhaustively tested.
+CHECK FR-ING-05 PARTIAL Production schema gate passed; negative schema cases not tested in this run.
+CHECK FR-DET-01 PASS Production profiling completed; field completeness saved as Parquet.
+CHECK FR-DET-02 PARTIAL Executed 33/33 SQL rules; read-only invariants not independently proven.
+CHECK FR-DET-03 PARTIAL Production unit normalization completed; concept/source precedence not tested with dedicated conflicting fixtures.
+CHECK FR-DET-04 PASS {'iqr_groups': 8, 'psi_groups': 8, 'isolation_forest_status': 'COMPLETED', 'iqr_issue_count': 15060, 'psi_issue_count': 0, 'isolation_forest_issue_count': 1391}
+CHECK FR-DET-05 PASS Production normalization/grouping/persistence and Parquet/JSONL exports completed.
+CHECK FR-COR-01 PASS 11 proposals / 11 groups; manual proposals allowed.
+CHECK FR-COR-02 PARTIAL LLM edits disabled; deterministic/manual production paths used; no clinical accuracy oracle.
+CHECK FR-COR-03 PARTIAL Terminal samples and full old/new JSON supplied; web side-by-side UI not tested.
+CHECK FR-COR-04 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-05 NOT_TESTED Outside the evidence collected so far
+CHECK FR-COR-06 NOT_TESTED Outside the evidence collected so far
+CHECK FR-GLD-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-GLD-02 PARTIAL Production gate assessed at configured threshold=80%; all negative cases not tested.
+CHECK FR-GLD-03 NOT_TESTED Outside the evidence collected so far
+CHECK FR-REG-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-REG-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-UI-01 NOT_TESTED Outside the evidence collected so far
+CHECK FR-UI-02 NOT_TESTED Outside the evidence collected so far
+CHECK FR-UI-03 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-01 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-02 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-03 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-04 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-SAF-05 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-01 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-02 NOT_TESTED Outside the evidence collected so far
+CHECK NFR-OPS-03 PARTIAL Observed backend selected by config; failover/provider-switch scenarios not tested.
+CHECK NFR-OPS-04 PASS Run IDs, per-stage artifacts, summaries and history persisted.
+CHECK AI-DETECTION-PRECISION NOT_TESTED SRS: overall >=95%, each error type >=85%. No injected-error oracle in this workload.
+CHECK AI-DETECTION-RECALL NOT_TESTED SRS: >=92%. No injected-error oracle in this workload.
+CHECK AI-CORRECTION-ACCURACY NOT_TESTED SRS: >=85% repaired records match original clean values. Remediation precision is not this metric; no clean-value oracle here.
+CHECK AI-REGRESSION NOT_TESTED SRS: 0 clean records damaged. Requires before/after clean-truth scoring; not inferred from DQ counts.
+=== END REPORT ===
+

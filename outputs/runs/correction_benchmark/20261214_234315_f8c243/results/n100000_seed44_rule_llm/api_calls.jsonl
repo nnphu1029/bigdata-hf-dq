@@ -1,0 +1,10 @@
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 3764.177, "input_tokens": 330, "output_tokens": 111, "total_tokens": 441, "rule_id": "CONCEPT_ID_NEGATIVE"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1232.741, "input_tokens": 269, "output_tokens": 135, "total_tokens": 404, "rule_id": "CONDITION_DATE_ORDER"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 929.316, "input_tokens": 256, "output_tokens": 57, "total_tokens": 313, "rule_id": "DRUG_NEGATIVE_QUANTITY"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 429, "latency_ms": 159.781, "input_tokens": null, "output_tokens": null, "total_tokens": null, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 2, "status_code": 429, "latency_ms": 83.703, "input_tokens": null, "output_tokens": null, "total_tokens": null, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 3, "status_code": 429, "latency_ms": 132.639, "input_tokens": null, "output_tokens": null, "total_tokens": null, "rule_id": "DRUG_NEGATIVE_REFILLS"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 4620.598, "input_tokens": 265, "output_tokens": 62, "total_tokens": 327, "rule_id": "MEASUREMENT_RANGE_ORDER"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1720.142, "input_tokens": 271, "output_tokens": 53, "total_tokens": 324, "rule_id": "MEASUREMENT_RESULT_MISSING"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 968.277, "input_tokens": 273, "output_tokens": 71, "total_tokens": 344, "rule_id": "PERSON_BIRTH_COMPONENTS_INVALID"}
+{"backend": "google_ai_studio:gemini-3.5-flash-lite", "attempt": 1, "status_code": 200, "latency_ms": 1035.58, "input_tokens": 253, "output_tokens": 56, "total_tokens": 309, "rule_id": "PERSON_BIRTH_YEAR_RANGE"}

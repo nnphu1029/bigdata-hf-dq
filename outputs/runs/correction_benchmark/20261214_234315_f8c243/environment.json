@@ -1,0 +1,23 @@
+{
+    "image":  "hf-dq-vm:local",
+    "image_id":  "sha256:e4cc377bd7f4d1a09a30782f0aa9f1870cbc8a91dd0ef06b633ea411faf0880b",
+    "docker_resources":  "8171728896 20",
+    "postgres_memory_limit":  "3GiB",
+    "worker_memory_limit":  "4GiB",
+    "resource_sampling":  "docker stats --no-stream, every approximately 5-7 seconds; whole run including setup",
+    "memory_semantics":  "Docker CLI memory usage excludes inactive file cache on Linux; not PostgreSQL process RSS",
+    "scales":  [
+                   100000,
+                   1000000,
+                   10000000
+               ],
+    "seeds":  [
+                  42,
+                  43,
+                  44
+              ],
+    "modes":  [
+                  "rule_only",
+                  "rule_llm"
+              ]
+}

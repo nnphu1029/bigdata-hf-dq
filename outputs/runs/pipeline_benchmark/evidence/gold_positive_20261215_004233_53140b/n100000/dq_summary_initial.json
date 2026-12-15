@@ -1,0 +1,92 @@
+{
+  "run_id": "b64de7d8-36d3-4796-b163-51d4a1d476a2",
+  "status": "COMPLETED",
+  "demo_revision": "1b64ccfb-f5fa-405c-9ed4-b03a57262eda",
+  "input_counts": {
+    "person": 50000,
+    "condition_occurrence": 100000,
+    "measurement": 800000,
+    "drug_exposure": 100000
+  },
+  "configuration": {
+    "active_measurement_definitions": 8,
+    "active_unit_mappings": 13,
+    "definitions_without_any_unit_mapping": [],
+    "conversion_factor_policy": "multiplier > 0; multiplier and conversion_offset must be finite",
+    "database_measurement_definition_sha256": "2c2373ad3301806299a1572b6bff2083f72cff30ec99c4b548ebb5f5db390ec6",
+    "database_unit_mapping_sha256": "bf0b08218255558ea105bfcc24ca4d4bfc2ebffaa8eeb9aefa39fad5fff82d04",
+    "database_dq_configuration_sha256": "000f6d5d10078d27250f8be3226e50eda879f19831e881fc675a4bb5970de73d",
+    "rule_sql_files": 33,
+    "rule_sql_bundle_sha256": "ce0b3e169f5b4cfd92174e69cb59a5f3ec83f3fa52fc9b006858c99924990b39",
+    "rule_catalog_sha256": "33c5813e90fbe0af75ceb7f8da21804ec645497b40370118b1b7d3d8b829301b",
+    "measurement_definitions_sha256": "9417bfed08846453be83191b3b37cf4f6bfb9fb313e51739b5f719c29b5349c5",
+    "unit_mapping_sha256": "63bc7710d84cddb532907695d6a9ef388ee1b18647ee4683a2bf47f7efece3dc"
+  },
+  "total_issues": 24978,
+  "issue_groups": 4,
+  "severity_counts": {
+    "ERROR": 10000,
+    "REVIEW": 14978
+  },
+  "engine_counts": {
+    "CUSTOM_SQL": 22500,
+    "ISOLATION_FOREST": 2478
+  },
+  "model_summary": {
+    "iqr_groups": 8,
+    "psi_groups": 8,
+    "isolation_forest_status": "COMPLETED",
+    "iqr_issue_count": 0,
+    "psi_issue_count": 0,
+    "isolation_forest_issue_count": 2478
+  },
+  "enabled_rules": [
+    "CONCEPT_ID_NEGATIVE",
+    "CONDITION_BEFORE_BIRTH",
+    "CONDITION_DATETIME_MISMATCH",
+    "CONDITION_DATE_ORDER",
+    "CONDITION_DUPLICATE_CANDIDATE",
+    "CONDITION_FUTURE_DATE",
+    "CONDITION_PERSON_REFERENCE",
+    "DRUG_BEFORE_BIRTH",
+    "DRUG_DATETIME_MISMATCH",
+    "DRUG_DATE_ORDER",
+    "DRUG_DUPLICATE_CANDIDATE",
+    "DRUG_DURATION_MISMATCH",
+    "DRUG_FUTURE_DATE",
+    "DRUG_NEGATIVE_DAYS_SUPPLY",
+    "DRUG_NEGATIVE_QUANTITY",
+    "DRUG_NEGATIVE_REFILLS",
+    "DRUG_NONFINITE_QUANTITY",
+    "DRUG_PERSON_REFERENCE",
+    "MEASUREMENT_BEFORE_BIRTH",
+    "MEASUREMENT_DATETIME_MISMATCH",
+    "MEASUREMENT_DEFINITION_UNMAPPED",
+    "MEASUREMENT_DUPLICATE_CANDIDATE",
+    "MEASUREMENT_FUTURE_DATE",
+    "MEASUREMENT_NONFINITE_VALUE",
+    "MEASUREMENT_OUTSIDE_RECORDED_RANGE",
+    "MEASUREMENT_PERSON_REFERENCE",
+    "MEASUREMENT_RANGE_ORDER",
+    "MEASUREMENT_RESULT_CONFLICT",
+    "MEASUREMENT_RESULT_MISSING",
+    "MEASUREMENT_UNIT_UNMAPPED",
+    "PERSON_BIRTH_COMPONENTS_INVALID",
+    "PERSON_BIRTH_DATETIME_MISMATCH",
+    "PERSON_BIRTH_YEAR_RANGE"
+  ],
+  "stage_durations_s": {
+    "profile_s": 0.335,
+    "sql_rules_s": 8.707,
+    "phase2_s": 9.115,
+    "phase3_s": 3.419,
+    "persist_s": 4.541,
+    "total_s": 26.119
+  },
+  "comparison_windows": {
+    "reference": "2024-01-01..2025-12-31",
+    "current": "2026-01-01..2026-12-31"
+  },
+  "started_at": "2026-12-15T00:43:17.478823+00:00",
+  "finished_at": "2026-12-15T00:43:43.672344+00:00"
+}

@@ -24,7 +24,7 @@ dependencies = [
 packages = [
     "agent", "agent.correction", "agent.harmonizer", "agent.harmonizer.backends",
     "apps", "apps.components", "apps.views",
-    "benchmark", "benchmark.harmonization",
+    "benchmark", "benchmark.harmonization", "benchmark.correction", "benchmark.pipeline",
     "generator", "hf_omop_demo",
     "loader", "ml", "rules", "scripts",
 ]
