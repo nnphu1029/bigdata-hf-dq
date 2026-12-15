@@ -1,0 +1,41 @@
+---
+- name: Validate Compose and env configuration
+  ansible.builtin.command:
+    argv: "{{ hf_compose_argv + ['config', '--quiet'] }}"
+    chdir: "{{ hf_install_dir }}"
+  environment:
+    HF_ENV_FILE: "{{ hf_env_path }}"
+  changed_when: false
+  no_log: true
+
+- name: Build application and worker image
+  ansible.builtin.command:
+    argv: "{{ hf_compose_argv + ['build'] }}"
+    chdir: "{{ hf_install_dir }}"
+  environment:
+    HF_ENV_FILE: "{{ hf_env_path }}"
+  changed_when: true
+
+- name: Start and wait for PostgreSQL
+  ansible.builtin.command:
+    argv: "{{ hf_compose_argv + ['up', '-d', '--wait', '--wait-timeout', '180', 'postgres'] }}"
+    chdir: "{{ hf_install_dir }}"
+  environment:
+    HF_ENV_FILE: "{{ hf_env_path }}"
+  changed_when: true
+
+- name: Initialize and validate CDM before starting the worker
+  ansible.builtin.command:
+    argv: "{{ hf_compose_argv + ['run', '--rm', '--no-deps', 'app', 'python', '-m', 'scripts.init_database'] }}"
+    chdir: "{{ hf_install_dir }}"
+  environment:
+    HF_ENV_FILE: "{{ hf_env_path }}"
+  changed_when: true
+
+- name: Start app and worker with the updated environment
+  ansible.builtin.command:
+    argv: "{{ hf_compose_argv + ['up', '-d', '--force-recreate', '--wait', '--wait-timeout', '180', 'app', 'worker'] }}"
+    chdir: "{{ hf_install_dir }}"
+  environment:
+    HF_ENV_FILE: "{{ hf_env_path }}"
+  changed_when: true

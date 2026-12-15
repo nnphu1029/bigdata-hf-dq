@@ -7,7 +7,6 @@
 | `runs/correction_benchmark/` | Các lần benchmark chính của Correction Agent |
 | `runs/pipeline_benchmark/` | Đo Bronze → Gold và đối chiếu SRS, mỗi lần chạy có analysis_bundle.txt |
 | `smoke/correction/` | Lần kiểm tra nhỏ, không dùng làm benchmark chính |
-| `archive/legacy_pipeline/` | Log pipeline 100K/1M được lưu trữ từ thư mục logs cũ |
 
 Điểm bắt đầu để đọc kết quả: [mục lục benchmark](../docs/benchmarks/README.md).
 

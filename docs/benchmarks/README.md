@@ -1,11 +1,11 @@
 # Benchmark: thiết kế và kết quả
 
-[Tổng hợp thực nghiệm theo RQ1–RQ3 và kết quả Docker trên Google Cloud](MEDHARMONIQ_RQ_EVIDENCE_VI.md).
+[Tổng hợp thực nghiệm theo RQ1–RQ3 và kết quả Docker trên Google Cloud](medharmoniq-rq-evidence-vi.md).
 
 ## Correction Agent
 
-- [Thiết kế và cách chạy](CORRECTION_BENCHMARK_VI.md).
-- [Báo cáo 100K / 1M / 10M](CORRECTION_BENCHMARK_RESULTS_VI.md).
+- [Thiết kế và cách chạy](correction-benchmark-vi.md).
+- [Báo cáo 100K / 1M / 10M](correction-benchmark-results-vi.md).
 - [Summary từng ca](../../outputs/runs/correction_benchmark/20261214_234315_f8c243/results/summary.csv).
 - [Median/min/max](../../outputs/runs/correction_benchmark/20261214_234315_f8c243/results/aggregate.csv).
 
@@ -16,7 +16,7 @@ sang `outputs/smoke/correction/`, không dùng làm số liệu benchmark chính
 
 ## Harmonization Agent
 
-- [Thiết kế, kịch bản và hướng dẫn đánh giá](../HARMONIZATION_AGENT_DESIGN_VI.md).
+- [Thiết kế, kịch bản và hướng dẫn đánh giá](../harmonization-agent-design-vi.md).
 - [Độ chính xác heuristic/hybrid/LLM](../../outputs/runs/harmonization_benchmark/summary_20261209_021622.csv).
 - [Độ chính xác Liquid d1.2](../../outputs/runs/harmonization_benchmark/summary_20261209_021711.csv).
 - [Độ chính xác Liquid d1.3-ultra](../../outputs/runs/harmonization_benchmark/summary_20261209_021823.csv).
@@ -28,16 +28,13 @@ CDM sau chuyển đổi. Không so sánh trực tiếp hai agent chỉ theo nhã
 
 ## Luồng Bronze → Gold
 
-- [Script, workload và tiêu chí SRS](PIPELINE_BENCHMARK_VI.md).
-- [Kết quả 100K: nhánh chặn và nhánh phát hành](PIPELINE_BENCHMARK_RESULTS_VI.md).
-- [Lượt 1M bị OOM; 10M chưa chạy](PIPELINE_BENCHMARK_OOM_VI.md).
+- [Tải thưa: toàn tuyến, hai tác tử và mật độ lỗi, ba lượt/mốc](end-to-end-benchmark-vi.md).
+
+- [Script, workload và tiêu chí SRS](pipeline-benchmark-vi.md).
+- [Kết quả 100K: nhánh chặn và nhánh phát hành](pipeline-benchmark-results-vi.md).
+- [Lượt 1M bị OOM; 10M chưa chạy](pipeline-benchmark-oom-vi.md).
 - Workload exploratory giữ ca Gate bị chặn; workload gold_positive có nhãn sạch
   để kiểm thử duyệt → sửa → DQ lại → phát hành, giữ ngưỡng 80%.
-
-## Log pipeline cũ
-
-[Kho lưu trữ pipeline 100K/1M](../../outputs/archive/legacy_pipeline/README.md)
-giữ nguyên log lịch sử. Các log này không thay thế báo cáo benchmark mới.
 
 ## Quy ước hiện tại
 

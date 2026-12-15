@@ -21,7 +21,7 @@ from apps.views.ingest import render_ingest
 from apps.views.review_page import render_review_page
 
 st.set_page_config(
-    page_title="HF OMOP · Data Quality",
+    page_title="MedHarmoniQ · Data Quality",
     page_icon="🫀",
     layout="wide",
     initial_sidebar_state="expanded",

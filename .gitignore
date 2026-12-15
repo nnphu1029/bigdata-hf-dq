@@ -3,7 +3,6 @@ data/
 __pycache__/
 .venv/
 *.pyc
-/logs/*.log
 /outputs/smoke/
 /outputs/runs/*
 !/outputs/runs/scalability_benchmark/
@@ -54,3 +53,7 @@ __pycache__/
 *.egg-info/
 build/
 dist/
+/tmp/
+/.venv-ansible/
+/deploy/ansible/inventory.ini
+/deploy/ansible/runtime.env

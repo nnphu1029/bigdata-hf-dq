@@ -1,0 +1,109 @@
+---
+- name: Deploy MedHarmoniQ on an existing Ubuntu VM
+  hosts: registry
+  become: true
+  gather_facts: true
+  vars:
+    hf_repository: https://github.com/nnphu1029/bigdata-hf-dq.git
+    hf_install_dir: /opt/hf-dq
+    hf_env_path: /etc/hf-dq/runtime.env
+    hf_install_docker: false
+    hf_compose_project: hf-dq-cloud
+    hf_compose_argv:
+      - docker
+      - compose
+      - --project-name
+      - "{{ hf_compose_project }}"
+      - --env-file
+      - "{{ hf_env_path }}"
+      - -f
+      - docker-compose.cloud.yml
+  pre_tasks:
+    - name: Validate target and reproducible inputs
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - hf_revision is defined
+          - hf_revision is match('^[0-9a-f]{40}$')
+          - hf_env_source is defined
+          - hf_install_dir == '/opt/hf-dq'
+          - hf_compose_project == 'hf-dq-cloud'
+        fail_msg: Use an Ubuntu VM, a full Git commit SHA and a local runtime env file. Keep the project name and installation path stable.
+    - name: Validate required runtime settings without displaying secrets
+      ansible.builtin.assert:
+        that:
+          - "lookup('ansible.builtin.file', hf_env_source) is search('(?m)^POSTGRES_PASSWORD=.+$')"
+          - "'REPLACE_WITH_A_RANDOM_PASSWORD' not in lookup('ansible.builtin.file', hf_env_source)"
+          - "lookup('ansible.builtin.file', hf_env_source) is search('(?m)^HF_WEB_BIND=127[.]0[.]0[.]1$')"
+          - "lookup('ansible.builtin.file', hf_env_source) is search('(?m)^HF_WEB_PORT=8501$')"
+      no_log: true
+    - name: Optionally install Docker from the official Ubuntu repository
+      ansible.builtin.include_tasks: install-docker.yml
+      when: hf_install_docker | bool
+    - name: Check Docker Compose availability
+      ansible.builtin.command:
+        argv: [docker, compose, version]
+      changed_when: false
+    - name: Enable Docker at boot
+      ansible.builtin.service:
+        name: docker
+        enabled: true
+        state: started
+  tasks:
+    - name: Install Git
+      ansible.builtin.apt:
+        name: git
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+    - name: Checkout the reviewed application revision
+      ansible.builtin.git:
+        repo: "{{ hf_repository }}"
+        dest: "{{ hf_install_dir }}"
+        version: "{{ hf_revision }}"
+        force: false
+      notify: Deploy application
+    - name: Create protected runtime configuration directory
+      ansible.builtin.file:
+        path: /etc/hf-dq
+        state: directory
+        owner: root
+        group: root
+        mode: '0700'
+    - name: Copy runtime configuration without exposing credentials
+      ansible.builtin.copy:
+        src: "{{ hf_env_source }}"
+        dest: "{{ hf_env_path }}"
+        owner: root
+        group: root
+        mode: '0600'
+      no_log: true
+      diff: false
+      notify: Deploy application
+    - name: Apply code and configuration changes
+      ansible.builtin.meta: flush_handlers
+    - name: Check application HTTP health
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8501/_stcore/health
+        status_code: 200
+      register: hf_http_health
+      retries: 12
+      delay: 5
+      until: hf_http_health.status | default(0) == 200
+    - name: Check all three services are running
+      ansible.builtin.command:
+        argv: "{{ hf_compose_argv + ['ps', '--status', 'running', '--services'] }}"
+        chdir: "{{ hf_install_dir }}"
+      environment:
+        HF_ENV_FILE: "{{ hf_env_path }}"
+      changed_when: false
+      register: hf_services
+    - name: Confirm app worker and PostgreSQL are present
+      ansible.builtin.assert:
+        that:
+          - "'app' in hf_services.stdout_lines"
+          - "'worker' in hf_services.stdout_lines"
+          - "'postgres' in hf_services.stdout_lines"
+  handlers:
+    - name: Deploy application
+      ansible.builtin.include_tasks: apply-compose.yml
