@@ -1,0 +1,98 @@
+% !TeX program = xelatex
+% IEEEtran uses ptm during class initialization, before fontspec selects the report font.
+\DeclareFontFamily{TU}{ptm}{}
+\DeclareFontShape{TU}{ptm}{m}{n}{<-> ssub * lmr/m/n}{}
+\DeclareFontShape{TU}{ptm}{m}{it}{<-> ssub * lmr/m/it}{}
+\DeclareFontShape{TU}{ptm}{bx}{n}{<-> ssub * lmr/bx/n}{}
+\DeclareFontShape{TU}{ptm}{bx}{it}{<-> ssub * lmr/bx/it}{}
+\documentclass[conference,letterpaper]{IEEEtran}
+\usepackage{fontspec}
+\usepackage[vietnamese]{babel}
+\setmainfont{TeX Gyre Termes}
+\setsansfont{Noto Sans}
+\setmonofont{TeX Gyre Cursor}
+\usepackage{microtype,graphicx,amsmath,amssymb,booktabs,tabularx,array,cite,etoolbox}
+\usepackage[table]{xcolor}
+\usepackage{pgfplots,placeins,listings,needspace}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,unicode]{hyperref}
+\urlstyle{same}
+\setlength{\emergencystretch}{1.2em}
+\addto\captionsvietnamese{%
+  \renewcommand{\abstractname}{Tóm tắt}%
+  \renewcommand{\IEEEkeywordsname}{Từ khóa}%
+  \renewcommand{\figurename}{Hình}%
+  \renewcommand{\tablename}{BẢNG}%
+  \renewcommand{\refname}{Tài liệu tham khảo}%
+  \renewcommand{\appendixname}{Phụ lục}%
+}
+\makeatletter
+% Use full-size uppercase letters for section headings, as in the supplied sample.
+\patchcmd{\section}{\centering\scshape}{%
+  \centering\spaceskip=.25em\relax\xspaceskip=.25em\relax\MakeUppercase}{}{}
+\patchcmd{\@makecaption}{\footnotesize\scshape #2}{\footnotesize #2}{}{}
+\makeatother
+\setlength{\heavyrulewidth}{0.5pt}
+\setlength{\lightrulewidth}{0.4pt}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\researchquestion}[1]{\textbf{RQ#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\definecolor{tableheader}{HTML}{DCECF9}
+\definecolor{tablerule}{HTML}{507DA3}
+\newcommand{\reportband}{\rowcolor{tableheader!35}}
+\newcommand{\reporttablehead}{\rowcolor{tableheader}}
+\newcommand{\reporttablestyle}{%
+  \renewcommand{\arraystretch}{1.18}%
+  \setlength{\tabcolsep}{5pt}%
+  \setlength{\aboverulesep}{0pt}%
+  \setlength{\belowrulesep}{0pt}%
+  \arrayrulecolor{tablerule}%
+}
+\newcommand{\reportgroup}[2]{%
+  \rowcolor{tableheader!65}\multicolumn{#1}{l}{\textbf{#2}}\\}
+
+\AtBeginEnvironment{table}{\reporttablestyle}
+\AtBeginEnvironment{table*}{\reporttablestyle}
+\setcounter{dbltopnumber}{1}
+\newcommand{\projectfig}[3]{%
+ \begin{figure*}[t]\centering
+ \includegraphics[width=\textwidth]{#1}%
+ \caption{#2}\label{#3}\end{figure*}%
+}
+\title{MedHarmoniQ: Hài hòa, kiểm soát chất lượng và giám sát dữ liệu sổ bộ suy tim đa bệnh viện}
+\newcommand{\reportauthors}{Đỗ Hoàng Đạt, Nguyễn Ngọc Phú, Trần Gia Hoàng Nam, Đỗ Minh Nhật, Ngô Phú Quang Dương}
+\author{\IEEEauthorblockN{\reportauthors}
+\IEEEauthorblockA{\textit{Trường Đại học Công nghệ, Đại học Quốc gia Hà Nội (UET-VNU)}\\
+Hà Nội, Việt Nam\\
+\{24020060, 24020272, 24020246, 24020258, 24020102\}@vnu.edu.vn}}
+\hypersetup{pdftitle={MedHarmoniQ: Hài hòa, kiểm soát chất lượng và giám sát dữ liệu sổ bộ suy tim đa bệnh viện},
+pdfauthor={\reportauthors},
+pdfsubject={Báo cáo triển khai và thực nghiệm môn Kỹ thuật và công nghệ dữ liệu lớn}}
+\begin{document}
+\maketitle
+\newcommand{\tbl}[4]{\begin{table}[!htbp]\caption{#1}\label{#2}\centering\footnotesize\begin{tabularx}{\columnwidth}{#3}\toprule\reporttablehead #4\bottomrule\end{tabularx}\end{table}}
+\newcommand{\wide}[4]{\begin{table*}[!t]\caption{#1}\label{#2}\centering\small\begin{tabularx}{\textwidth}{#3}\toprule\reporttablehead #4\bottomrule\end{tabularx}\end{table*}}
+\newcommand{\pct}{\,\%}
+\definecolor{darkblue}{HTML}{174665}
+\definecolor{teal}{HTML}{117D78}
+\definecolor{rust}{HTML}{B35124}
+\input{sections/intro}
+\input{sections/background}
+\input{sections/problem}
+\input{sections/method}
+\input{sections/design}
+\input{sections/results}
+\input{sections/conclusion}
+\FloatBarrier
+\clearpage
+\appendices
+\input{sections/supplement}
+\input{sections/hybrid}
+\input{sections/verification}
+\FloatBarrier
+\clearpage
+\IEEEtriggeratref{17}
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\end{document}

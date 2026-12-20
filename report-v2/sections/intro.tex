@@ -1,0 +1,52 @@
+\begin{abstract}
+Khi nhiều bệnh viện cùng đóng góp dữ liệu cho sổ bộ suy tim, một chỉ số có thể được ghi dưới các tên và đơn vị khác nhau. Sai sót khi đối sánh cột hoặc quy đổi có thể làm mất kết quả xét nghiệm hoặc khiến các giá trị không cùng đơn vị được đem ra so sánh. Nhóm xây dựng MedHarmoniQ để chuẩn hóa dữ liệu đa nguồn, kiểm soát việc hiệu chỉnh và xác định hồ sơ đủ điều kiện đưa vào sổ bộ. Hệ thống đối sánh cột dựa trên tên trường và mẫu giá trị, nạp bốn bảng theo cấu trúc OMOP CDM, kiểm tra bằng SQL và đối chiếu lại giá trị trước khi ghi. Nhóm dùng dữ liệu tổng hợp để so sánh các phương án trên cùng đầu vào trong hai container Docker. Trên năm dạng lược đồ, phương án sử dụng 100 dòng mẫu đạt Macro-F1 trung bình 0,9241, còn COMA chỉ dùng lược đồ đạt 0,1933. Trong mô phỏng phát hành với 1\% dòng có lỗi, hai bộ kiểm tra đủ năm nhóm đều giữ lại 918.000 trong 990.000 dòng sạch qua mười lần sinh dữ liệu. Khi tỷ lệ lỗi tăng lên 5\%, cả hai chặn toàn bộ 60 lô. Với 10 triệu dòng nguồn, thời gian trung vị của MedHarmoniQ là 275,65 giây, so với 107,20 giây của quy trình SQL cấu hình sẵn. Kết quả cho thấy quyết định loại cả hồ sơ có thể gây mất nhiều dữ liệu hợp lệ ngay cả khi bộ kiểm tra nhận diện đúng dòng lỗi.
+\end{abstract}
+\begin{IEEEkeywords}
+Sổ bộ suy tim, hài hòa lược đồ, chất lượng dữ liệu, OMOP CDM, xử lý theo lô, truy vết phiên bản.
+\end{IEEEkeywords}
+
+\section{Giới thiệu}\label{intro}
+\subsection{Bối cảnh và động lực nghiên cứu}
+Sổ bộ suy tim tập hợp thông tin về người bệnh, chẩn đoán, kết quả đo và quá trình điều trị từ nhiều cơ sở y tế. Để tổng hợp các thông tin này, người quản trị cần biết mỗi sự kiện thuộc về ai, được ghi nhận vào thời điểm nào và có ý nghĩa gì trong hồ sơ bệnh án.
+
+Mỗi cơ sở có thể dùng quy ước riêng khi đặt tên trường, ghi đơn vị đo và cấp mã người bệnh. Cùng một chỉ số có thể mang nhiều tên, trong khi cùng một mã người bệnh có thể chỉ hai người bệnh khác nhau ở hai cơ sở. Nếu bỏ qua những khác biệt này khi hợp nhất dữ liệu, sổ bộ có thể thiếu kết quả xét nghiệm hoặc gắn một sự kiện vào nhầm hồ sơ.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.97\columnwidth]{figures/registry-context.png}
+\caption{Các vấn đề khi tiếp nhận dữ liệu từ nhiều cơ sở vào sổ bộ suy tim.}
+\label{fig:context}
+\end{figure}
+
+Hình~\ref{fig:context} minh họa các tình huống cần đối chiếu với hồ sơ gốc. Khi kết quả creatinin bị bỏ trống, người duyệt cần đối chiếu với dữ liệu nguồn để xác định có thể khôi phục giá trị hay không. Một kết quả tăng đột biến lại có thể phản ánh thay đổi thực sự của người bệnh. Tự động sửa giá trị này có thể làm sai lệch hồ sơ.
+
+\subsection{Thách thức và khoảng trống nghiên cứu}
+Khó khăn đầu tiên là nhận ra thông tin bị mất khi chuyển dữ liệu về cùng một cấu trúc. Một cột xét nghiệm bị bỏ qua sẽ không để lại giá trị sai nào trong bảng kết quả. Bởi vậy, chỉ kiểm tra các bản ghi đã được đưa vào sổ bộ chưa đủ để xác định mức độ đầy đủ của dữ liệu.
+
+Khó khăn tiếp theo là quyết định phạm vi xử lý một sai sót. Giữ lại cả hồ sơ để chờ xác minh một sự kiện có thể khiến nhiều kết quả hợp lệ chưa được đưa vào phân tích. Ngược lại, chấp nhận hồ sơ khi sai sót chưa được làm rõ có thể ảnh hưởng đến độ tin cậy của số liệu tổng hợp.
+
+Khi lượng dữ liệu tăng, việc rà soát từng hồ sơ và xử lý lại toàn bộ dữ liệu sau mỗi lần cập nhật đòi hỏi thêm thời gian và tài nguyên. Nếu phát hiện sai sót sau khi đã tổng hợp, người quản trị còn phải xác định những kết quả nào đã sử dụng dữ liệu sai. Bài toán vì thế gắn chất lượng của từng bản ghi với khả năng quản lý thay đổi trên toàn sổ bộ.
+
+\subsection{Phát biểu bài toán}
+Cho các tệp dữ liệu do nhiều cơ sở gửi đến, cần hợp nhất thông tin vào sổ bộ sao cho từng sự kiện giữ đúng ý nghĩa, đúng người bệnh và có thể đối chiếu với nguồn. Những sai lệch chưa đủ căn cứ để sửa cần được nhận diện để người duyệt xem xét trước khi đưa dữ liệu vào sử dụng.
+
+\subsection{Mục tiêu nghiên cứu và triển khai}
+Nhóm phát triển MedHarmoniQ nhằm hỗ trợ người quản trị tiếp nhận, kiểm tra và cập nhật dữ liệu sổ bộ suy tim. Nghiên cứu tập trung vào bốn câu hỏi sau.
+
+\textbf{RQ1.} Làm thế nào để nhận diện các trường tương ứng giữa các nguồn và bảo toàn ý nghĩa của giá trị khi chuẩn hóa dữ liệu?
+
+\textbf{RQ2.} Khả năng phát hiện và hiệu chỉnh sai lệch cùng cách ưu tiên hồ sơ cần duyệt ảnh hưởng thế nào đến lượng dữ liệu đúng được đưa vào sổ bộ?
+
+\textbf{RQ3.} Khi lượng dữ liệu nguồn tăng, thời gian xử lý, nhu cầu bộ nhớ và lượng dữ liệu đủ điều kiện sử dụng thay đổi ra sao?
+
+\textbf{RQ4.} Có thể xác định chính xác đến mức nào nguồn gây ra sự cố và những kết quả chịu ảnh hưởng? Việc xác định này mất bao lâu?
+
+\subsection{Những đóng góp chính}
+Thứ nhất, nhóm xây dựng quy trình hài hòa dữ liệu cho sổ bộ suy tim, trong đó mỗi sự kiện sau khi hợp nhất vẫn gắn với hồ sơ người bệnh và nguồn cung cấp.
+
+Thứ hai, nhóm phân biệt việc phát hiện sai lệch với việc quyết định sửa dữ liệu. Người duyệt có thể xem căn cứ của từng đề xuất và giữ nguyên giá trị khi thông tin chưa đủ để xác nhận thay đổi.
+
+Thứ ba, nhóm ghi nhận các phiên bản dữ liệu nguồn đã được sử dụng cho từng kết quả tổng hợp. Mối liên kết này giúp người quản trị lần về nguồn khi có sự cố và khoanh vùng những kết quả cần kiểm tra lại.
+
+\subsection{Cấu trúc báo cáo}
+Mục~\ref{background} trình bày cơ sở lý thuyết và các nghiên cứu liên quan. Mục~\ref{problem} mô hình hóa bài toán. Mục~\ref{method} trình bày giải pháp MedHarmoniQ. Hai mục~\ref{design} và~\ref{results} lần lượt trình bày cách đánh giá và phân tích bằng chứng cho bốn câu hỏi nghiên cứu. Mục~\ref{end} tổng kết và nêu hướng phát triển.

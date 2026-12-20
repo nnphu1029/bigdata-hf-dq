@@ -1,0 +1,13 @@
+case,preset,mode,system1_backend,system2_backend,n_columns,top1_slot_accuracy,macro_f1,unit_accuracy,date_format_accuracy,ece,escalation_rate,escalated_cols,latency_ms,input_tokens,output_tokens
+vn_hospital,vn_hospital,decision_only,liquid_api:d1.3-ultra,none,24,1.0,1.0,0.875,1.0,0.0141,0.0,0,1510.06,15772,0
+eu_si_hospital,eu_si_hospital,decision_only,liquid_api:d1.3-ultra,none,23,1.0,1.0,0.875,1.0,0.0126,0.0,0,1365.56,15083,0
+compact_jsonl,compact_jsonl,decision_only,liquid_api:d1.3-ultra,none,23,1.0,1.0,0.875,1.0,0.0178,0.0,0,1507.94,14936,0
+unseen_vn_abbrev,unseen_vn_abbrev,decision_only,liquid_api:d1.3-ultra,none,24,1.0,1.0,0.75,1.0,0.0321,0.0,0,1560.51,15608,0
+header_blind,header_blind,decision_only,liquid_api:d1.3-ultra,none,23,0.8696,0.8,0.625,1.0,0.1946,0.0,0,6523.18,14874,0
+unseen_vn_abbrev_dirty15,unseen_vn_abbrev,decision_only,liquid_api:d1.3-ultra,none,24,0.9167,0.9167,0.75,1.0,0.0259,0.0,0,2098.32,15623,0
+vn_hospital,vn_hospital,hybrid,liquid_api:d1.3-ultra,none,24,1.0,1.0,0.875,1.0,0.0141,0.0,0,1702.55,15772,0
+eu_si_hospital,eu_si_hospital,hybrid,liquid_api:d1.3-ultra,google_ai_studio:gemini-3.5-flash-lite,23,1.0,1.0,0.875,1.0,0.0128,0.0435,1,2921.23,19069,82
+compact_jsonl,compact_jsonl,hybrid,liquid_api:d1.3-ultra,google_ai_studio:gemini-3.5-flash-lite,23,1.0,1.0,0.75,1.0,0.0178,0.1304,3,3485.55,18905,213
+unseen_vn_abbrev,unseen_vn_abbrev,hybrid,liquid_api:d1.3-ultra,google_ai_studio:gemini-3.5-flash-lite,24,1.0,1.0,0.875,1.0,0.0324,0.125,3,3081.08,19743,236
+header_blind,header_blind,hybrid,liquid_api:d1.3-ultra,google_ai_studio:gemini-3.5-flash-lite,23,0.8696,0.8333,0.875,1.0,0.066,0.5217,12,7540.81,19288,1042
+unseen_vn_abbrev_dirty15,unseen_vn_abbrev,hybrid,liquid_api:d1.3-ultra,google_ai_studio:gemini-3.5-flash-lite,24,1.0,1.0,0.875,1.0,0.0344,0.1667,4,3907.3,19912,377

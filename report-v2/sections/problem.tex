@@ -1,0 +1,84 @@
+\section{Phát biểu và mô hình hóa bài toán}\label{problem}
+\subsection{Phạm vi và đối tượng}
+Đối tượng cần quản lý là một lần tiếp nhận tệp từ một bệnh viện. Mỗi lần tiếp nhận có mã lô riêng. Một bệnh viện có thể gửi nhiều lô trong cùng kỳ. Tập dữ liệu đích mô tả người bệnh, chẩn đoán, phép đo và lần dùng thuốc. Nhóm xét khả năng đưa dữ liệu vào sổ bộ và giữ được quan hệ giữa các bảng. Việc nhận diện cùng một người bệnh đi khám ở hai cơ sở nằm ngoài phạm vi đánh giá.
+
+Trong báo cáo, \emph{người bệnh} chỉ cá nhân được chăm sóc, còn \emph{hồ sơ người bệnh} là tập thông tin gắn với một mã người bệnh trong một lô. Mỗi hồ sơ được xác định bởi cơ sở gửi dữ liệu, mã lô và mã người bệnh tại cơ sở đó. Nếu cùng một mã người bệnh xuất hiện trong hai lô, nhóm tính hai hồ sơ riêng.
+
+\subsection{Đầu vào và khóa định danh}
+Gọi $H$ là tập bệnh viện, $B_h$ là tập lô của cơ sở $h$. Một lô $b\in B_h$ có tập cột $C_b$, tập dòng $R_b$ và siêu dữ liệu $M_b$. Dòng $r$ chứa vectơ giá trị thô $x_r$. Đặt $i_r$ là chỉ số dòng dùng cho đối chiếu, $p_r$ là mã người bệnh tại nguồn. Hai khóa sau có mục đích khác nhau:
+\begin{align}
+ k_r&=(h,b,i_r), & k_p&=(h,b,p_r).
+\end{align}
+Khóa $k_r$ phân biệt được hai dòng giống nhau về nghiệp vụ. Khóa hồ sơ $k_p$ liên kết các sự kiện thuộc cùng một hồ sơ người bệnh. Khóa dòng độc lập với mã người bệnh để vẫn có thể truy lại sự kiện gốc khi mã người bệnh cần hiệu chỉnh.
+
+\tbl{Ký hiệu và đơn vị dùng trong mô hình}{notation}{lY}{
+Ký hiệu & Ý nghĩa\\\midrule
+$C_b,R_b$ & Cột và dòng của lô nguồn $b$.\\
+\reportband $S,\bot$ & Tập vai trò trung gian và lựa chọn bỏ qua.\\
+$P_b,E_b$ & Hồ sơ người bệnh và sự kiện sau chuẩn hóa.\\
+\reportband $F_b$ & Tập phát hiện có khóa và mã quy tắc.\\
+$A_b$ & Tập thao tác hiệu chỉnh đề xuất.\\
+\reportband $U_b$ & Tập hồ sơ còn vướng lỗi chặn phát hành.\\
+$G_b$ & Tập bản ghi thực sự được phát hành.\\
+\reportband $G_b^*$ & Tập bản ghi đúng và đủ điều kiện phát hành của lô $b$ theo dữ liệu tham chiếu.\\
+$V,L$ & Nút phiên bản và cạnh phụ thuộc.\\}
+
+\subsection{Đầu ra và quan hệ nguồn--đích}
+Đầu ra đầu tiên là ánh xạ $m_b:C_b\rightarrow S\cup\{\bot\}$, kèm quy tắc diễn giải giá trị. Tập $S$ trong Bảng~\ref{notation} gồm các vai trò như mã người bệnh, ngày sự kiện và giá trị phép đo. Một vai trò có thể tham gia nhiều câu lệnh tạo bảng. Vì vậy không thể dùng số cặp cột đúng làm số bản ghi đích đúng.
+
+Phép chuyển $T_b(R_b,m_b)$ sinh $P_b$ và $E_b$. Gọi $\rho_b$ là quan hệ giữa khóa dòng nguồn và khóa đích. Với tệp rộng, một dòng có thể sinh cả chẩn đoán và phép đo. Ngược lại, nhiều dòng có thể cùng đóng góp vào một hồ sơ người bệnh. Khi kiểm tra một phép tổng hợp, phải xác định chiều của quan hệ cần đi theo. Tìm nguồn của một phép đo và tìm mọi sự kiện bị ảnh hưởng bởi một mã người bệnh sai là hai truy vấn khác nhau.
+
+Đầu ra thứ hai là danh sách phát hiện $F_b$. Một phát hiện được biểu diễn bởi bộ $(q,t,i,e)$ gồm mã luật, bảng, khóa và bằng chứng. Nếu một cặp bản ghi trùng tạo hai cảnh báo, đơn vị ghi nhận là cặp. Nếu một dòng sai cả khóa hồ sơ lẫn thứ tự ngày, đơn vị ghi nhận gồm hai cặp khóa--luật. Cách định nghĩa này tránh cộng hai lần cùng lỗi và vẫn ghi nhận được hai lỗi khác nhau trên một dòng.
+
+\subsection{Các tác vụ xử lý và phân tích}
+\subsubsection{Gán vai trò cho cột}
+Với cột $i$ và vai trò $j$, đặt $w_{ij}$ là điểm phù hợp. Biến $z_{ij}=1$ khi chọn cặp tương ứng. Với các vai trò duy nhất, bài toán có dạng
+\begin{align}
+ \max_z\quad &\sum_i\sum_j w_{ij}z_{ij},\\
+ \sum_{j\in S\cup\{\bot\}}z_{ij}&=1,\qquad
+ \sum_i z_{ij}\leq 1\quad(j\in S).
+\end{align}
+Nhiều cột có thể nhận giá trị $\bot$. Nếu một tệp chứa hai nhóm phép đo cùng vai trò ở hai thời điểm, điều kiện duy nhất buộc người thiết kế thay đổi cách biểu diễn đầu vào. Đây là giới hạn khi áp dụng trực tiếp mô hình gán cho tệp rộng lặp nhóm cột.
+
+\subsubsection{Xác định tập vi phạm}
+Với luật $q$, ký hiệu $D_q$ là tập đơn vị có thể kiểm tra và $f_q$ là điều kiện vi phạm. Khi đó
+\begin{equation}
+ F_q=\{k\in D_q\mid f_q(k)=1\}.
+\end{equation}
+Tỷ lệ vi phạm phải dùng mẫu số $|D_q|$. Chẳng hạn, tỷ lệ phép đo thiếu đơn vị có mẫu số là các phép đo mà luật yêu cầu đơn vị. Chia cho toàn bộ số dòng ở bốn bảng sẽ làm tỷ lệ này phụ thuộc vào số dòng thuốc và chẩn đoán.
+
+\subsubsection{Hiệu chỉnh có điều kiện}
+Đề xuất $a=(k,c,v_0,v_1,e)$ xác định khóa, cột, giá trị lúc đọc, giá trị dự kiến và căn cứ. Với thao tác cập nhật một trường, gọi $v_t$ là giá trị ở thời điểm ghi. Khi phê duyệt đã có hiệu lực, thao tác chỉ được phép thay đổi dữ liệu nếu $v_t$ còn tương ứng với $v_0$. Hai giá trị rỗng cần được so sánh theo ngữ nghĩa rỗng, tránh phụ thuộc vào phép so sánh bằng thông thường trong SQL.
+
+Một đề xuất xóa bản sao cần thêm bằng chứng về bản được giữ lại. Khóa của hai bản ghi không trùng nhau, nhưng các trường nghiệp vụ cần khớp theo tiêu chí của bộ sửa. Nếu bằng chứng không đủ để phân biệt hai lần ghi nhận thực với một bản sao, hành động phù hợp là giữ nguyên để đối chiếu.
+
+\subsubsection{Phân bổ lượt duyệt}
+Gọi $Q$ là tập ca chờ duyệt và $K$ là ngân sách. Mỗi chính sách chọn một tập $Q_K$ có nhiều nhất $K$ ca. Trên tập rủi ro cao $Q_H$, số ca chưa được xem là
+\begin{equation}
+ L_H=|Q_H\setminus Q_K|.
+\end{equation}
+Người duyệt có thể từ chối một đề xuất sau khi xem xét. Vì vậy, nhóm tính riêng số ca sửa đúng trong $Q_K$ và số ca rủi ro chưa được duyệt $L_H$. Hai đại lượng này phản ánh hai mục tiêu khác nhau của chính sách ưu tiên.
+
+\subsubsection{Phát hành theo hồ sơ và lô}
+Đặt $P_b$ là tập hồ sơ người bệnh trong lô $b$ và $U_b$ là tập con gồm các hồ sơ còn ít nhất một lỗi chặn phát hành. Lô được phát hành khi tỷ lệ hồ sơ đủ điều kiện đạt ngưỡng sau
+\begin{equation}
+ |P_b|>0,\qquad \frac{|P_b\setminus U_b|}{|P_b|}\geq\tau.
+\end{equation}
+Khi lô đạt ngưỡng, hệ thống chỉ phát hành các dòng đủ điều kiện thuộc những hồ sơ nằm ngoài $U_b$. Nếu không đạt, $G_b$ rỗng. Đặt $C$ là độ bao phủ dòng sạch và $W$ là số dòng lỗi lọt qua:
+\begin{align}
+ C&=\frac{\sum_b |G_b\cap G_b^*|}{\sum_b |G_b^*|},&
+ W&=\sum_b |G_b\setminus G_b^*|.
+\end{align}
+Đây là tỷ lệ trên tổng số dòng. Một lô lớn có trọng số cao hơn một lô nhỏ. Khi mọi lô bị chặn, $W=0$ và $C=0$ nếu có dữ liệu sạch. Không thể suy ra độ chính xác đầu ra bằng 100\% khi tập phát hành rỗng.
+
+\subsubsection{Xác định phạm vi ảnh hưởng}
+Đồ thị $(V,L)$ có một nút cho mỗi phiên bản dữ liệu hoặc kết quả dẫn xuất. Cạnh $(u,v)$ ghi nhận việc tạo $v$ đã đọc $u$. Nếu sự cố xuất phát từ $u$, tập ảnh hưởng là
+\begin{equation}
+ I(u)=\{v\in V\setminus\{u\}\mid u\leadsto v\}.
+\end{equation}
+Truy vấn chẩn đoán đi theo chiều ngược, từ công việc có cảnh báo về phiên bản đầu vào. Truy vấn khoanh vùng đi theo chiều thuận. Một công việc đọc bản cũ có thể nằm ngoài $I(u)$ dù tên bảng của nó thường xuất hiện ở bước sau $u$.
+
+\subsection{Mục tiêu tối ưu, giả định và ràng buộc}
+Nhóm ưu tiên giữ đúng liên kết giữa hồ sơ và sự kiện, ngăn ghi đè thay đổi mới và tránh áp dụng sửa thiếu căn cứ. Trong những cấu hình thỏa các điều kiện này, nhóm so sánh độ bao phủ dòng sạch, số dòng lỗi còn lại, thời gian thực thi và bộ nhớ. Các đại lượng có đơn vị khác nhau. Gán trọng số để cộng thành một điểm duy nhất đòi hỏi thông tin về chi phí sai sót mà nghiên cứu chưa có.
+
+Mô hình giả định khóa dòng ổn định, có dữ liệu tham chiếu để xác định bản ghi đúng và có đủ thông tin về các phiên bản đầu vào để truy vết. Khối lượng duyệt được biểu diễn bằng số ca cần xem xét vì thời gian xử lý từng ca phụ thuộc vào người duyệt.

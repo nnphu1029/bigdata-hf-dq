@@ -1,0 +1,35 @@
+                                     top1_slot_accuracy  macro_f1  unit_accuracy  date_format_accuracy       ece  escalation_rate   latency_ms  output_tokens      hard
+mode          system1_backend                                                                                                                                          
+decision_only liquid_api:d1.2                  0.929350  0.923617       0.687500                   1.0  0.083450         0.000000  2797.485000       0.000000  0.858700
+              liquid_api:d1.3-ultra            0.964383  0.952783       0.791667                   1.0  0.049517         0.000000  2427.595000       0.000000  0.928767
+heuristic     heuristic                        0.901567  0.884033       0.750000                   1.0  0.268900         0.000000     1.703333       0.000000  0.803133
+hybrid        heuristic                        0.957433  0.949067       0.791667                   1.0  0.170117         0.601150  3393.200000    1198.333333  0.914867
+              liquid_api:d1.2                  0.957133  0.951400       0.791667                   1.0  0.074750         0.206517  3524.940000     399.000000  0.914267
+              liquid_api:d1.3-ultra            0.978267  0.972217       0.854167                   1.0  0.029583         0.164550  3773.086667     325.000000  0.956533
+llm_only      none                             0.992750  0.986117       0.833333                   1.0  0.022217         1.000000  4258.310000    1720.833333  0.985500
+                                     n_columns  escalated_cols  output_tokens
+mode          system1_backend                                                
+decision_only liquid_api:d1.2              141               0              0
+              liquid_api:d1.3-ultra        141               0              0
+heuristic     heuristic                    141               0              0
+hybrid        heuristic                    141              85           7190
+              liquid_api:d1.2              141              29           2394
+              liquid_api:d1.3-ultra        141              23           1950
+llm_only      none                         141             141          10325
+         mode                     case  top1_slot_accuracy  unit_accuracy  escalated_cols
+decision_only              vn_hospital              1.0000          0.875               0
+decision_only           eu_si_hospital              1.0000          0.875               0
+decision_only            compact_jsonl              1.0000          0.875               0
+decision_only         unseen_vn_abbrev              1.0000          0.750               0
+decision_only             header_blind              0.8696          0.625               0
+decision_only unseen_vn_abbrev_dirty15              0.9167          0.750               0
+       hybrid              vn_hospital              1.0000          0.875               0
+       hybrid           eu_si_hospital              1.0000          0.875               1
+       hybrid            compact_jsonl              1.0000          0.750               3
+       hybrid         unseen_vn_abbrev              1.0000          0.875               3
+       hybrid             header_blind              0.8696          0.875              12
+       hybrid unseen_vn_abbrev_dirty15              1.0000          0.875               4
+ n_rows  cdm_total_rows  bronze_copy_s  profile_o1_s  agent_hybrid_s  agent_input_tokens  agent_output_tokens  sql_transform_s  peak_rss_mb
+  10000          100423         0.0661        0.1026          2.6274               19612                  116           0.9048        314.5
+ 100000         1003632         0.6117        0.1032          2.8923               19623                   90           9.0917        314.5
+1000000        10034174         6.3738        0.1420          2.7585               19627                  104         142.1751        314.5
