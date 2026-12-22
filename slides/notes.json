@@ -1,0 +1,435 @@
+[
+  {
+    "page": 1,
+    "anchors": [
+      "Vietnam National University, Hanoi VNU University of Engineering and Technology Faculty of Information Technology",
+      "Học phần Big Data  ·  VNU-UET 2026  ·  Nhóm 7",
+      "MedHarmoniQ",
+      "Tác tử Hài hòa Lược đồ và Kiểm soát Chất lượng Dữ liệu cho Sổ bộ Suy tim Quốc gia",
+      "Nguyễn Ngọc Phú  ·  Đỗ Hoàng Đạt  ·  Trần Gia Hoàng Nam Đỗ Minh Nhật  ·  Ngô Phú Quang Dương"
+    ],
+    "notes": "Notes\nEm xin chào quý thầy cô và các bạn. Nhóm 7 giới thiệu MedHarmoniQ, hệ thống tác tử hài hòa lược đồ và kiểm soát chất lượng dữ liệu cho Sổ bộ Suy tim Quốc gia. Nhóm minh họa cách đưa dữ liệu bệnh viện về lược đồ chung trên dữ liệu giả lập và đo hiệu năng ở từng công đoạn."
+  },
+  {
+    "page": 2,
+    "anchors": [
+      "02",
+      "MedHarmoniQ",
+      "Nội dung tổng quát",
+      "01",
+      "Giới thiệu vấn đề",
+      "3–7",
+      "02",
+      "Đặc tả phần mềm & Kiến trúc MedHarmoniQ",
+      "8–11",
+      "03",
+      "Thực nghiệm & Đánh giá hiệu năng",
+      "12–19",
+      "04",
+      "Thảo luận, Hạn chế & Hướng phát triển",
+      "20–21",
+      "05",
+      "Minh họa hệ thống (Live Demo)",
+      "22–24"
+    ],
+    "notes": "Notes\nTừ hai nút thắt là xác nhận ngữ nghĩa khi chuẩn hóa lược đồ và kiểm soát lỗi qua nhiều công đoạn, nhóm đặt bốn câu hỏi về chất lượng, hiệu năng và truy vết, rồi trình bày kiến trúc, thực nghiệm và giới hạn. Cuối cùng, Nam minh họa một lần duyệt trên Streamlit."
+  },
+  {
+    "page": 3,
+    "anchors": [
+      "03",
+      "PHẦN 01",
+      "Giới thiệu vấn đề",
+      "Khi nhiều bệnh viện hợp chuẩn về sổ bộ quốc gia, làm sao đồng bộ lược đồ mà không mất phép đo hay lọt lỗi?"
+    ],
+    "notes": "Notes\nTrong công cuộc chuyển đổi số y tế, các bệnh viện phải đưa dữ liệu từ hệ thống nội bộ về chuẩn sổ bộ quốc gia. Nhưng một kết quả vắng mặt trong sổ bộ có thể do viện chưa gửi, do ghép nhầm cột hay do bị loại ở bước kiểm định. Phần này làm rõ hai nút thắt cốt lõi dẫn tới thiết kế của nhóm."
+  },
+  {
+    "page": 4,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, Hình 1 và mục II",
+      "04",
+      "Giới thiệu vấn đề",
+      "Cán bộ chuyển đổi số & Bài toán Hợp chuẩn",
+      "Mục tiêu chuyển đổi số",
+      "Các bệnh viện dùng CSDL riêng, phải hợp chuẩn về bảng y tế quốc tế OMOP CDM cho sổ bộ quốc gia.",
+      "Hệ quả nếu gộp sai",
+      "Đảo cột huyết áp hay lệch đơn vị xét nghiệm thận sẽ làm mất phép đo hoặc sai lệch đánh giá bệnh.",
+      "Phạm vi xử lý của đồ án",
+      "Chuẩn hóa và giữ khóa hồ sơ theo từng lô bệnh viện; chưa ghép cùng một người khám ở nhiều viện."
+    ],
+    "notes": "Notes\nTrong chuyển đổi số y tế, cán bộ chuyển đổi số phải gom dữ liệu từ cơ sở dữ liệu riêng của từng bệnh viện về một quy chuẩn chung quốc gia; trong đồ án này nhóm dùng OMOP CDM, một chuẩn bảng dữ liệu y tế quốc tế, làm lược đồ đích. Như minh họa bên trái, tệp nguồn các viện gửi về lệch nhau ngay từ gốc: cùng chỉ số huyết áp tâm thu nhưng nơi đặt ha_tt, nơi đặt SBP; ngược lại ha_tt và ha_ttr rất giống tên nhưng là tâm thu và tâm trương dễ đảo ngược; xét nghiệm thận creatinine nơi ghi mg/dL, nơi ghi µmol/L chênh gần 88 lần, lại lẫn chữ ERR, thiếu dòng, trùng dòng và mã bệnh nhân cục bộ. Nếu gộp sai một cột hay một đơn vị sẽ làm mất cả nhóm xét nghiệm hoặc sai đánh giá bệnh. Đồ án xử lý chuẩn hóa theo từng lô bệnh viện, chưa giải bài toán nhận diện một người khám ở nhiều viện.\n\n\nSources\nMedHarmoniQ, báo cáo v2, Hình 1 và mục II\nHình bối cảnh của nhóm. Khóa hồ sơ kết hợp bệnh viện, lô và mã người bệnh tại nguồn."
+  },
+  {
+    "page": 5,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, mục I, II và IV",
+      "05",
+      "Giới thiệu vấn đề",
+      "Hai nút thắt cốt lõi & Áp lực vận hành",
+      "Chuẩn hóa dữ liệu đa viện không thể tự động hóa mù cũng không thể rà tay khi quy mô lớn.",
+      "Nút thắt 1: Cần chuyên môn",
+      "Ghép tự động theo tên dễ mất hoặc đảo cột khi viện đổi quy ước; cần người chuyên môn chốt ngữ nghĩa lược đồ.",
+      "Nút thắt 2: Lỗi đa công đoạn",
+      "Lỗi còn sinh thêm dọc đường: chuyển đổi sai đơn vị, lọc thống kê xóa nhầm ca nặng, duyệt trễ ghi đè dữ liệu mới.",
+      "Áp lực vận hành: Quy mô & truy vết",
+      "Hàng triệu dòng cùng nhiều phiên bản tệp nguồn khiến rà tay vỡ trận và bắt buộc truy ngược đúng nguồn gây lỗi.",
+      "Hướng đi: tự động hóa phần lặp lại, đặt chuyên gia tại chốt ngữ nghĩa và duyệt sửa, đồng thời kiểm soát tải và truy vết."
+    ],
+    "notes": "Notes\nTrước hiện trạng đó, vì sao cách làm cũ thất bại? Có hai nút thắt cốt lõi và một áp lực vận hành. Nút thắt thứ nhất: chỉ ghép cột tự động theo tên sẽ bỏ sót hoặc đảo nghĩa khi bệnh viện đổi quy ước đặt tên, nên cần người có chuyên môn y tế hoặc dữ liệu xác nhận ngữ nghĩa lược đồ (schema) giữa các bộ dữ liệu khác nhau. Nút thắt thứ hai: lỗi không chỉ nằm ở tệp gốc mà sinh thêm dọc đường xử lý, từ mất cột hay lệch đơn vị khi chuyển đổi, xóa nhầm ca suy tim nặng ở bước lọc ngoại lệ, đến việc bản sửa duyệt trễ ghi đè dữ liệu mới bệnh viện vừa bổ sung. Thứ ba, ở quy mô hàng triệu dòng với nhiều phiên bản tệp nguồn cập nhật liên tục, rà tay là bất khả thi và khi xảy ra sự cố phải lần ngược chính xác tới đúng phiên bản nguồn gây lỗi.\n\n\nSources\nMedHarmoniQ, báo cáo v2, mục I, II và IV\nVí dụ đối sánh, xung đột và truy vết trong E2, E4, E7, E8."
+  },
+  {
+    "page": 6,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, mục III (OMOP CDM 5.4, Medallion, Valentine/COMA)",
+      "06",
+      "Giới thiệu vấn đề    /    Related Work",
+      "Cơ sở lựa chọn & Hướng tiếp cận liên quan",
+      "Ba lựa chọn nền tảng giải quyết trực tiếp bài toán chuẩn hóa, lưu trữ và phê duyệt.",
+      "Kết hợp OMOP CDM, Medallion và cơ chế leo thang HITL tạo khung cho MedHarmoniQ."
+    ],
+    "notes": "Notes\nTrước khi vào giải pháp, nhóm chốt ba lựa chọn nền tảng so với các hướng cùng họ. Bước 1 nêu ba vấn đề cần giải; bước 2 đưa ra các phương án cùng họ và điểm yếu; bước 3 chốt ba lựa chọn OMOP CDM 5.4, kiến trúc Medallion và System-1 leo thang có con người trong vòng lặp (HITL).\n\n\nSources\nMedHarmoniQ, báo cáo v2, mục III (OMOP CDM 5.4, Medallion, Valentine/COMA)"
+  },
+  {
+    "page": 7,
+    "anchors": [
+      "Quy trình MedHarmoniQ · Nhóm 7",
+      "07",
+      "Giới thiệu vấn đề",
+      "Giải pháp đề xuất: MedHarmoniQ",
+      "Ba đóng góp cốt lõi giúp chuẩn hóa lược đồ, sửa an toàn và phát hành tin cậy.",
+      "Hai chốt duyệt chuyên gia (HITL) kết hợp kiểm định lại và truy vết nguồn tới Gold."
+    ],
+    "notes": "Notes\nTrên ba nền tảng đó, MedHarmoniQ mang lại ba đóng góp cốt lõi. Thứ nhất, tác tử hài hòa chuẩn hóa lược đồ đa nguồn và đẩy cột mơ hồ cho LLM tùy chọn cùng chuyên gia chốt ngữ nghĩa ở HITL 1. Thứ hai, kiểm định đa tầng và tác tử hiệu chỉnh tạo đề xuất sửa kèm bằng chứng, chống ghi đè để chuyên gia duyệt ở HITL 2. Thứ ba, cơ chế phát hành bền vững tự khóa cổng Gold và buộc chạy lại DQ khi có bất kỳ thay đổi hay hoàn tác nào, đồng thời lưu sổ cái và vết phiên bản để truy ngược đúng tệp nguồn khi có sự cố. Mời Đạt trình bày kiến trúc chi tiết của hệ thống.\n\n\nSources\nQuy trình MedHarmoniQ · Nhóm 7"
+  },
+  {
+    "page": 8,
+    "anchors": [
+      "08",
+      "PHẦN 02",
+      "Đặc tả phần mềm & Kiến trúc MedHarmoniQ",
+      "Hai tác tử hỗ trợ người duyệt thế nào trước khi dữ liệu vào Gold?"
+    ],
+    "notes": "Notes\nEm là Đỗ Hoàng Đạt. Em sẽ trình bày kiến trúc tổng thể và chỉ rõ hai điểm chuyên gia xác nhận ánh xạ và duyệt sửa trước khi dữ liệu vào Gold."
+  },
+  {
+    "page": 9,
+    "anchors": [
+      "Kiến trúc hệ thống MedHarmoniQ · Nhóm 7",
+      "09",
+      "Đặc tả phần mềm & Kiến trúc MedHarmoniQ",
+      "Kiến trúc tổng thể MedHarmoniQ",
+      "Kiến trúc gồm dòng dữ liệu (a) và hai tác tử hỗ trợ duyệt ở (b), (c).",
+      "Bấm Tiếp để phóng to từng chặng của (a) trước khi đi vào hai tác tử."
+    ],
+    "notes": "Notes\nTheo hàng trên từ trái sang phải theo mô hình 4 tầng Medallion: Bronze giữ dữ liệu nguồn nguyên bản, Silver lưu dữ liệu đã chuẩn hóa về 4 bảng OMOP, Analytics lưu kết quả kiểm tra chất lượng dữ liệu (DQ), và Gold chỉ nhận các hồ sơ đạt chuẩn. Nhấn Tiếp để phóng to từng chặng của luồng (a) trước khi đi sâu vào tác tử hài hòa ở (b) và tác tử hiệu chỉnh ở (c).\nChặng đầu của luồng (a): dữ liệu CSV hoặc JSONL từ nhiều bệnh viện được giữ nguyên bản ở Bronze để đối chiếu, rồi chuẩn hóa sang 4 bảng OMOP CDM 5.4 ở Silver với khóa tách theo từng lô.\nChặng giữa của luồng (a): sau khi chuẩn hóa đơn vị đo, hệ thống chạy 33 luật SQL ở 4 mức cảnh báo kết hợp IQR, Isolation Forest và PSI. Kết quả lưu vào Analytics gồm dq_run, issue_group và issue_detail để tác tử hiệu chỉnh xây đề xuất có bằng chứng.\nChặng cuối của luồng (a): cổng Gold kiểm tra ba điều kiện gồm lượt DQ mới nhất và sổ cái sạch, không có lỗi toàn lô, và tỷ lệ hồ sơ sạch đạt ngưỡng. Mọi thay đổi sửa hay hoàn tác đều khóa cổng và buộc kiểm định lại trước khi phát hành thủ công sang Gold.\n\n\nSources\nKiến trúc hệ thống MedHarmoniQ · Nhóm 7\nHình gốc của nhóm trong bộ slide MedHarmoniQ ngày 15/12. Đối chiếu báo cáo v2, mục IV."
+  },
+  {
+    "page": 10,
+    "anchors": [
+      "Cơ chế hài hòa lược đồ MedHarmoniQ · Nhóm 7",
+      "10",
+      "Đặc tả phần mềm & Kiến trúc MedHarmoniQ",
+      "Tác tử hài hòa: Cơ chế leo thang chọn lọc",
+      "Ví dụ giả lập gồm ma_bn, ha_tt, ha_ttr và cr_mau với một giá trị ERR.",
+      "Hybrid giữ các cột đủ tin cậy và chuyển cột còn mơ hồ cho System-2."
+    ],
+    "notes": "Notes\nChỉ dòng BN006. Ở ví dụ này, cr_mau là tên cột creatinine tại nguồn, nối lại bài toán ký hiệu ERR và cặp huyết áp tâm thu ha_tt, tâm trương ha_ttr ở slide 4. Cơ chế hai tầng gồm System-1 xử lý nhanh bằng quy tắc hoặc mô hình nhỏ kèm thuật toán ghép tối ưu 1-1 Hungarian, còn System-2 chỉ gọi LLM khi cột còn mơ hồ; trước khi ghi thật, hệ thống chạy thử trên bảng tạm tự hủy (pg_temp). Xác suất trên hình chỉ dùng để giải thích cơ chế. Nhánh LLM là tùy chọn; phép thử E2 chỉ dùng quy tắc, còn Phụ lục B đánh giá riêng cấu hình lai.\nChỉ BN051 với cặp 125 và 75 rồi nhìn sang ma trận. Ha_tt có điểm DBP là 0,62 và ha_ttr có điểm SBP là 0,66. Hungarian tối thiểu hóa tổng chi phí âm log xác suất. Kiểm tra quan hệ giữa các cột phát hiện xung đột, nên hai cột cần được xem xét thêm.\nĐọc từ phải sang trái. Hình thoi rẽ lên nhánh xanh cho ma_bn và cr_mau, rẽ xuống nhánh cam cho hai cột huyết áp. Với backend phù hợp, Gemini xử lý phần còn mơ hồ. Sau khi hợp nhất, hệ thống kiểm tra trùng vị trí đích và chuyển cho người duyệt.\nChỉ dòng cuối bên phải. ERR chưa thể diễn giải thành số, nên trường số để NULL và trường nguồn giữ nguyên ERR. Không gán giá trị 0. Bảng xem trước tạo bằng ON COMMIT DROP. Bản ghi còn thiếu kết quả cần đi qua kiểm định.\n\n\nSources\nCơ chế hài hòa lược đồ MedHarmoniQ · Nhóm 7\nHình gốc của nhóm trong bộ slide MedHarmoniQ ngày 15/12. Đối chiếu báo cáo v2, mục IV."
+  },
+  {
+    "page": 11,
+    "anchors": [
+      "Cơ chế hiệu chỉnh MedHarmoniQ · Nhóm 7",
+      "11",
+      "Đặc tả phần mềm & Kiến trúc MedHarmoniQ",
+      "Tác tử hiệu chỉnh an toàn & Bảo vệ dữ liệu",
+      "Một phép đo có cận dưới 80 và cận trên 20. Ai được phép đổi chỗ hai giá trị này?",
+      "Người duyệt quyết định. Executor kiểm tra lại dữ liệu trước khi ghi và lưu vết."
+    ],
+    "notes": "Notes\nChỉ vào hai cận 80 và 20. Tác tử đề xuất đổi chỗ, người duyệt kiểm tra căn cứ. Khi ghi, bộ thực thi khóa dòng rồi đọc lại giá trị. Nếu dữ liệu đã đổi, thao tác cũ phải dừng. Sau khi ghi, hệ thống lưu lịch sử và kiểm định lại. Mời Nhật trình bày các phép thử.\nChỉ hai loại đề xuất bên phải: mỗi FixOp là một lệnh sửa đã qua kiểm tra hợp lệ, trong đó UPDATE đổi cặp cận đo bị đảo 80, 20 thành 20, 80, còn DELETE lưu ảnh chụp cả dòng xóa và dòng giữ. Nếu thiếu bằng chứng thì chuyển duyệt thủ công. Cờ CORRECTION_ALLOW_LLM_EDITS mặc định bằng 0 nên LLM tùy chọn chỉ giải thích, tuyệt đối không dùng SQL do LLM sinh. Khi thực thi, bộ Executor dùng khóa REVIEW_LOCK để chống sửa chồng chéo và ghi lịch sử vào sổ nhật ký chỉ ghi thêm (Audit ledger).\nChỉ nhánh đỏ ABORT. Nếu người khác đã đổi cận 80 thành giá trị khác, Guard sẽ dừng toàn bộ đề xuất. Nếu qua kiểm tra, thay đổi dữ liệu và lịch sử cùng được ghi. Sổ cái lưu người duyệt, thời điểm và dữ liệu trước, sau để phục vụ hoàn tác.\nChỉ mũi tên từ Safe rollback xuống Gold gate blocked. Hoàn tác cũng là một thay đổi nên hệ thống không dùng lại kết quả kiểm định cũ. Dấu thời gian nằm ở PostgreSQL và vẫn còn khi tải lại giao diện. Mời Nhật trình bày kết quả thực nghiệm.\n\n\nSources\nCơ chế hiệu chỉnh MedHarmoniQ · Nhóm 7\nHình gốc của nhóm trong bộ slide MedHarmoniQ ngày 15/12. Đối chiếu báo cáo v2, mục IV."
+  },
+  {
+    "page": 12,
+    "anchors": [
+      "12",
+      "PHẦN 03",
+      "Thực nghiệm & Đánh giá hiệu năng",
+      "Từ bốn câu hỏi nghiên cứu đến tám phép thử trên dữ liệu tổng hợp."
+    ],
+    "notes": "Notes\nMột kết quả tốt ở bước ghép cột chưa đủ chứng minh rằng dữ liệu cuối cùng đúng và đủ. Nhóm đặt bốn câu hỏi nghiên cứu rồi kiểm tra từng khâu và đo hiệu năng toàn quy trình."
+  },
+  {
+    "page": 13,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, mục I, bốn câu hỏi nghiên cứu",
+      "13",
+      "Thực nghiệm & Đánh giá hiệu năng",
+      "Câu hỏi nghiên cứu",
+      "Để kiểm chứng hiệu quả giải pháp MedHarmoniQ, phần thực nghiệm trả lời bốn câu hỏi:",
+      "RQ1",
+      "Chuẩn hóa schema",
+      "Gợi ý khớp ngữ nghĩa nhiều bộ dữ liệu đến đâu, và có giữ đủ phép đo đúng sau quy đổi?",
+      "RQ2",
+      "Lỗi đa công đoạn",
+      "Phát hiện, duyệt và sửa lỗi an toàn thế nào để vừa chặn sai sót, vừa giữ tối đa dòng sạch vào kho Gold?",
+      "RQ3",
+      "Hiệu năng quy mô lớn",
+      "Khi tải tăng lên hàng triệu dòng, thời gian, bộ nhớ và tỷ lệ hồ sơ vào kho Gold thay đổi ra sao?",
+      "RQ4",
+      "Truy vết nguồn gốc",
+      "Hệ thống tìm đúng phiên bản nguồn và các kết quả bị ảnh hưởng đến đâu, trong bao lâu?"
+    ],
+    "notes": "Notes\nBốn câu hỏi nghiên cứu định hướng toàn bộ phần thực nghiệm ngay sau đây: RQ1 kiểm tra chuẩn hóa lược đồ và bảo toàn phép đo; RQ2 kiểm tra kiểm soát lỗi đa công đoạn; RQ3 đo hiệu năng lên tới 10 triệu dòng; RQ4 đo độ chính xác và tốc độ truy vết nguồn gốc.\n\n\nSources\nMedHarmoniQ, báo cáo v2, mục I, bốn câu hỏi nghiên cứu"
+  },
+  {
+    "page": 14,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, mục V, thiết kế E1 đến E8",
+      "14",
+      "Thực nghiệm & Đánh giá hiệu năng",
+      "Thiết kế thực nghiệm theo bốn câu hỏi",
+      "Nhóm dùng dữ liệu tổng hợp và mô phỏng bước duyệt. Mỗi phép thử có đơn vị đánh giá riêng.",
+      "RQ1",
+      "E2",
+      "So COMA chỉ đọc lược đồ với quy tắc dùng 100 dòng mẫu. Kiểm tra riêng số phép đo sau quy đổi.",
+      "RQ2",
+      "E1, E3–E6",
+      "Đảo thứ tự nạp vẫn cho 32 hồ sơ, 0/892 sự kiện sai lô mỗi lượt. E3–E6 kiểm tra lỗi, cách sửa và điều kiện phát hành.",
+      "RQ3",
+      "E7",
+      "So với SQL trên cùng nguồn, 5 cặp đo mỗi mức tải. Docker giới hạn worker ở 2 CPU, 10 GiB và PostgreSQL 16 ở 2 CPU, 2 GiB.",
+      "RQ4",
+      "E8",
+      "Phát lại sự cố. So cách chọn bản mới nhất với cách lần theo phiên bản mà tác vụ đã đọc."
+    ],
+    "notes": "Notes\nE1 cho cùng 32 hồ sơ ở cả hai thứ tự nạp, không có sự kiện nào sai lô trong 892 sự kiện mỗi lượt. Phép này chưa kiểm tra định danh liên viện. E6 mô phỏng xét Gold trên ánh xạ đã xác nhận, còn E7 thực sự ghi Gold. Các phép thử không dùng chung một mẫu số.\n\n\nSources\nMedHarmoniQ, báo cáo v2, mục V, thiết kế E1 đến E8"
+  },
+  {
+    "page": 15,
+    "anchors": [
+      "MedHarmoniQ, mục VI, E2. ¹ Top-1 trên 2 trong 5 kiểu lược đồ. Điểm chung tính trên 50 bảng. Phụ lục B đo Hybrid riêng.",
+      "15",
+      "Thực nghiệm & Đánh giá hiệu năng    /    E2",
+      "RQ1. Ghép đúng cột có giữ đủ phép đo?",
+      "Top-1 đo tỷ lệ cột ghép đúng ngay lần chọn đầu. E2 so hai đầu vào khác nhau và không dùng LLM.",
+      "Cấu hình",
+      "Top-1 chung",
+      "Tên viết tắt¹",
+      "Che tên¹",
+      "Macro-F1",
+      "COMA chỉ đọc lược đồ",
+      "21,45%",
+      "4,17%",
+      "0,00%",
+      "19,33%",
+      "Quy tắc và 100 dòng mẫu",
+      "93,70%",
+      "85,00%",
+      "83,48%",
+      "92,41%",
+      "Ánh xạ tự động cho 1.200/1.500 kết quả creatinin đúng. Cột đổi tên làm mất 300 kết quả. Khi nhóm chỉ định đúng cột, hệ thống trả đủ 1.500 kết quả đúng."
+    ],
+    "notes": "Notes\nHai phương án khác cả đầu vào và cách ghép: COMA là công cụ đối sánh lược đồ kinh điển chỉ đọc tên cột và cấu trúc bảng, còn nhánh quy tắc đọc thêm 100 dòng mẫu. Macro-F1 đo độ cân bằng chính xác và phủ đều giữa các vai trò cột. Năm khuôn nhân mười seed tạo 50 bảng, không phải 50 bệnh viện. Trong phép thử riêng, đổi creatinine_mgdl thành lab_cr_local làm mất 300 kết quả. Ánh xạ chuẩn dùng đáp án có sẵn. Nhóm cần đối chiếu từng loại xét nghiệm với nguồn. Phụ lục B đo Hybrid riêng trên sáu bảng, không gộp vào E2. Với các cột có dữ liệu, nhánh tự động đạt 1.200/1.500. Hai nhánh đều không sinh thừa khi cột vắng. Trong đợt riêng ở Phụ lục B, chuyển chọn lọc từ Liquid d1.3-ultra sang Gemini nâng Top-1 từ 96,44% lên 97,83%.\n\n\nSources\nMedHarmoniQ, mục VI, E2. ¹ Top-1 trên 2 trong 5 kiểu lược đồ. Điểm chung tính trên 50 bảng. Phụ lục B đo Hybrid riêng."
+  },
+  {
+    "page": 16,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, mục VI, E3 đến E5",
+      "16",
+      "Thực nghiệm & Đánh giá hiệu năng    /    E3–E5",
+      "RQ2. Lỗi nào có thể sửa an toàn?",
+      "Bộ kiểm định tìm đủ 5 nhóm lỗi đã chèn trong E3 và không báo sai trên tập thử.",
+      "E3",
+      "Phát hiện",
+      "Mỗi dòng sai cả khóa lẫn ngày có hai nhãn lỗi. Chỉ kiểm tra khóa phát hiện đủ dòng sai nhưng chỉ tìm được 5.000/10.000 lỗi.",
+      "E4",
+      "Hiệu chỉnh",
+      "SQL và tác tử cùng sửa đúng 100/100 ca chung. Tác tử sửa thêm 50 cặp cận và 50 thời lượng, đạt 200/200 ca có căn cứ.",
+      "E5",
+      "Ưu tiên duyệt",
+      "Với 100 lượt cho 500 ca, ưu tiên xung đột sửa được 0 ca. FIFO sửa đúng trung bình 38,4 ca. Mọi nhánh đều chặn ghi đè.",
+      "Trong 300 ca cần giữ nguyên, tác tử chặn 100 xung đột và giữ 100 giá trị hiếm. Người duyệt mô phỏng bác 100 đề xuất đổi ngày thiếu căn cứ."
+    ],
+    "notes": "Notes\nE3 đếm cặp dòng và luật. Năm nhóm lỗi là sai khóa, ngày, đơn vị, số lượng và trùng lặp. E4 có 500 ca mỗi lượt, trong đó 300 ca cần giữ nguyên: tác tử chặn 100 xung đột, giữ 100 giá trị hiếm, người duyệt từ chối 100 ca đổi ngày. E5 lấy trung bình 10 lượt, so sánh ưu tiên xung đột với FIFO tức duyệt theo thứ tự đến trước làm trước. Xem được nhiều xung đột chưa chứng minh giảm số lần ghi sai vì mọi nhánh đều có chốt bảo vệ.\n\n\nSources\nMedHarmoniQ, báo cáo v2, mục VI, E3 đến E5"
+  },
+  {
+    "page": 17,
+    "anchors": [
+      "MedHarmoniQ, mục VI, E6. Bao phủ tính trên dòng sạch. Nhóm giới hạn 492 lượt xem phát hiện mỗi lô, với ánh xạ đã xác nhận.",
+      "17",
+      "Thực nghiệm & Đánh giá hiệu năng    /    E6",
+      "RQ2. Bao nhiêu dòng sạch vào được Gold?",
+      "Với 1% lỗi trên 1 triệu dòng, 60 lô có 990.000 dòng sạch. Mỗi hồ sơ có 10 dòng. Cả hai cách kiểm đủ 5 nhóm giữ lại 92% hồ sơ nhưng loại 72.000 dòng sạch.",
+      "Phương án",
+      "Lỗi lọt qua",
+      "Dòng sạch giữ lại",
+      "Bao phủ",
+      "Chỉ kiểm tra khóa",
+      "8.000",
+      "972.000",
+      "98,18%",
+      "SQL với 5 truy vấn",
+      "0",
+      "918.000",
+      "92,73%",
+      "MedHarmoniQ với 5 luật",
+      "0",
+      "918.000",
+      "92,73%",
+      "Khi 5% dòng lỗi rải trên nửa số hồ sơ, tối đa 60% hồ sơ đạt. Cả hai cách kiểm đủ 5 nhóm đều chặn 60/60 lô vì ngưỡng phát hành là 90% hồ sơ."
+    ],
+    "notes": "Notes\nỞ mức 1%, hai nhánh kiểm đủ năm nhóm đều giữ 918.000/990.000 dòng sạch. Chặn 800 hồ sơ mỗi lượt kéo theo 9 dòng sạch mỗi hồ sơ, tức mất 72.000 qua 10 lượt. Ngưỡng xét lô tính theo hồ sơ, không theo dòng. Khi lỗi tăng lên 5%, dù xử lý hết 1.000 bản trùng thì mỗi lượt còn 4.000/10.000 hồ sơ bị chặn. Lỗi tập trung có thể cho kết quả khác. Hai nhánh ngang nhau về đầu ra ở đây. Cùng ngân sách, MedHarmoniQ loại 10.000 bản trùng còn SQL loại 0 vì xếp bản trùng cuối. Chênh lệch này chưa làm thay đổi quyết định phát hành.\n\n\nSources\nMedHarmoniQ, mục VI, E6. Bao phủ tính trên dòng sạch. Nhóm giới hạn 492 lượt xem phát hiện mỗi lô, với ánh xạ đã xác nhận."
+  },
+  {
+    "page": 18,
+    "anchors": [
+      "MedHarmoniQ, mục VI, E7. RAM là đỉnh của tiến trình Python. SQL dùng 271,04 MiB ở 10 triệu dòng. Tỷ số lấy trung vị 5 cặp.",
+      "18",
+      "Thực nghiệm & Đánh giá hiệu năng    /    E7",
+      "RQ3. Hiệu năng khi tăng đến 10 triệu dòng",
+      "Nhóm đo 5 lượt từ lúc sinh nguồn đến khi ghi Gold và lấy trung vị. SQL dùng ánh xạ cố định và giữ đủ hồ sơ theo bộ luật riêng. Hai cột cuối là kết quả của MedHarmoniQ.",
+      "Dòng nguồn",
+      "SQL (s)",
+      "MedHarmoniQ (s)",
+      "RAM (MiB)",
+      "Hồ sơ vào Gold",
+      "100.000",
+      "0,770",
+      "3,663",
+      "315,09",
+      "960/1.000",
+      "1.000.000",
+      "7,571",
+      "23,282",
+      "574,68",
+      "9.449/10.000",
+      "10.000.000",
+      "107,197",
+      "275,654",
+      "2.816,83",
+      "96.022/100.000",
+      "Ở 10 triệu dòng, MedHarmoniQ đạt 36.277 dòng nguồn/giây và mất thời gian gấp 2,52 lần SQL theo trung vị từng cặp. Bước tạo Silver lâu nhất với 146,44 giây."
+    ],
+    "notes": "Notes\nWorker có hạn mức 2 CPU và 10 GiB, PostgreSQL 16 có 2 CPU và 2 GiB. Mỗi mức tải bỏ lượt làm nóng rồi đo seed 101 đến 105. Cả 5 lượt 10 triệu dòng đều xong, thời gian từ 262,792 đến 289,407 giây. Trung vị tỷ số theo cặp là 2,52. SQL có đỉnh RAM Python trung vị 271,04 MiB và giữ 100.000 hồ sơ ở mức lớn nhất. Hai quy trình khác bộ kiểm tra và cách loại hồ sơ. Không thể quy toàn bộ chênh lệch cho tác tử hoặc kết luận SQL chính xác hơn. Khi tăng từ 1 lên 10 triệu dòng, thời gian tăng 11,96 lần theo trung vị tỷ số từng cặp. Ở 10 triệu dòng có 2,3 triệu bản ghi Silver. Hai lần kiểm định mất lần lượt 40,608 và 35,578 giây. Thời gian nạp Bronze gồm sinh dữ liệu là 43,208 giây. Đây là các trung vị riêng.\n\n\nSources\nMedHarmoniQ, mục VI, E7. RAM là đỉnh của tiến trình Python. SQL dùng 271,04 MiB ở 10 triệu dòng. Tỷ số lấy trung vị 5 cặp."
+  },
+  {
+    "page": 19,
+    "anchors": [
+      "MedHarmoniQ, mục VI, E8. Thời gian chẩn đoán chỉ tính 109 ca cả hai cùng đúng, chưa gồm bước khoanh vùng ảnh hưởng.",
+      "19",
+      "Thực nghiệm & Đánh giá hiệu năng    /    E8",
+      "RQ4. Truy vết có tìm đúng nguồn sự cố?",
+      "Nhóm phát lại 210 sự cố với nhật ký đầy đủ ở 3 quy mô. Cả hai cách đều phát hiện đủ sự cố sau trung bình 7,42 giây và không báo sai trên 210 ca đối chứng.",
+      "Chọn bản mới nhất",
+      "109/210",
+      "sự cố xác định đúng phiên bản nguồn",
+      "57/249 kết quả đúng mỗi quy mô, thừa 13",
+      "Chẩn đoán trung bình mất 0,291 µs",
+      "Lần theo bản đã đọc",
+      "210/210",
+      "sự cố xác định đúng phiên bản nguồn",
+      "249/249 kết quả đúng mỗi quy mô, không thừa",
+      "Chẩn đoán trung bình mất 10,128 µs",
+      "Khi một tác vụ đọc bản cũ, chọn bản mới nhất có thể chỉ sai nguồn. Nhật ký đầy đủ giúp tìm đúng thêm 101 phiên bản trong mô phỏng."
+    ],
+    "notes": "Notes\nMỗi quy mô có 70 sự cố. Có khi phiên bản mới xuất hiện sau lúc tác vụ đọc dữ liệu. Chọn bản mới nhất sẽ chỉ sai nguồn. Trong từng quy mô, cách này bỏ sót 192 kết quả và báo thừa 13. Truy vết đủ lịch sử tìm đúng 249 và không báo thừa. Nhật ký chỉ lưu thời gian chẩn đoán đúng, nên phải so trên 109 cặp. Đây là mô phỏng với lịch sử đầy đủ. Khi lịch sử tăng từ 4 lên 400 khối, trên tập cùng đúng tại từng quy mô, thời gian truy vết trung bình tăng từ 1,245 lên 25,922 µs.\n\n\nSources\nMedHarmoniQ, mục VI, E8. Thời gian chẩn đoán chỉ tính 109 ca cả hai cùng đúng, chưa gồm bước khoanh vùng ảnh hưởng."
+  },
+  {
+    "page": 20,
+    "anchors": [
+      "20",
+      "PHẦN 04",
+      "Thảo luận, Hạn chế & Hướng phát triển",
+      "Khi nào cần người duyệt và khi nào SQL cấu hình sẵn đã đủ?"
+    ],
+    "notes": "Notes\nMời Dương tổng kết giá trị của hệ thống và các giới hạn mà nhóm cần xử lý tiếp."
+  },
+  {
+    "page": 21,
+    "anchors": [
+      "MedHarmoniQ, báo cáo v2, mục VII, kết luận và giới hạn",
+      "21",
+      "Thảo luận, hạn chế và hướng phát triển",
+      "Kết luận và hướng phát triển",
+      "Nhóm mới thử trên dữ liệu tổng hợp. Hiệu quả tại bệnh viện và thời gian tiết kiệm cho người duyệt vẫn cần kiểm chứng.",
+      "RQ1",
+      "Chuẩn hóa",
+      "Tên cột lạ vẫn làm mất cả loại xét nghiệm. Cần đối soát số phép đo theo từng loại và từng viện.",
+      "RQ2",
+      "Chất lượng",
+      "Tác tử sửa thêm hai nhóm lỗi. Trong E6, SQL kiểm đủ năm nhóm và MedHarmoniQ giữ lại số dòng sạch bằng nhau.",
+      "RQ3",
+      "Hiệu năng",
+      "MedHarmoniQ xử lý được 10 triệu dòng nhưng chậm hơn SQL. Nhóm ưu tiên tối ưu truy vấn tạo Silver.",
+      "RQ4",
+      "Truy vết",
+      "Lịch sử đầy đủ giúp tìm đúng 210/210 phiên bản. Cần thử lại khi nhật ký thiếu lần đọc."
+    ],
+    "notes": "Notes\nKhi ánh xạ và bộ kiểm tra đã ổn định, SQL chạy nhanh hơn trong E7. Giá trị của MedHarmoniQ nằm ở việc hỗ trợ người có chuyên môn xác nhận ánh xạ khi tiếp nhận schema mới, duyệt sửa có bằng chứng, chạy lại DQ trước Gold và truy vết nguồn. Nhóm chưa có dữ liệu viện thật để đo thời gian nhân viên tiết kiệm được. Mời Nam minh họa hai lần duyệt.\n\n\nSources\nMedHarmoniQ, báo cáo v2, mục VII, kết luận và giới hạn"
+  },
+  {
+    "page": 22,
+    "anchors": [
+      "22",
+      "PHẦN 05",
+      "Minh họa hệ thống (Live Demo)",
+      "Theo một lô giả lập từ lúc chọn ánh xạ đến quyết định phát hành Gold."
+    ],
+    "notes": "Notes\nEm là Nam. Em sẽ minh họa hai lần duyệt đó trên một lô giả lập ở giao diện đơn viện: lần đầu xác nhận ngữ nghĩa cột, lần sau duyệt bản sửa trước khi xét Gold."
+  },
+  {
+    "page": 23,
+    "anchors": [
+      "MedHarmoniQ, giao diện đơn viện và Phụ lục B",
+      "23",
+      "Minh họa hệ thống · Live Demo",
+      "Demo trên bốn trang Streamlit",
+      "Người duyệt kiểm tra ánh xạ và bản sửa trước khi quyết định phát hành Gold.",
+      "Sau khi sửa hoặc hoàn tác, kiểm tra trạng thái khóa Gold rồi chạy lại DQ."
+    ],
+    "notes": "Notes\nDùng chế độ đơn viện và dữ liệu giả lập. Chạy thử ánh xạ trên tối đa 200 dòng, xem kết quả kiểm định rồi mở một đề xuất. Chỉ ra giá trị trước và sau khi sửa. Kiểm tra lại DQ trước khi xét Gold. Nếu lô chưa đạt, giải thích lý do dừng. Trang Benchmark dùng số liệu riêng của Phụ lục B.\n\n\nSources\nMedHarmoniQ, giao diện đơn viện và Phụ lục B\nsrc/apps/review_app.py và src/apps/views. Kịch bản chi tiết trong tài liệu thuyết trình."
+  },
+  {
+    "page": 24,
+    "anchors": [
+      "Vietnam National University, Hanoi VNU University of Engineering and Technology Faculty of Information Technology",
+      "MedHarmoniQ  ·  Nhóm 7  ·  VNU-UET 2026",
+      "Cảm ơn & Hỏi đáp",
+      "Q&A",
+      "Nguyễn Ngọc Phú  ·  Đỗ Hoàng Đạt  ·  Trần Gia Hoàng Nam Đỗ Minh Nhật  ·  Ngô Phú Quang Dương"
+    ],
+    "notes": "Notes\nNhóm 7 xin cảm ơn quý thầy cô và các bạn. Mời đặt câu hỏi. Phú điều phối, Đạt trả lời kiến trúc, Nam phụ trách demo và Gold, Nhật phụ trách số liệu, Dương phụ trách giới hạn và hướng phát triển. Nếu cần giải thích vai trò người dùng hoặc hạ tầng, mở trang 25 hoặc 26 trong phụ lục."
+  },
+  {
+    "page": 25,
+    "anchors": [
+      "Lược đồ Use Case UML 2.5 · Nhóm 7",
+      "25",
+      "Phụ lục 1    /    Vai trò người dùng",
+      "Tác nhân & Ca sử dụng nghiệp vụ (Use Case)",
+      "Data Engineer",
+      "Nạp tệp, rà ánh xạ và thử trên bảng tạm trước khi ghi OMOP.",
+      "Data Steward / Bác sĩ",
+      "Xem bằng chứng, duyệt bản sửa và kiểm tra cổng Gold.",
+      "AI có điều kiện · «extend»",
+      "Hybrid chỉ gọi LLM khi cột còn mơ hồ hoặc có xung đột."
+    ],
+    "notes": "Notes\nChỉ kỹ sư dữ liệu và người duyệt ở bên trái. Kỹ sư rà ánh xạ và kết quả nạp thử. Người phụ trách dữ liệu hoặc bác sĩ xem bằng chứng, quyết định sửa và xét phát hành Gold. Nhánh màu cam dẫn tới System-2 khi ánh xạ chưa rõ và đã cấu hình backend. Nhóm đã dùng giao diện đơn viện trong phần demo.\n\n\nSources\nLược đồ Use Case UML 2.5 · Nhóm 7\nHình gốc của nhóm trong bộ slide MedHarmoniQ ngày 15/12. Đối chiếu báo cáo v2, mục IV."
+  },
+  {
+    "page": 26,
+    "anchors": [
+      "Sơ đồ triển khai MedHarmoniQ · Nhóm 7",
+      "26",
+      "Phụ lục 2    /    Kiến trúc triển khai",
+      "Hạ tầng triển khai & 4 tầng Medallion",
+      "PostgreSQL 16",
+      "Bronze giữ nguồn, Silver lưu bốn bảng OMOP, Analytics lưu kiểm định và Gold nhận hồ sơ đạt.",
+      "Streamlit và worker",
+      "Chế độ đơn viện có 4 trang. Ở chế độ đa viện, worker xử lý riêng từng lô.",
+      "Bảo vệ thao tác ghi",
+      "Chỉ Executor sửa cdm.* với REVIEW_LOCK. Gold dùng giao dịch và khóa SHARE."
+    ],
+    "notes": "Notes\nChỉ máy chủ ở giữa. Ở chế độ đơn viện, Streamlit có bốn trang. System-1 dùng Heuristic khi chưa cấu hình backend khác. PostgreSQL lưu các bảng OMOP ở Silver và sổ cái hiệu chỉnh ở Analytics. Nhánh đa viện có thêm worker xử lý từng lô.\n\n\nSources\nSơ đồ triển khai MedHarmoniQ · Nhóm 7\nHình gốc của nhóm trong bộ slide MedHarmoniQ ngày 15/12. Đối chiếu báo cáo v2, mục IV."
+  }
+]

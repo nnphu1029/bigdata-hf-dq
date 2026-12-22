@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" width="480" height="310" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="480" height="310" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<rect x="8" y="25" width="464" height="119" rx="30" fill="#F0EAFF" stroke="none" stroke-width="3"/>
+<text x="240" y="111" text-anchor="middle" font-size="76" font-weight="700" fill="#6444AC">10M dòng</text>
+<text x="81" y="242" text-anchor="middle" font-size="48" font-weight="700" fill="#B44B16">Tệp v1</text>
+<path d="M166 225H203m-22 -18 22 18 -22 18" fill="none" stroke="#132F4B" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="253" y="242" text-anchor="middle" font-size="48" font-weight="700" fill="#6444AC">v2</text>
+<path d="M301 225H338m-22 -18 22 18 -22 18" fill="none" stroke="#132F4B" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="414" y="242" text-anchor="middle" font-size="48" font-weight="700" fill="#007972">Gold</text>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" width="480" height="310" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="480" height="310" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<rect x="12" y="13" width="456" height="284" rx="40" fill="#E8F2FF" stroke="none" stroke-width="3"/>
+<text x="240" y="100" text-anchor="middle" font-size="76" font-weight="700" fill="#114A9E">ha_tt = ?</text>
+<text x="240" y="181" text-anchor="middle" font-size="60" font-weight="700" fill="#132F4B">Tâm thu hay</text>
+<text x="240" y="254" text-anchor="middle" font-size="60" font-weight="700" fill="#132F4B">tâm trương?</text>
+</svg>

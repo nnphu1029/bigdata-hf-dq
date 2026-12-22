@@ -7,25 +7,25 @@ Sổ bộ suy tim, hài hòa lược đồ, chất lượng dữ liệu, OMOP CD
 
 \section{Giới thiệu}\label{intro}
 \subsection{Bối cảnh và động lực nghiên cứu}
-Sổ bộ suy tim tập hợp thông tin về người bệnh, chẩn đoán, kết quả đo và quá trình điều trị từ nhiều cơ sở y tế. Để tổng hợp các thông tin này, người quản trị cần biết mỗi sự kiện thuộc về ai, được ghi nhận vào thời điểm nào và có ý nghĩa gì trong hồ sơ bệnh án.
+Trong công cuộc chuyển đổi số y tế, sổ bộ suy tim quốc gia tổng hợp thông tin người bệnh, chẩn đoán, phép đo và điều trị từ nhiều cơ sở. Cán bộ chuyển đổi số phải chuẩn hóa cơ sở dữ liệu nội bộ từng bệnh viện về lược đồ đích OMOP CDM để giữ rõ mỗi sự kiện thuộc về ai, vào thời điểm nào và mang ý nghĩa gì.
 
-Mỗi cơ sở có thể dùng quy ước riêng khi đặt tên trường, ghi đơn vị đo và cấp mã người bệnh. Cùng một chỉ số có thể mang nhiều tên, trong khi cùng một mã người bệnh có thể chỉ hai người bệnh khác nhau ở hai cơ sở. Nếu bỏ qua những khác biệt này khi hợp nhất dữ liệu, sổ bộ có thể thiếu kết quả xét nghiệm hoặc gắn một sự kiện vào nhầm hồ sơ.
+Tệp nguồn các viện gửi về lệch chuẩn ngay từ gốc: cùng huyết áp tâm thu có nơi ghi \code{ha_tt}, nơi ghi \code{SBP}; hai tên gần nhau (\code{ha_tt}, \code{ha_ttr}) lại chỉ tâm thu và tâm trương dễ đảo ngược; xét nghiệm thận creatinin khác đơn vị (\code{mg/dL} và \code{µmol/L}), lẫn chuỗi \code{ERR}, thiếu hoặc trùng bản ghi và dùng mã người bệnh cục bộ theo từng lô.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=.97\columnwidth]{figures/registry-context.png}
-\caption{Các vấn đề khi tiếp nhận dữ liệu từ nhiều cơ sở vào sổ bộ suy tim.}
+\caption{Sáu nhóm lệch chuẩn dữ liệu mà cán bộ chuyển đổi số đối mặt khi tiếp nhận dữ liệu đa viện vào sổ bộ suy tim.}
 \label{fig:context}
 \end{figure}
 
-Hình~\ref{fig:context} minh họa các tình huống cần đối chiếu với hồ sơ gốc. Khi kết quả creatinin bị bỏ trống, người duyệt cần đối chiếu với dữ liệu nguồn để xác định có thể khôi phục giá trị hay không. Một kết quả tăng đột biến lại có thể phản ánh thay đổi thực sự của người bệnh. Tự động sửa giá trị này có thể làm sai lệch hồ sơ.
+Hình~\ref{fig:context} tổng hợp sáu nhóm lệch chuẩn này. Bỏ qua khác biệt lược đồ hoặc đơn vị khi hợp nhất sẽ làm mất phép đo, gắn nhầm hồ sơ hoặc sai lệch đánh giá bệnh.
 
 \subsection{Thách thức và khoảng trống nghiên cứu}
-Khó khăn đầu tiên là nhận ra thông tin bị mất khi chuyển dữ liệu về cùng một cấu trúc. Một cột xét nghiệm bị bỏ qua sẽ không để lại giá trị sai nào trong bảng kết quả. Bởi vậy, chỉ kiểm tra các bản ghi đã được đưa vào sổ bộ chưa đủ để xác định mức độ đầy đủ của dữ liệu.
+Hợp nhất dữ liệu đa viện vướng hai nút thắt cốt lõi và áp lực quy mô lớn. Thứ nhất, khớp ngữ nghĩa lược đồ giữa nhiều nguồn không thể tự động hóa mù: khi viện đổi tên cột, bộ đối sánh theo tên dễ bỏ sót cả nhóm xét nghiệm mà không để lại giá trị sai trong bảng đích, đòi hỏi người có chuyên môn xác nhận ngữ nghĩa trước khi nạp.
 
-Khó khăn tiếp theo là quyết định phạm vi xử lý một sai sót. Giữ lại cả hồ sơ để chờ xác minh một sự kiện có thể khiến nhiều kết quả hợp lệ chưa được đưa vào phân tích. Ngược lại, chấp nhận hồ sơ khi sai sót chưa được làm rõ có thể ảnh hưởng đến độ tin cậy của số liệu tổng hợp.
+Thứ hai, sai sót phát sinh xuyên suốt nhiều công đoạn: thiếu hoặc trùng ở nguồn, mất cột hay lệch đơn vị khi chuyển đổi, xóa nhầm ca suy tim nặng khi lọc ngoại lệ, và ghi đè dữ liệu mới khi duyệt sửa trễ. Giữ cả hồ sơ để xác minh lại làm giảm dữ liệu sạch vào phân tích, trong khi bỏ qua lỗi làm giảm độ tin cậy sổ bộ.
 
-Khi lượng dữ liệu tăng, việc rà soát từng hồ sơ và xử lý lại toàn bộ dữ liệu sau mỗi lần cập nhật đòi hỏi thêm thời gian và tài nguyên. Nếu phát hiện sai sót sau khi đã tổng hợp, người quản trị còn phải xác định những kết quả nào đã sử dụng dữ liệu sai. Bài toán vì thế gắn chất lượng của từng bản ghi với khả năng quản lý thay đổi trên toàn sổ bộ.
+Cuối cùng, khi tải tăng lên hàng triệu dòng với nhiều phiên bản tệp nguồn cập nhật liên tục, rà soát thủ công không khả thi, chi phí kiểm định lại sau sửa tăng cao và hệ thống phải lần ngược chính xác phiên bản nguồn cùng kết quả bị ảnh hưởng khi xảy ra sự cố.
 
 \subsection{Phát biểu bài toán}
 Cho các tệp dữ liệu do nhiều cơ sở gửi đến, cần hợp nhất thông tin vào sổ bộ sao cho từng sự kiện giữ đúng ý nghĩa, đúng người bệnh và có thể đối chiếu với nguồn. Những sai lệch chưa đủ căn cứ để sửa cần được nhận diện để người duyệt xem xét trước khi đưa dữ liệu vào sử dụng.
@@ -42,11 +42,11 @@ Nhóm phát triển MedHarmoniQ nhằm hỗ trợ người quản trị tiếp n
 \textbf{RQ4.} Có thể xác định chính xác đến mức nào nguồn gây ra sự cố và những kết quả chịu ảnh hưởng? Việc xác định này mất bao lâu?
 
 \subsection{Những đóng góp chính}
-Thứ nhất, nhóm xây dựng quy trình hài hòa dữ liệu cho sổ bộ suy tim, trong đó mỗi sự kiện sau khi hợp nhất vẫn gắn với hồ sơ người bệnh và nguồn cung cấp.
+Thứ nhất, nhóm xây dựng tác tử hài hòa lược đồ theo cơ chế leo thang chọn lọc kết hợp duyệt chuyên gia (quy tắc trên mẫu giá trị, mô hình ngôn ngữ lớn tùy chọn cho cột mơ hồ và nạp thử trên bảng tạm), bảo toàn liên kết giữa sự kiện, hồ sơ và nguồn.
 
-Thứ hai, nhóm phân biệt việc phát hiện sai lệch với việc quyết định sửa dữ liệu. Người duyệt có thể xem căn cứ của từng đề xuất và giữ nguyên giá trị khi thông tin chưa đủ để xác nhận thay đổi.
+Thứ hai, nhóm tách bạch kiểm định đa tầng với quyền phê duyệt sửa: tác tử hiệu chỉnh tạo đề xuất kèm bằng chứng, kiểm tra trạng thái chống ghi đè trước khi ghi và hỗ trợ hoàn tác an toàn.
 
-Thứ ba, nhóm ghi nhận các phiên bản dữ liệu nguồn đã được sử dụng cho từng kết quả tổng hợp. Mối liên kết này giúp người quản trị lần về nguồn khi có sự cố và khoanh vùng những kết quả cần kiểm tra lại.
+Thứ ba, nhóm triển khai cổng phát hành bền vững cho tầng Gold (tự khóa cổng và bắt buộc kiểm định lại khi dữ liệu thay đổi) cùng sổ cái và liên kết phiên bản nguồn để truy nguyên sự cố và khoanh vùng kết quả chịu ảnh hưởng.
 
 \subsection{Cấu trúc báo cáo}
 Mục~\ref{background} trình bày cơ sở lý thuyết và các nghiên cứu liên quan. Mục~\ref{problem} mô hình hóa bài toán. Mục~\ref{method} trình bày giải pháp MedHarmoniQ. Hai mục~\ref{design} và~\ref{results} lần lượt trình bày cách đánh giá và phân tích bằng chứng cho bốn câu hỏi nghiên cứu. Mục~\ref{end} tổng kết và nêu hướng phát triển.

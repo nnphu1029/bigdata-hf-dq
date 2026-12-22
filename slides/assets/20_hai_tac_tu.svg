@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="1600" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<text x="400" y="90" text-anchor="middle" font-size="61" font-weight="700" fill="#114A9E">Hài hòa offline</text>
+<text x="400" y="171" text-anchor="middle" font-size="46" font-weight="400" fill="#42627E">Trung vị (ms)</text>
+<path d="M116 880h645" fill="none" stroke="#42627E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="95" y="893" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">0</text>
+<path d="M116 686h645" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="95" y="699" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">0,5</text>
+<path d="M116 492h645" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="95" y="505" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">1</text>
+<path d="M116 298h645" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="95" y="311" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">1,5</text>
+<rect x="165" y="422.16" width="126" height="457.84" rx="5" fill="#7EA9DC" stroke="none" stroke-width="3"/>
+<text x="228" y="396.16" text-anchor="middle" font-size="51" font-weight="700" fill="#114A9E">1,18</text>
+<text x="228" y="955" text-anchor="middle" font-size="49" font-weight="700" fill="#132F4B">100K</text>
+<rect x="376" y="414.40000000000003" width="126" height="465.59999999999997" rx="5" fill="#7EA9DC" stroke="none" stroke-width="3"/>
+<text x="439" y="388.40000000000003" text-anchor="middle" font-size="51" font-weight="700" fill="#114A9E">1,20</text>
+<text x="439" y="955" text-anchor="middle" font-size="49" font-weight="700" fill="#132F4B">1M</text>
+<rect x="587" y="402.76" width="126" height="477.24" rx="5" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="650" y="376.76" text-anchor="middle" font-size="51" font-weight="700" fill="#114A9E">1,23</text>
+<text x="650" y="955" text-anchor="middle" font-size="49" font-weight="700" fill="#132F4B">10M</text>
+<rect x="34" y="1039" width="732" height="124" rx="24" fill="#E8F2FF" stroke="none" stroke-width="3"/>
+<text x="400" y="1118" text-anchor="middle" font-size="48" font-weight="700" fill="#114A9E">Mẫu ≤ 1.000 dòng</text>
+<text x="1200" y="90" text-anchor="middle" font-size="61" font-weight="700" fill="#007972">Tạo đề xuất sửa</text>
+<text x="1200" y="171" text-anchor="middle" font-size="46" font-weight="400" fill="#42627E">Trung vị (ms)</text>
+<path d="M916 880h645" fill="none" stroke="#42627E" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="895" y="893" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">0</text>
+<path d="M916 686h645" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="895" y="699" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">75</text>
+<path d="M916 492h645" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="895" y="505" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">150</text>
+<path d="M916 298h645" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="895" y="311" text-anchor="end" font-size="40" font-weight="400" fill="#42627E">225</text>
+<rect x="965" y="825.5506666666666" width="126" height="54.44933333333336" rx="5" fill="#50BEB2" stroke="none" stroke-width="3"/>
+<text x="1028" y="799.5506666666666" text-anchor="middle" font-size="51" font-weight="700" fill="#007972">21,05</text>
+<text x="1028" y="955" text-anchor="middle" font-size="49" font-weight="700" fill="#132F4B">100K</text>
+<rect x="1176" y="792.5189333333333" width="126" height="87.48106666666672" rx="5" fill="#50BEB2" stroke="none" stroke-width="3"/>
+<text x="1239" y="766.5189333333333" text-anchor="middle" font-size="51" font-weight="700" fill="#007972">33,82</text>
+<text x="1239" y="955" text-anchor="middle" font-size="49" font-weight="700" fill="#132F4B">1M</text>
+<rect x="1387" y="363.28746666666666" width="126" height="516.7125333333333" rx="5" fill="#007972" stroke="none" stroke-width="3"/>
+<text x="1450" y="337.28746666666666" text-anchor="middle" font-size="51" font-weight="700" fill="#007972">199,76</text>
+<text x="1450" y="955" text-anchor="middle" font-size="49" font-weight="700" fill="#132F4B">10M</text>
+<rect x="834" y="1039" width="732" height="124" rx="24" fill="#DEF5F0" stroke="none" stroke-width="3"/>
+<text x="1200" y="1118" text-anchor="middle" font-size="48" font-weight="700" fill="#007972">147 → 1.381 → 14.229 lỗi</text>
+<path d="M799 37V1165" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</svg>

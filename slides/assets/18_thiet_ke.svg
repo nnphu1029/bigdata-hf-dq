@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="1600" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<text x="38" y="79" text-anchor="start" font-size="61" font-weight="700" fill="#114A9E">01    Chất lượng ánh xạ</text>
+<circle cx="270" cy="243" r="104" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<text x="270" y="285" text-anchor="middle" font-size="118" font-weight="700" fill="#114A9E">3</text>
+<text x="270" y="437" text-anchor="middle" font-size="53" font-weight="700" fill="#132F4B">lược đồ quen</text>
+<circle cx="790" cy="243" r="104" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<text x="790" y="285" text-anchor="middle" font-size="118" font-weight="700" fill="#114A9E">3</text>
+<text x="790" y="437" text-anchor="middle" font-size="53" font-weight="700" fill="#132F4B">lược đồ lạ</text>
+<circle cx="1310" cy="243" r="104" fill="#DEF5F0" stroke="none" stroke-width="4"/>
+<text x="1310" y="285" text-anchor="middle" font-size="118" font-weight="700" fill="#007972">6</text>
+<text x="1310" y="437" text-anchor="middle" font-size="53" font-weight="700" fill="#132F4B">cấu hình</text>
+<text x="530" y="264" text-anchor="middle" font-size="75" font-weight="400" fill="#42627E">+</text>
+<path d="M1050 131V453" fill="none" stroke="#CFDFEB" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M36 518H1564" fill="none" stroke="#CFDFEB" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="38" y="625" text-anchor="start" font-size="61" font-weight="700" fill="#007972">02    Toàn tuyến Bronze → Gold</text>
+<rect x="20" y="707" width="360" height="212" rx="22" fill="#DEF5F0" stroke="none" stroke-width="3"/>
+<text x="200" y="805" text-anchor="middle" font-size="76" font-weight="700" fill="#007972">100K</text>
+<text x="200" y="880" text-anchor="middle" font-size="44" font-weight="400" fill="#132F4B">3 lượt</text>
+<rect x="415" y="707" width="360" height="212" rx="22" fill="#DEF5F0" stroke="none" stroke-width="3"/>
+<text x="595" y="805" text-anchor="middle" font-size="76" font-weight="700" fill="#007972">1M</text>
+<text x="595" y="880" text-anchor="middle" font-size="44" font-weight="400" fill="#132F4B">3 lượt</text>
+<rect x="810" y="707" width="360" height="212" rx="22" fill="#DEF5F0" stroke="none" stroke-width="3"/>
+<text x="990" y="805" text-anchor="middle" font-size="76" font-weight="700" fill="#007972">10M</text>
+<text x="990" y="880" text-anchor="middle" font-size="44" font-weight="400" fill="#132F4B">3 lượt</text>
+<rect x="1205" y="707" width="360" height="212" rx="22" fill="#FFF0DD" stroke="none" stroke-width="3"/>
+<text x="1385" y="805" text-anchor="middle" font-size="76" font-weight="700" fill="#B44B16">1M</text>
+<text x="1385" y="880" text-anchor="middle" font-size="44" font-weight="400" fill="#132F4B">3 lượt · lỗi ×10</text>
+<text x="40" y="1032" text-anchor="start" font-size="51" font-weight="700" fill="#132F4B">100 dòng nguồn → 1 người bệnh → 23 bản ghi Silver</text>
+<text x="40" y="1131" text-anchor="start" font-size="49" font-weight="400" fill="#42627E">12 lượt độc lập  ·  Báo cáo trung vị từng nhóm</text>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 310" width="480" height="310" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="480" height="310" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<rect x="33" y="53" width="98" height="120" rx="25" fill="#FFF0DD" stroke="#B44B16" stroke-width="8"/>
+<path d="M82 84v35" fill="none" stroke="#B44B16" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="82" cy="143" r="9" fill="#B44B16" stroke="none" stroke-width="4"/>
+<text x="82" y="243" text-anchor="middle" font-size="44" font-weight="700" fill="#132F4B">Nguồn</text>
+<rect x="191" y="53" width="98" height="120" rx="25" fill="#FFF0DD" stroke="#B44B16" stroke-width="8"/>
+<path d="M240 84v35" fill="none" stroke="#B44B16" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="240" cy="143" r="9" fill="#B44B16" stroke="none" stroke-width="4"/>
+<text x="240" y="243" text-anchor="middle" font-size="44" font-weight="700" fill="#132F4B">Nạp</text>
+<rect x="349" y="53" width="98" height="120" rx="25" fill="#FFF0DD" stroke="#B44B16" stroke-width="8"/>
+<path d="M398 84v35" fill="none" stroke="#B44B16" stroke-width="16" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="398" cy="143" r="9" fill="#B44B16" stroke="none" stroke-width="4"/>
+<text x="398" y="243" text-anchor="middle" font-size="44" font-weight="700" fill="#132F4B">Duyệt</text>
+<path d="M148 113h26m-13 -15 13 15 -13 15" fill="none" stroke="#132F4B" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M306 113h26m-13 -15 13 15 -13 15" fill="none" stroke="#132F4B" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</svg>

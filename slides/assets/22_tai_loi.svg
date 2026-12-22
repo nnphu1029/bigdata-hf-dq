@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="1600" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<rect x="220" y="45" width="46" height="46" rx="6" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="288" y="86" text-anchor="start" font-size="51" font-weight="700" fill="#114A9E">500 phép đo</text>
+<rect x="874" y="45" width="46" height="46" rx="6" fill="#B44B16" stroke="none" stroke-width="3"/>
+<text x="942" y="86" text-anchor="start" font-size="51" font-weight="700" fill="#B44B16">5.000 phép đo</text>
+<text x="270" y="267" text-anchor="middle" font-size="56" font-weight="700" fill="#132F4B">Tạo đề xuất</text>
+<text x="270" y="344" text-anchor="middle" font-size="44" font-weight="400" fill="#42627E">Trung vị (ms)</text>
+<path d="M51 913h438" fill="none" stroke="#42627E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="82" y="801.508152173913" width="152" height="111.49184782608695" rx="0" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="158" y="776.508152173913" text-anchor="middle" font-size="52" font-weight="700" fill="#114A9E">33,82</text>
+<rect x="306" y="452.0" width="152" height="461.0" rx="0" fill="#B44B16" stroke="none" stroke-width="3"/>
+<text x="382" y="427.0" text-anchor="middle" font-size="52" font-weight="700" fill="#B44B16">139,84</text>
+<rect x="90" y="991" width="360" height="153" rx="44" fill="#E8F2FF" stroke="none" stroke-width="3"/>
+<text x="270" y="1096" text-anchor="middle" font-size="83" font-weight="700" fill="#114A9E">×4,13</text>
+<path d="M535 183V1086" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="800" y="267" text-anchor="middle" font-size="56" font-weight="700" fill="#132F4B">Kiểm định lại</text>
+<text x="800" y="344" text-anchor="middle" font-size="44" font-weight="400" fill="#42627E">Trung vị (s)</text>
+<path d="M581 913h438" fill="none" stroke="#42627E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="612" y="457.3011941618753" width="152" height="455.6988058381247" rx="0" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="688" y="432.3011941618753" text-anchor="middle" font-size="52" font-weight="700" fill="#114A9E">4,470</text>
+<rect x="836" y="451.99999999999994" width="152" height="461.00000000000006" rx="0" fill="#B44B16" stroke="none" stroke-width="3"/>
+<text x="912" y="426.99999999999994" text-anchor="middle" font-size="52" font-weight="700" fill="#B44B16">4,522</text>
+<rect x="620" y="991" width="360" height="153" rx="44" fill="#E8F2FF" stroke="none" stroke-width="3"/>
+<text x="800" y="1096" text-anchor="middle" font-size="83" font-weight="700" fill="#114A9E">×1,01</text>
+<path d="M1065 183V1086" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1330" y="267" text-anchor="middle" font-size="56" font-weight="700" fill="#132F4B">Áp dụng sửa</text>
+<text x="1330" y="344" text-anchor="middle" font-size="44" font-weight="400" fill="#42627E">Trung vị (s)</text>
+<path d="M1111 913h438" fill="none" stroke="#42627E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="1142" y="901.8179674340258" width="152" height="11.182032565974174" rx="0" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="1218" y="876.8179674340258" text-anchor="middle" font-size="52" font-weight="700" fill="#114A9E">1,080</text>
+<rect x="1366" y="452.00000000000006" width="152" height="460.99999999999994" rx="0" fill="#B44B16" stroke="none" stroke-width="3"/>
+<text x="1442" y="427.00000000000006" text-anchor="middle" font-size="52" font-weight="700" fill="#B44B16">44,525</text>
+<rect x="1150" y="991" width="360" height="153" rx="44" fill="#FFF0DD" stroke="none" stroke-width="3"/>
+<text x="1330" y="1096" text-anchor="middle" font-size="83" font-weight="700" fill="#B44B16">×41,22</text>
+</svg>

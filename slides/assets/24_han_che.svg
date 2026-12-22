@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="1600" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<text x="32" y="83" text-anchor="start" font-size="64" font-weight="700" fill="#114A9E">Hạn chế</text>
+<text x="898" y="83" text-anchor="start" font-size="64" font-weight="700" fill="#007972">Hướng phát triển</text>
+<path d="M34 136H1566" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="32" y="227" text-anchor="start" font-size="49" font-weight="700" fill="#114A9E">Thiếu nhãn lâm sàng</text>
+<text x="32" y="299" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Chưa đo Precision, Recall</text>
+<text x="32" y="360" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">và tỷ lệ sửa đúng.</text>
+<path d="M735 268H832m-22 -18 22 18 -22 18" fill="none" stroke="#007972" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="898" y="227" text-anchor="start" font-size="49" font-weight="700" fill="#007972">Đối chiếu với bác sĩ</text>
+<text x="898" y="299" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Gắn nhãn từng bản ghi</text>
+<text x="898" y="360" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">và đo thời gian duyệt.</text>
+<path d="M34 397H1566" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="32" y="488" text-anchor="start" font-size="49" font-weight="700" fill="#114A9E">6 lược đồ, 4 bảng OMOP</text>
+<text x="32" y="560" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Chưa nạp từ vựng OHDSI</text>
+<text x="32" y="621" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">hay che thông tin cá nhân.</text>
+<path d="M735 529H832m-22 -18 22 18 -22 18" fill="none" stroke="#007972" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="898" y="488" text-anchor="start" font-size="49" font-weight="700" fill="#007972">Kiểm thử EHR ẩn danh</text>
+<text x="898" y="560" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Tích hợp Athena và</text>
+<text x="898" y="621" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">triển khai LLM nội bộ.</text>
+<path d="M34 658H1566" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="32" y="749" text-anchor="start" font-size="49" font-weight="700" fill="#114A9E">Chi phí xử lý</text>
+<text x="32" y="821" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Ghi sửa tăng 41,22×.</text>
+<text x="32" y="882" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">RSS đạt 2,85 GB ở 10M.</text>
+<path d="M735 790H832m-22 -18 22 18 -22 18" fill="none" stroke="#007972" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="898" y="749" text-anchor="start" font-size="49" font-weight="700" fill="#007972">Cập nhật theo lô</text>
+<text x="898" y="821" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Giữ Guard và sổ cái.</text>
+<text x="898" y="882" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Phân vùng dữ liệu.</text>
+<path d="M34 919H1566" fill="none" stroke="#CFDFEB" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="32" y="1010" text-anchor="start" font-size="49" font-weight="700" fill="#114A9E">Vận hành đa viện</text>
+<text x="32" y="1082" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Chưa đo bao phủ Gold</text>
+<text x="32" y="1143" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">theo từng bệnh viện.</text>
+<path d="M735 1051H832m-22 -18 22 18 -22 18" fill="none" stroke="#007972" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="898" y="1010" text-anchor="start" font-size="49" font-weight="700" fill="#007972">Gắn mã bệnh viện</text>
+<text x="898" y="1082" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">Đo tỷ lệ qua cổng, thêm</text>
+<text x="898" y="1143" text-anchor="start" font-size="47" font-weight="400" fill="#132F4B">SSO/RBAC và job queue.</text>
+</svg>

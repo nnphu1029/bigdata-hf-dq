@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 870" width="2400" height="870" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="2400" height="870" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<text x="62" y="54" text-anchor="start" font-size="30" font-weight="700" fill="#42627E">VẤN ĐỀ CẦN GIẢI</text>
+<rect x="26" y="78" width="726" height="240" rx="20" fill="#FFFFFF" stroke="#DCE6F0" stroke-width="3"/>
+<rect x="26" y="94" width="10" height="208" rx="5" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="62" y="179" text-anchor="start" font-size="42" font-weight="700" fill="#114A9E">01 · Chuẩn lược đồ đa viện</text>
+<text x="62" y="240" text-anchor="start" font-size="28" font-weight="400" fill="#42627E">Gom dữ liệu nhiều bệnh viện về một khung chung.</text>
+<rect x="26" y="344" width="726" height="240" rx="20" fill="#FFFFFF" stroke="#DCE6F0" stroke-width="3"/>
+<rect x="26" y="360" width="10" height="208" rx="5" fill="#007972" stroke="none" stroke-width="3"/>
+<text x="62" y="445" text-anchor="start" font-size="42" font-weight="700" fill="#007972">02 · Kiểm soát lỗi đa bước</text>
+<text x="62" y="506" text-anchor="start" font-size="28" font-weight="400" fill="#42627E">Sửa lỗi nhiều chặng mà không mất bản gốc.</text>
+<rect x="26" y="610" width="726" height="240" rx="20" fill="#FFFFFF" stroke="#DCE6F0" stroke-width="3"/>
+<rect x="26" y="626" width="10" height="208" rx="5" fill="#6444AC" stroke="none" stroke-width="3"/>
+<text x="62" y="711" text-anchor="start" font-size="42" font-weight="700" fill="#6444AC">03 · Ghép cột &amp; sửa an toàn</text>
+<text x="62" y="772" text-anchor="start" font-size="28" font-weight="400" fill="#42627E">Vừa xử lý lô lớn, vừa tránh sửa sai lâm sàng.</text>
+</svg>

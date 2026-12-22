@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="1600" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<rect x="115" y="15" width="1370" height="163" rx="38" fill="url(#ocean)" stroke="none" stroke-width="3"/>
+<text x="800" y="88" text-anchor="middle" font-size="60" font-weight="700" fill="#FFFFFF">Chuyển đổi số: Hợp chuẩn Sổ bộ Quốc gia</text>
+<text x="800" y="145" text-anchor="middle" font-size="42" font-weight="400" fill="#FFFFFF">Gom dữ liệu nhiều bệnh viện về bảng dùng chung OMOP CDM</text>
+<path d="M800 178V345m-18 -23 18 23 18 -23 M800 841V987m-18 -23 18 23 18 -23" fill="none" stroke="#114A9E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M556 311L634 473" fill="none" stroke="#42627E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 14"/>
+<circle cx="556" cy="311" r="9" fill="#42627E" stroke="none" stroke-width="4"/>
+<path d="M1044 311L966 473" fill="none" stroke="#42627E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 14"/>
+<circle cx="1044" cy="311" r="9" fill="#42627E" stroke="none" stroke-width="4"/>
+<path d="M556 593L634 593" fill="none" stroke="#42627E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 14"/>
+<circle cx="556" cy="593" r="9" fill="#42627E" stroke="none" stroke-width="4"/>
+<path d="M1044 593L966 593" fill="none" stroke="#42627E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 14"/>
+<circle cx="1044" cy="593" r="9" fill="#42627E" stroke="none" stroke-width="4"/>
+<path d="M556 865L634 731" fill="none" stroke="#42627E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 14"/>
+<circle cx="556" cy="865" r="9" fill="#42627E" stroke="none" stroke-width="4"/>
+<path d="M1044 865L966 731" fill="none" stroke="#42627E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="12 14"/>
+<circle cx="1044" cy="865" r="9" fill="#42627E" stroke="none" stroke-width="4"/>
+<circle cx="800" cy="593" r="222" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<circle cx="800" cy="593" r="205" fill="#FFFFFF" stroke="#114A9E" stroke-width="5"/>
+<path d="M671 625v-40q0 -63 67 -63t67 63v40Z" fill="#E8F2FF" stroke="#114A9E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="738" cy="488" r="43" fill="#FFF0DD" stroke="#114A9E" stroke-width="5"/>
+<path d="M698 481q7 -70 75 -34l8 32 -45 -11Z" fill="#114A9E" stroke="#114A9E" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M718 533l20 32 20 -32" fill="none" stroke="#114A9E" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M795 625v-40q0 -63 67 -63t67 63v40Z" fill="#DEF5F0" stroke="#007972" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="862" cy="488" r="43" fill="#FFF0DD" stroke="#007972" stroke-width="5"/>
+<path d="M822 481q7 -70 75 -34l8 32 -45 -11Z" fill="#007972" stroke="#007972" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<path d="M842 533l20 32 20 -32" fill="none" stroke="#007972" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="729" y="566" width="142" height="89" rx="10" fill="#FFFFFF" stroke="#132F4B" stroke-width="5"/>
+<path d="M744 611h24l13 -21 20 43 18 -31 12 9h22" fill="none" stroke="#B44B16" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="800" y="697" text-anchor="middle" font-size="36" font-weight="700" fill="#132F4B">Cán bộ</text>
+<text x="800" y="739" text-anchor="middle" font-size="36" font-weight="700" fill="#132F4B">chuyển đổi số</text>
+<circle cx="279" cy="246" r="48" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<g transform="translate(279 246)">
+<path d="M-28 -27h56v54h-56zM-28 -9h56M-6 -27v54" fill="none" stroke="#114A9E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="279" y="347" text-anchor="middle" font-size="44" font-weight="700" fill="#114A9E">Khác tên, cùng nghĩa</text>
+<text x="279" y="396" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Huyết áp tâm thu:</text>
+<text x="279" y="439" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">ha_tt hay SBP?</text>
+<circle cx="1321" cy="246" r="48" fill="#F0EAFF" stroke="none" stroke-width="4"/>
+<g transform="translate(1321 246)">
+<path d="M0 -30l32 56h-64zM0 -9v14M0 16v.1" fill="none" stroke="#6444AC" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="1321" y="347" text-anchor="middle" font-size="44" font-weight="700" fill="#6444AC">Chữ lỗi lẫn vào số</text>
+<text x="1321" y="396" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Máy đo ghi &quot;ERR&quot;</text>
+<text x="1321" y="439" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">ở cột kết quả</text>
+<circle cx="279" cy="514" r="48" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<g transform="translate(279 514)">
+<path d="M-29 -14h58l-14 -14M29 -14 15 0M29 14h-58l14 14M-29 14 -15 0" fill="none" stroke="#114A9E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="279" y="615" text-anchor="middle" font-size="44" font-weight="700" fill="#114A9E">Gần tên, ngược nghĩa</text>
+<text x="279" y="664" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Tâm thu (ha_tt) vs</text>
+<text x="279" y="707" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Tâm trương (ha_ttr)</text>
+<circle cx="1321" cy="514" r="48" fill="#F0EAFF" stroke="none" stroke-width="4"/>
+<g transform="translate(1321 514)">
+<path d="M-15 16h-13v-47h39v12M-14 -17h41v48h-41zM-3 -3h19M-3 9h9" fill="none" stroke="#6444AC" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="1321" y="615" text-anchor="middle" font-size="44" font-weight="700" fill="#6444AC">Thiếu &amp; trùng tại nguồn</text>
+<text x="1321" y="664" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Trống xét nghiệm,</text>
+<text x="1321" y="707" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">trùng dòng bệnh nhân</text>
+<circle cx="279" cy="782" r="48" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<g transform="translate(279 782)">
+<path d="M-29 -29h29l33 33 -29 29 -33 -33zM-12 -16a4 4 0 1 0 .1 0" fill="none" stroke="#114A9E" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="279" y="883" text-anchor="middle" font-size="44" font-weight="700" fill="#114A9E">Lệch đơn vị đo</text>
+<text x="279" y="932" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Xét nghiệm thận:</text>
+<text x="279" y="975" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">mg/dL hay µmol/L</text>
+<circle cx="1321" cy="782" r="48" fill="#F0EAFF" stroke="none" stroke-width="4"/>
+<g transform="translate(1321 782)">
+<path d="M-33 -23h66v46h-66zM-21 -6a7 7 0 1 0 14 0a7 7 0 1 0 -14 0M-25 13q11 -16 22 0M7 -7h15M7 6h10" fill="none" stroke="#6444AC" stroke-width="6" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</g>
+<text x="1321" y="883" text-anchor="middle" font-size="44" font-weight="700" fill="#6444AC">Mã cục bộ từng viện</text>
+<text x="1321" y="932" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">Cùng mã nhưng</text>
+<text x="1321" y="975" text-anchor="middle" font-size="36" font-weight="400" fill="#132F4B">khác người bệnh</text>
+<rect x="85" y="1012" width="1430" height="165" rx="32" fill="#DEF5F0" stroke="none" stroke-width="3"/>
+<text x="800" y="1081" text-anchor="middle" font-size="46" font-weight="700" fill="#007972">Một cán bộ đối mặt hàng chục nguồn dữ liệu lệch chuẩn</text>
+<text x="800" y="1144" text-anchor="middle" font-size="41" font-weight="400" fill="#132F4B">Cần chuẩn hóa thành một sổ bộ thống nhất trước khi phân tích</text>
+</svg>

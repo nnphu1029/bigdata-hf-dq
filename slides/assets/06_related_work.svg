@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 870" width="2400" height="870" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="2400" height="870" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<text x="62" y="54" text-anchor="start" font-size="30" font-weight="700" fill="#42627E">VẤN ĐỀ CẦN GIẢI</text>
+<text x="808" y="54" text-anchor="start" font-size="30" font-weight="700" fill="#42627E">PHƯƠNG ÁN CÙNG HỌ &amp; ĐIỂM YẾU</text>
+<text x="1588" y="54" text-anchor="start" font-size="30" font-weight="700" fill="#42627E">LỰA CHỌN CỦA MEDHARMONIQ</text>
+<rect x="26" y="78" width="726" height="240" rx="20" fill="#FFFFFF" stroke="#DCE6F0" stroke-width="3"/>
+<rect x="26" y="94" width="10" height="208" rx="5" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="62" y="179" text-anchor="start" font-size="42" font-weight="700" fill="#114A9E">01 · Chuẩn lược đồ đa viện</text>
+<text x="62" y="240" text-anchor="start" font-size="28" font-weight="400" fill="#42627E">Gom dữ liệu nhiều bệnh viện về một khung chung.</text>
+<rect x="780" y="78" width="748" height="240" rx="20" fill="#F5F7FA" stroke="#D8E1EB" stroke-width="3"/>
+<circle cx="814" cy="168" r="5" fill="#42627E" stroke="none" stroke-width="4"/>
+<text x="834" y="178" text-anchor="start" font-size="30" font-weight="400" fill="#132F4B">Bảng tự chế: khó mở rộng liên viện</text>
+<circle cx="814" cy="228" r="5" fill="#42627E" stroke="none" stroke-width="4"/>
+<text x="834" y="238" text-anchor="start" font-size="30" font-weight="400" fill="#132F4B">HL7 / FHIR: thiên về truyền từng hồ sơ lẻ</text>
+<rect x="1556" y="78" width="818" height="240" rx="20" fill="#E8F2FF" stroke="#114A9E" stroke-width="4"/>
+<circle cx="1612" cy="135" r="24" fill="#114A9E" stroke="none" stroke-width="4"/>
+<path d="M1600.0 135 l8.4 8.4 16.8 -19.2" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1654" y="151" text-anchor="start" font-size="44" font-weight="700" fill="#114A9E">OMOP CDM 5.4</text>
+<text x="1588" y="217" text-anchor="start" font-size="34" font-weight="400" fill="#132F4B">Chuẩn sẵn 4 bảng phân tích đa trung tâm.</text>
+<text x="1588" y="266" text-anchor="start" font-size="34" font-weight="400" fill="#132F4B">Lưu song song giá trị chuẩn &amp; chuỗi gốc.</text>
+<rect x="26" y="344" width="726" height="240" rx="20" fill="#FFFFFF" stroke="#DCE6F0" stroke-width="3"/>
+<rect x="26" y="360" width="10" height="208" rx="5" fill="#007972" stroke="none" stroke-width="3"/>
+<text x="62" y="445" text-anchor="start" font-size="42" font-weight="700" fill="#007972">02 · Kiểm soát lỗi đa bước</text>
+<text x="62" y="506" text-anchor="start" font-size="28" font-weight="400" fill="#42627E">Sửa lỗi nhiều chặng mà không mất bản gốc.</text>
+<rect x="780" y="344" width="748" height="240" rx="20" fill="#F5F7FA" stroke="#D8E1EB" stroke-width="3"/>
+<circle cx="814" cy="434" r="5" fill="#42627E" stroke="none" stroke-width="4"/>
+<text x="834" y="444" text-anchor="start" font-size="30" font-weight="400" fill="#132F4B">ETL 1 tầng: dễ ghi đè gốc, lọt lỗi sang báo cáo</text>
+<circle cx="814" cy="494" r="5" fill="#42627E" stroke="none" stroke-width="4"/>
+<text x="834" y="504" text-anchor="start" font-size="30" font-weight="400" fill="#132F4B">Data Lake thô: khó kiểm soát đầu ra sạch</text>
+<rect x="1556" y="344" width="818" height="240" rx="20" fill="#DEF5F0" stroke="#007972" stroke-width="4"/>
+<circle cx="1612" cy="401" r="24" fill="#007972" stroke="none" stroke-width="4"/>
+<path d="M1600.0 401 l8.4 8.4 16.8 -19.2" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1654" y="417" text-anchor="start" font-size="44" font-weight="700" fill="#007972">Kiến trúc Medallion</text>
+<text x="1588" y="483" text-anchor="start" font-size="34" font-weight="400" fill="#132F4B">Tách rõ Bronze (giữ gốc) → Silver (kiểm định)</text>
+<text x="1588" y="532" text-anchor="start" font-size="34" font-weight="400" fill="#132F4B">→ Gold (chỉ phát hành hồ sơ đạt chuẩn).</text>
+<rect x="26" y="610" width="726" height="240" rx="20" fill="#FFFFFF" stroke="#DCE6F0" stroke-width="3"/>
+<rect x="26" y="626" width="10" height="208" rx="5" fill="#6444AC" stroke="none" stroke-width="3"/>
+<text x="62" y="711" text-anchor="start" font-size="42" font-weight="700" fill="#6444AC">03 · Ghép cột &amp; sửa an toàn</text>
+<text x="62" y="772" text-anchor="start" font-size="28" font-weight="400" fill="#42627E">Vừa xử lý lô lớn, vừa tránh sửa sai lâm sàng.</text>
+<rect x="780" y="610" width="748" height="240" rx="20" fill="#F5F7FA" stroke="#D8E1EB" stroke-width="3"/>
+<circle cx="814" cy="700" r="5" fill="#42627E" stroke="none" stroke-width="4"/>
+<text x="834" y="710" text-anchor="start" font-size="30" font-weight="400" fill="#132F4B">Chỉ khớp tên (COMA): bỏ sót khi cột viết tắt</text>
+<circle cx="814" cy="760" r="5" fill="#42627E" stroke="none" stroke-width="4"/>
+<text x="834" y="770" text-anchor="start" font-size="30" font-weight="400" fill="#132F4B">LLM cứng: yếu trên bảng, tốn kém, dễ sửa sai</text>
+<rect x="1556" y="610" width="818" height="240" rx="20" fill="#F0EAFF" stroke="#6444AC" stroke-width="4"/>
+<circle cx="1612" cy="667" r="24" fill="#6444AC" stroke="none" stroke-width="4"/>
+<path d="M1600.0 667 l8.4 8.4 16.8 -19.2" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="1654" y="683" text-anchor="start" font-size="44" font-weight="700" fill="#6444AC">System-1 leo thang + HITL</text>
+<text x="1588" y="749" text-anchor="start" font-size="34" font-weight="400" fill="#132F4B">Quy tắc xử lý nhanh ca rõ; đẩy ca mơ hồ</text>
+<text x="1588" y="798" text-anchor="start" font-size="34" font-weight="400" fill="#132F4B">cho LLM tùy chọn và chuyên gia duyệt chốt.</text>
+</svg>
