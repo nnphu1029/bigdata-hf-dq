@@ -13,3 +13,5 @@
 **/*.pyc
 **/*.egg-info
 **/.env*
+
+!demo_reference_eu_si_1000_seed42.csv

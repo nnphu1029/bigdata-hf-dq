@@ -1,3 +1,5 @@
+**Bản v7 cho Windows** · [Cách chạy, nghiệp vụ, ví dụ](HUONG_DAN_GOLD.md) · [Phạm vi kiểm thử](Bao_cao_Gold.md)
+
 # MedHarmoniQ — Registry Data Quality & Harmonization
 
 MedHarmoniQ là prototype kiểm soát chất lượng và hài hòa dữ liệu suy tim theo OMOP CDM 5.4. README này là điểm bắt đầu để tìm mã nguồn, cấu trúc thư mục và tài liệu của dự án. Tên module Python `hf_omop_demo` và tên dịch vụ/volume được giữ để tương thích với dữ liệu hiện có.

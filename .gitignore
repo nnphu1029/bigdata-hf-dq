@@ -57,3 +57,6 @@ dist/
 /.venv-ansible/
 /deploy/ansible/inventory.ini
 /deploy/ansible/runtime.env
+
+# Local demo credentials
+.env.demo
