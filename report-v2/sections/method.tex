@@ -1,0 +1,106 @@
+\section{Phương pháp và giải pháp đề xuất}\label{method}
+\subsection{Ý tưởng và phương pháp tiếp cận}
+Nhóm chọn lưu riêng quyết định diễn giải dữ liệu và quyết định cho phép sử dụng dữ liệu. Một ánh xạ được duyệt chỉ cho biết cách đọc tệp. Sau chuyển đổi, dữ liệu vẫn có thể vi phạm quan hệ giữa các bảng hoặc thiếu trường cần thiết. Một lần duyệt sửa cũng chỉ áp dụng cho trạng thái dữ liệu mà người duyệt đã xem. Hệ thống kiểm tra lại trạng thái đó tại thời điểm ghi và dùng kết quả kiểm định mới để xét phát hành.
+
+Cách tách quyết định này cho phép truy tìm nơi phát sinh sai lệch. Nếu một giá trị xét nghiệm thiếu ở Silver, người vận hành có thể kiểm tra ba căn cứ theo thứ tự. Tệp gốc có cột đó hay không, ánh xạ có chọn cột đó hay không và bộ chuyển đổi có đọc được giá trị hay không. Mỗi câu trả lời dẫn tới một thao tác khác nhau.
+
+\subsection{Kiến trúc tổng thể}
+Docker Compose~\cite{compose} khởi tạo hai dịch vụ trong mạng nội bộ. Worker điều phối công việc bằng Python~\cite{python}. PostgreSQL~\cite{pg} lưu bảng tiếp nhận, dữ liệu của lô, kết quả kiểm tra và bảng phát hành. Người vận hành theo dõi trạng thái lô, xem đề xuất và chọn hành động.
+
+\subsubsection{Phân tách quản lý lô và xử lý dữ liệu}
+Sổ tiếp nhận lưu mã bệnh viện, dữ liệu nguồn và trạng thái xử lý. Mỗi mã lô được gắn với một cơ sở dữ liệu xử lý riêng trong luồng đa bệnh viện. Nhờ đó bước làm mới bảng thô của một lô không thay thế dữ liệu đang kiểm định của lô khác. Khi tạo dữ liệu dùng chung, chương trình phải chuyển khóa cục bộ sang khóa của sổ bộ.
+
+Tách theo lô làm tăng số cơ sở dữ liệu cần quản lý. Nếu mỗi bệnh viện gửi nhiều tệp nhỏ, chi phí mở kết nối, khởi tạo cấu trúc và quản lý vòng đời có thể chiếm phần đáng kể.
+
+\subsubsection{Trạng thái hợp lệ của một lần tiếp nhận}
+Worker chọn lô đang chờ chuẩn bị hoặc chờ kiểm định. Sau bước chuẩn bị, lô đợi xác nhận ánh xạ. Khi chấp nhận, chương trình đưa lô vào hàng đợi kiểm định. Chỉ lô ở trạng thái chờ xét phát hành mới có thể đi tiếp đến bước phát hành lần đầu. Bảng~\ref{states} tóm tắt những điểm cần đối chiếu khi công việc bị ngắt.
+
+\tbl{Trạng thái lưu trong sổ tiếp nhận}{states}{p{.33\columnwidth}Y}{
+Trạng thái & Quyết định tiếp theo\\\midrule
+Chờ chuẩn bị & Đọc tệp, tạo dữ liệu thô và hồ sơ cột.\\
+\reportband Chờ duyệt ánh xạ & Kiểm tra vai trò cột trước khi chuyển đổi.\\
+Chờ kiểm định & Thực hiện phép kiểm định cho lô.\\
+\reportband Chờ xét phát hành & Đối chiếu mã lần chạy, xem phát hiện và xét phát hành.\\
+Lỗi chuẩn bị & Kiểm tra đầu vào trước khi đưa lại về bước chuẩn bị.\\
+\reportband Lỗi kiểm định & Xem lỗi xử lý và đưa lại vào hàng đợi kiểm định.\\
+Đã phát hành & Trả lại số hồ sơ đã phát hành khi yêu cầu lặp cùng mã lô.\\}
+
+\subsection{Tiếp nhận và lưu trữ dữ liệu}
+\subsubsection{Giữ nguyên biểu diễn nguồn}
+Tầng Bronze nhận dữ liệu theo cột của nguồn. Chương trình tạo bảng với các cột văn bản và dùng lệnh \code{COPY}~\cite{copy} của PostgreSQL~\cite{pg}. Mỗi khối được biểu diễn dưới dạng CSV~\cite{csv} trong bộ nhớ rồi truyền qua kết nối. Các giá trị vắng được mã hóa riêng để người vận hành có thể phân biệt với chuỗi rỗng trong những trường có quy ước tương ứng.
+
+Cách tổ chức theo khối giới hạn lượng dữ liệu Python cần giữ khi nạp. Sau khi nạp, các thao tác gom theo hồ sơ và đối chiếu khóa phải quan sát toàn bộ bảng có liên quan. Một giới hạn số dòng cho bộ đệm đầu vào không đặt cùng giới hạn đó lên bộ nhớ dùng khi chuẩn hóa hoặc tổng hợp.
+
+\subsubsection{Xử lý mã định danh}
+Mã người bệnh tại nguồn có thể trùng giữa các lô. Khi sao chép hồ sơ đủ điều kiện, hệ thống nhận lại cặp mã cũ và mã mới từ bảng đích. Với mỗi lô, chương trình xây dựng một bảng tra riêng. Mỗi sự kiện chỉ được đổi khóa qua bảng tra của lô chứa sự kiện đó. Bảng đích giữ mã lô, bệnh viện và khóa dòng của bảng nguồn đã chuẩn hóa. Ràng buộc duy nhất trên cặp mã lô và khóa dòng giúp phát hiện việc ghi lặp trong cùng một bảng.
+
+Sau khi phát hành, nhóm đối chiếu từng sự kiện với bảng \code{person} theo khóa mới. Phép kiểm tra đánh dấu sự kiện nếu không tìm được hồ sơ tương ứng hoặc nếu hồ sơ thuộc lô khác.
+
+\projectfig{figures/functional-blocks.pdf}{Bốn khối chức năng của MedHarmoniQ. Đường nét đứt chỉ bước kiểm định lại khi dữ liệu đã được hiệu chỉnh hoặc hoàn tác.}{fig:blocks}
+Hình~\ref{fig:blocks} phân biệt luồng dữ liệu với luồng điều khiển. Khi người duyệt thay đổi một bản ghi ở Silver, kết quả kiểm định trước đó vẫn mô tả phiên bản cũ. Để xét phát hành, hệ thống phải xác định lại tập hồ sơ đủ điều kiện trên phiên bản vừa thay đổi.
+
+\subsection{Tác tử hài hòa dữ liệu}
+\subsubsection{Lập hồ sơ cột}
+Bước lập hồ sơ thu thập tên cột và đặc điểm của mẫu giá trị. Tín hiệu tên hỗ trợ nhận diện các cách viết khác nhau cho cùng một đại lượng. Tỷ lệ giá trị đọc được như ngày, dạng mã hoặc số giúp phân biệt các ứng viên có tên gần nhau. Tác tử xem xét đơn vị, định dạng ngày và quy ước mã giới tính theo những quyết định riêng. Người duyệt có thể phát hiện một vai trò cột đúng đi kèm cách đọc giá trị chưa đúng.
+
+\subsubsection{Từ điểm cục bộ đến phép gán chung}
+Bộ suy luận theo quy tắc tổng hợp tín hiệu cho từng vai trò rồi chuyển điểm thành phân bố ứng viên. Với điểm chuẩn hóa $p_{ij}$, bộ giải dùng chi phí
+\begin{equation}
+ c_{ij}=-\log\!\left(\max(10^{-6},\min(1,p_{ij}))\right).
+\end{equation}
+Cận dưới tránh lấy logarit của 0. Mỗi hàng có một đích bỏ qua riêng. Chi phí chọn đích bỏ qua của hàng khác được đặt rất lớn. Hàm \code{linear_sum_assignment} trong SciPy~\cite{scipy} cực tiểu hóa tổng chi phí của tất cả cặp được chọn. Điểm do quy tắc tạo ra phục vụ xếp hạng.
+
+Mỗi vai trò đích chỉ được nhận một cột nguồn trong phép gán. Các đích bỏ qua riêng cho phép nhiều cột cùng bị loại.
+
+\projectfig{figures/harmonization.pdf}{Kiến trúc tác tử hài hòa từ hồ sơ cột đến bản ánh xạ được duyệt và nạp thử. Nhánh suy luận thứ hai là tùy chọn. Các số trên sơ đồ dùng để minh họa.}{fig:harm}
+Hình~\ref{fig:harm} cho thấy vị trí của bộ gán giữa bước lập hồ sơ và bước duyệt. Khi hai cột cạnh tranh cùng một vai trò, người duyệt cần xem cả hai phương án còn lại sau khi giải quyết xung đột.
+
+\subsubsection{Kiểm tra giá trị sau ánh xạ}
+Sau khi xác định cột kết quả, bộ chuyển đổi đọc trị số và đơn vị nguồn, rồi áp dụng quy tắc quy đổi của từng đại lượng. Với creatinin, giá trị tính bằng mg/dL được nhân với 88,4 để chuyển sang $\mu$mol/L. Bản ghi phép đo giữ cả trị số và đơn vị ban đầu để người duyệt có thể đối chiếu với giá trị chuẩn hóa.
+
+\subsection{Bộ kiểm định chất lượng dữ liệu}
+\subsubsection{Kiểm tra theo tập hợp}
+Nhóm dùng SQL~\cite{sql} cho điều kiện có thể phát biểu trên khóa, miền giá trị, khoảng thời gian và nhóm trùng. Truy vấn trả lại khóa dòng và bằng chứng thay vì chỉ một số đếm. Điều này cho phép bộ sửa tiếp tục truy vấn chính xác đối tượng đã bị đánh dấu. Bảng~\ref{rules} nêu các thao tác tiêu biểu.
+
+\wide{Cách định vị vi phạm và giới hạn của bằng chứng}{rules}{p{.16\textwidth}YYY}{
+Điều kiện & Phép xử lý & Bằng chứng cần giữ & Giới hạn khi quyết định sửa\\\midrule
+Liên kết hồ sơ & Tìm sự kiện có khóa không tồn tại trong bảng \code{person}. & Khóa sự kiện, mã người bệnh tại nguồn, mã lô. & Thiếu liên kết chưa đủ để xác định hồ sơ cần gắn với sự kiện.\\
+\reportband Số lượng thuốc & Lọc các dòng có số lượng âm. & Trị số và định danh dòng thuốc. & Đổi dấu có thể làm sai ý nghĩa của một điều chỉnh nghiệp vụ.\\
+Đơn vị phép đo & Đối chiếu đơn vị với danh mục của đại lượng. & Tên phép đo, chuỗi đơn vị và trị số. & Đơn vị không nhận diện được chưa đủ căn cứ chọn hệ số.\\
+\reportband Thứ tự ngày & So ngày bắt đầu với ngày kết thúc. & Cặp ngày gốc và loại sự kiện. & Có thể sai một ngày hoặc cả hai.\\
+Trùng sự kiện & Gom theo mã người bệnh và các trường nghiệp vụ. & Tập khóa thuộc cùng nhóm. & Chỉ được bỏ bản sao sau khi xác nhận bản cần giữ.\\}
+
+\subsubsection{Phát hiện ngoại lệ}
+Phân bố tham chiếu được xác định theo nhóm phép đo. Gọi $Q_1,Q_3$ là hai tứ phân vị và $d=Q_3-Q_1$. Phương pháp IQR~\cite{iqr} đánh dấu điểm ngoài khoảng $[Q_1-kd,Q_3+kd]$. Phương pháp điểm chuẩn hóa dùng $|x-\mu|/\sigma$ khi độ lệch chuẩn dương. Khi so sánh hai phương pháp, nhóm xét riêng số giá trị hiếm đúng bị cảnh báo. Số này cho thấy chi phí mà người duyệt phải chịu khi quy tắc nhạy với đuôi phân bố.
+
+Với dữ liệu nhiều chiều, mô-đun phát hiện hỗ trợ Isolation Forest~\cite{iforest} qua thư viện scikit-learn~\cite{sklearn}. Cây phân hoạch ngẫu nhiên giúp nhận diện những điểm cần ít bước để tách khỏi phần còn lại. Điểm bất thường cung cấp tín hiệu để rà soát, còn thao tác sửa cần có căn cứ riêng.
+
+Một phép đo bị cảnh báo vì đơn vị không nhận diện được có thể đồng thời nằm xa phân bố. Hai cảnh báo không phải là hai bằng chứng độc lập cho việc thay trị số. Cần giải quyết cách diễn giải đơn vị trước khi suy luận từ độ lệch.
+
+\subsection{Tác tử hiệu chỉnh}
+\subsubsection{Lập đề xuất theo bằng chứng}
+Một hàm xử lý chuyên biệt nhận mã luật và các dòng liên quan. Với kết quả số bị thiếu, hàm có thể đọc lại chuỗi nguồn. Với hai cận bị đảo, đề xuất chứa cả hai trường để tránh thay một nửa cặp. Với bản ghi trùng, đề xuất phải chỉ ra bản nào còn lại sau thao tác. Tác tử đưa ra danh sách thao tác dự kiến, còn quyết định chấp nhận thuộc bước duyệt.
+
+\projectfig{figures/correction.pdf}{Tác tử hiệu chỉnh lập đề xuất, kiểm tra trạng thái trước khi ghi và lưu lịch sử thay đổi. Các giá trị trên hình minh họa quy trình xử lý.}{fig:correct}
+Hình~\ref{fig:correct} trình bày vòng đời của một đề xuất. Nhật ký cần lưu được giá trị trước và sau thao tác để người vận hành phân biệt một lần sửa đã ghi với một đề xuất mới được lập.
+
+\subsubsection{Xử lý thay đổi đồng thời}
+Giá trị của một trường có thể thay đổi trong khoảng thời gian từ khi lập đề xuất đến khi áp dụng. Bộ thực thi dùng \code{FOR UPDATE}~\cite{lock} để đọc và khóa bản ghi liên quan, sau đó đối chiếu trạng thái hiện tại với điều kiện của đề xuất. Nếu trường cần điền đã có giá trị, bộ thực thi từ chối thao tác cũ để tránh ghi đè.
+
+\subsubsection{Kiểm định lại và hoàn tác}
+Bộ thực thi có chức năng lưu thay đổi và đảo thao tác theo đề xuất. Việc hoàn tác sau khi giao dịch đã kết thúc đòi hỏi dữ liệu trước sửa và kiểm tra các thay đổi phát sinh sau đó.
+
+Đọc lại nguồn có thể dẫn tới một đề xuất khác. Khi đó lần duyệt trước không tự động chuyển sang thao tác mới. Sau một lần ghi, nhóm dùng lần kiểm định sau sửa để xác định lỗi còn tồn tại và điều kiện phát hành.
+
+\subsection{Tổng hợp và phát hành Gold}
+Bước phát hành khóa bản ghi quản lý lô. Nếu lô đã phát hành, yêu cầu lặp trả lại số hồ sơ đã ghi nhận. Với lô đang chờ duyệt, chương trình kiểm tra mã lần kiểm định và ngưỡng, sau đó sao chép hồ sơ đủ điều kiện trước khi sao chép sự kiện. Trong luồng đa bệnh viện, truy vấn loại hồ sơ có phát hiện khác mức thông tin ở lần kiểm định đang xét. Chương trình đọc theo từng nhóm 1.000 bản ghi khi sao chép về sổ bộ chung.
+
+Có hai loại khóa cần giữ. Khóa mới dùng để nối các bảng trong sổ bộ. Cặp mã lô và khóa gốc dùng khi cần đối chiếu một sự kiện đã công bố.
+
+\subsection{Giám sát và xử lý sự cố}
+Nhóm biểu diễn một lần đọc bằng liên kết giữa công việc và phiên bản đầu vào. Phát hiện bất thường dựa vào tuổi dữ liệu, số dòng, thay đổi phân bố, danh sách trường, mã phiên bản, tín hiệu hoạt động và lịch sử vi phạm. Bộ xác định nguyên nhân nhận cảnh báo rồi tìm phiên bản nguồn của công việc.
+
+Thuật toán duyệt các cạnh theo thứ tự thực thi của công việc. Khởi đầu bằng phiên bản có sự cố, thuật toán đánh dấu một nút con nếu nút cha đã được đánh dấu. Duyệt một lần là đủ khi mọi nút cha đứng trước con.
+
+\subsection{Lựa chọn công nghệ và tích hợp}
+Worker nhận mã lô và kết nối với PostgreSQL~\cite{pg} qua tên dịch vụ sau khi cơ sở dữ liệu sẵn sàng. Các mô-đun xử lý dùng mã lô để xác định dữ liệu đầu vào, liên kết phát hiện với đề xuất và ghi lại trạng thái phát hành. Đầu ra được lưu trong thư mục riêng để có thể đối chiếu sau khi dừng container.

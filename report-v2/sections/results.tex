@@ -1,0 +1,161 @@
+\FloatBarrier
+\section{Kết quả và đánh giá}\label{results}
+\subsection{Kết quả triển khai và kiểm chứng chức năng}
+\subsubsection{Đối chiếu đầu ra giữa các bước}
+Trước khi chạy các kịch bản, worker đã thực hiện thành công 15 phép kiểm tra tự động. Các kiểm tra này bao gồm cách phân lô, cách đếm mẫu số, cấu trúc khối tải, nhãn sự cố và giới hạn của hàng đợi. Chúng giúp loại trừ một số sai sót trong chương trình đánh giá. Nhóm đánh giá độ chính xác của từng tác vụ bằng cách đối chiếu kết quả với dữ liệu tham chiếu.
+
+Cả hai thứ tự của E1 đều đưa tệp B vào trạng thái lỗi chuẩn bị. Lô A sau kiểm tra lại và lô C đều có 16 hồ sơ được phát hành. Yêu cầu lặp của A trả lại số hồ sơ đã ghi và không tạo thêm lần phát hành. Bảng~\ref{isores} trình bày số đếm sau khi đã gửi yêu cầu lặp.
+
+\tbl{Đối chiếu sổ bộ sau khi thay thứ tự nạp, E1}{isores}{Yrr}{
+Đại lượng & ABC & CBA\\\midrule
+Hồ sơ của A & 16 & 16\\
+\reportband Hồ sơ của C & 16 & 16\\
+Lô đã phát hành & 2 & 2\\
+\reportband Dòng chẩn đoán & 92 & 92\\
+Dòng phép đo & 736 & 736\\
+\reportband Dòng thuốc & 64 & 64\\
+Sự kiện không khớp lô của hồ sơ & 0 & 0\\}
+
+\subsubsection{Ý nghĩa của kiểm tra liên kết}
+Mỗi thứ tự có $92+736+64=892$ sự kiện. Chương trình nối trái từng bảng sự kiện với bảng \code{person} theo khóa hồ sơ và đếm các sự kiện có mã lô khác với mã lô của hồ sơ tương ứng. Nếu không tìm thấy hồ sơ, mã lô ở phía bảng \code{person} là rỗng và sự kiện cũng được tính là sai liên kết. Cả hai thứ tự đều không có sự kiện sai liên kết.
+
+Tổng số hồ sơ vẫn có thể bằng 32 nếu hai sự kiện bị gán nhầm sang hồ sơ của nhau. Kiểm tra mã lô phát hiện được nhầm lẫn giữa hai lô. Để phát hiện nhầm lẫn giữa các hồ sơ trong cùng một lô, cần đối chiếu từng sự kiện với mã người bệnh tại nguồn.
+
+\subsubsection{Kiểm kê bằng chứng thực nghiệm}
+Các tệp đối sánh ghép được 50 cặp theo khuôn và hạt giống. Kết quả E3 có 400 hàng theo hai nhánh, năm luật, bốn cấu hình và mười hạt giống. E4 và E5 mỗi phép có 30 hàng tổng hợp. E6 có $10\times3\times3\times4\times6=2.160$ hàng. Sáu lô thuộc cùng một lần sinh dữ liệu được giữ chung khi tính độ bao phủ.
+
+E7 có đủ 36 lượt cho sáu tổ hợp quy mô và phương án, gồm sáu lượt làm nóng và 30 lượt đo. E8 ghi nhận tổng cộng 840 dòng chẩn đoán, gồm 420 dòng cho mỗi nhánh. Các hàng có chung đầu vào là các quan sát ghép cặp. Chẳng hạn, hai hàng M0 và M1 cùng mã ca ở một quy mô không đại diện cho hai sự cố độc lập.
+
+\subsection{Đánh giá hiệu năng xử lý dữ liệu}
+\subsubsection{Thời gian theo quy mô}
+Bảng~\ref{speed} cho thấy SQL cấu hình trước hoàn thành sớm hơn ở cả ba quy mô. Ở 100 nghìn dòng, thời gian trung vị của quy trình đầy đủ là 3,663 giây. Tại 10 triệu dòng, con số này tăng lên 275,654 giây, tương đương khoảng 4 phút 36 giây. Trong cả năm cặp ở mỗi quy mô, B2 đều mất nhiều thời gian hơn B1.
+
+\wide{Thời gian thực thi và thông lượng E7. Mỗi hàng gồm năm lượt đo sau khi loại lượt làm nóng. Hai cột cuối là trung vị thời gian sau khi trừ bước sinh dữ liệu và trung vị thông lượng}{speed}{Ylrrrrr}{
+Dòng nguồn & Nhánh & Nhỏ nhất (s) & Trung vị (s) & Lớn nhất (s) & Trừ sinh dữ liệu (s) & Dòng nguồn/s\\\midrule
+100.000 & B1 & 0,635 & 0,770 & 0,805 & 0,566 & 129.908\\
+\reportband 100.000 & B2 & 3,554 & 3,663 & 3,743 & 3,458 & 27.300\\
+1.000.000 & B1 & 6,023 & 7,571 & 8,080 & 5,598 & 132.089\\
+\reportband 1.000.000 & B2 & 23,041 & 23,282 & 24,466 & 21,320 & 42.951\\
+10.000.000 & B1 & 104,481 & 107,197 & 118,011 & 87,705 & 93.286\\
+\reportband 10.000.000 & B2 & 262,792 & 275,654 & 289,407 & 255,795 & 36.277\\}
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=6.25cm,ymode=log,log basis y=10,
+xmin=.8,xmax=3.2,ymin=.45,ymax=600,xtick={1,2,3},xticklabels={100 nghìn,1 triệu,10 triệu},
+ytick={1,10,100},yticklabels={1,10,100},ylabel={Giây (thang logarit)},xlabel={Số dòng nguồn},
+tick label style={font=\footnotesize},label style={font=\footnotesize},ymajorgrids,grid style={gray!23},
+legend style={font=\footnotesize,draw=none,at={(.03,.98)},anchor=north west}]
+\addplot[darkblue,very thick,mark=square*] coordinates {(1,.769774)(2,7.570639)(3,107.196654)};
+\addlegendentry{B1, SQL}
+\addplot[rust,very thick,mark=*] coordinates {(1,3.662995)(2,23.28228)(3,275.654058)};
+\addlegendentry{B2, MedHarmoniQ}
+\end{axis}\end{tikzpicture}
+\caption{Thời gian trung vị tính cả sinh dữ liệu. Khoảng cách theo trục đứng biểu diễn tỷ lệ thời gian.}\label{speedplot}
+\end{figure}
+
+Hình~\ref{speedplot} cho thấy khoảng cách tương đối thu hẹp khi tăng tải. Tính trên từng cặp cùng hạt giống, trung vị của $T_{B2}/T_{B1}$ lần lượt là 4,80, 3,12 và 2,52. Trong khi đó chênh lệch tuyệt đối tăng từ 2,939 lên 16,628 rồi 165,822 giây. Khi lập lịch xử lý, số giây phải chờ thêm có ý nghĩa trực tiếp hơn hệ số tương đối.
+
+\subsubsection{Ảnh hưởng của bước sinh dữ liệu}
+Tại 10 triệu dòng, trung vị thời gian sinh nguồn là 19,965 giây ở B1 và 19,938 giây ở B2. Với từng lượt, nhóm lấy tổng thời gian trừ đi thời gian tạo các khối dữ liệu, sau đó mới lấy trung vị. Kết quả là 87,705 và 255,795 giây. Thứ tự giữa hai nhánh vẫn giữ nguyên sau khi trừ.
+
+Đại lượng đã trừ vẫn bao gồm chuyển khối sang CSV, truyền dữ liệu, ghi giao dịch và các bước xử lý tiếp theo. Trong triển khai dùng tệp có sẵn, chi phí đọc tệp phụ thuộc vị trí lưu và phương thức truyền. Phép trừ trên chưa đưa chi phí đọc tệp thực vào khoảng đo.
+
+\subsubsection{Thông lượng và chi phí cố định}
+B2 đạt trung vị 27.300 dòng nguồn mỗi giây ở 100 nghìn dòng và 42.951 ở một triệu dòng. Khi tăng tới 10 triệu dòng, thông lượng giảm còn 36.277 dòng mỗi giây. B1 cũng đạt thông lượng lớn nhất trong ba mức thử ở một triệu dòng. Với ba mức tải, chưa có cơ sở để chọn một triệu dòng làm kích thước lô tối ưu.
+
+Ở quy mô nhỏ, các bước chuẩn bị truy vấn và tạo đề xuất vẫn phải chạy dù số hồ sơ ít. Khi tăng khối lượng, phần chi phí cố định được chia cho nhiều dòng hơn. Ở quy mô lớn nhất, thời gian tạo Silver tăng nhanh hơn số dòng. Dữ liệu từng bước giúp xác định vị trí tăng chi phí. Để phân biệt nguyên nhân do kế hoạch truy vấn, ghi tạm hay thời gian chờ I/O cần thêm dấu vết thực thi truy vấn.
+
+\subsubsection{Chi phí từng công đoạn}
+Ở mức 10 triệu dòng, Bảng~\ref{stages} cho thấy thời gian nạp Bronze của hai nhánh chênh nhau chưa tới hai giây theo trung vị. Riêng bước tạo Silver mất 49,959 giây ở B1 và 146,441 giây ở B2. Đây là công đoạn dài nhất của cả hai nhánh.
+
+\wide{Trung vị số giây theo công đoạn. Dấu gạch ngang biểu thị nhánh không tách bước đó thành phép đo riêng}{stages}{Yrrrrrr}{
+ & \multicolumn{2}{c}{100 nghìn dòng} & \multicolumn{2}{c}{1 triệu dòng} & \multicolumn{2}{c}{10 triệu dòng}\\
+\reporttablehead Công đoạn & B1 & B2 & B1 & B2 & B1 & B2\\\midrule
+Nạp Bronze và sinh dữ liệu & 0,447 & 0,442 & 4,200 & 4,191 & 44,769 & 43,208\\
+\reportband Lập hồ sơ cột & --- & 0,053 & --- & 0,072 & --- & 1,382\\
+Đề xuất ánh xạ & --- & 0,001 & --- & 0,001 & --- & 0,002\\
+\reportband Tạo Silver & 0,180 & 1,019 & 2,545 & 9,017 & 49,959 & 146,441\\
+Phát hiện & 0,014 & 0,957 & 0,167 & 4,786 & 2,183 & 40,608\\
+\reportband Lập đề xuất sửa & --- & 0,072 & --- & 0,059 & --- & 0,088\\
+Áp dụng thay đổi & 0,002 & 0,027 & 0,014 & 0,137 & 0,845 & 3,260\\
+\reportband Kiểm định lại & 0,012 & 0,926 & 0,156 & 4,699 & 2,123 & 35,578\\
+Lập lại đề xuất & --- & 0,006 & --- & 0,006 & --- & 0,006\\
+\reportband Xét và ghi Gold & 0,016 & 0,067 & 0,281 & 0,306 & 7,672 & 3,802\\}
+
+B2 dành 40,608 giây cho kiểm định ban đầu và 35,578 giây cho kiểm định lại. Trong khi đó, bước đề xuất ánh xạ sau khi lập hồ sơ cột chỉ mất 0,002 giây. Vì vậy, nhóm ưu tiên phân tích các truy vấn tạo bảng Silver khi tìm cách rút ngắn thời gian xử lý.
+
+B2 ghi Gold nhanh hơn B1 ở mức 10 triệu dòng. Một yếu tố cần xét là B2 giữ ít hồ sơ hơn. Hai nhánh cũng dùng đường thực thi khác nhau để tạo bảng. Vì thế chưa thể suy ra thao tác ghi cùng một lượng dữ liệu ở B2 hiệu quả hơn. Muốn kiểm tra riêng bước này, cần cấp cùng tập khóa đủ điều kiện cho cả hai nhánh.
+
+\subsection{Khả năng mở rộng và hiệu quả sử dụng tài nguyên}
+\subsubsection{Mức dao động giữa các lượt}
+Bảng~\ref{paired} giữ lại cặp thời gian từng hạt giống. Chẳng hạn, ở hạt giống 104, B1 cần 6,050 giây tại một triệu dòng rồi 118,011 giây tại 10 triệu dòng. Đây cũng là lượt dài nhất của B2 ở quy mô 10 triệu. Trùng vị trí cực đại trên một hạt giống chưa đủ để xác định nguyên nhân chung.
+
+\wide{Các cặp thời gian E7 theo hạt giống, đơn vị giây}{paired}{Yrrrrrr}{
+Hạt giống & B1, 100 nghìn & B2, 100 nghìn & B1, 1 triệu & B2, 1 triệu & B1, 10 triệu & B2, 10 triệu\\\midrule
+101 & 0,805 & 3,743 & 7,838 & 24,466 & 104,481 & 262,792\\
+\reportband 102 & 0,770 & 3,695 & 6,023 & 23,041 & 109,832 & 275,654\\
+103 & 0,639 & 3,663 & 8,080 & 23,229 & 107,197 & 280,619\\
+\reportband 104 & 0,635 & 3,581 & 6,050 & 23,282 & 118,011 & 289,407\\
+105 & 0,805 & 3,554 & 7,571 & 23,530 & 106,077 & 270,434\\}
+
+Khi số dòng tăng mười lần từ mức đầu, trung vị hệ số tăng thời gian theo cặp là 9,53 ở B1 và 6,50 ở B2. Ở bước tiếp theo, hai hệ số là 14,01 và 11,96. Như vậy cả hai nhánh đều tăng thời gian nhanh hơn tỷ lệ tăng dữ liệu trong bước cuối. B2 có hệ số tăng nhỏ hơn nhưng vẫn mất nhiều thời gian hơn ở cả ba điểm đo.
+
+Riêng công đoạn tạo Silver của B2 tăng từ 9,017 lên 146,441 giây theo trung vị. Trong cùng khoảng, thời gian nạp Bronze tăng từ 4,191 lên 43,208 giây. Điều này giúp thu hẹp phạm vi phân tích chi phí tăng nhanh xuống bước sau khi nạp dữ liệu.
+
+\subsubsection{Bộ nhớ thường trú của worker}
+Khi tải tăng từ 100 nghìn lên 10 triệu dòng, trung vị bộ nhớ cực đại của tiến trình B1 thay đổi từ 270,36 lên 271,04 MiB. B2 tăng từ 315,09 lên 2.816,83 MiB. Các nhánh dùng chung kích thước khối nạp. Như vậy việc cố định bộ đệm 25.000 dòng chưa đủ để giữ ổn định bộ nhớ của toàn tiến trình B2.
+
+\begin{figure}[!htbp]\centering
+\begin{tikzpicture}
+\begin{axis}[ybar,width=\columnwidth,height=6.2cm,bar width=12pt,
+ymin=0,ymax=3300,ytick={0,1000,2000,3000},scaled y ticks=false,
+xtick={1,2,3},xticklabels={100 nghìn,1 triệu,10 triệu},
+enlarge x limits=.23,ylabel={Bộ nhớ cực đại (MiB)},
+label style={font=\footnotesize},tick label style={font=\footnotesize},
+ymajorgrids,grid style={gray!23},legend style={at={(.04,.97)},anchor=north west,draw=none,font=\footnotesize}]
+\addplot[draw=darkblue,fill=darkblue] coordinates {(1,270.36)(2,270.79)(3,271.04)};
+\addplot[draw=rust,fill=rust] coordinates {(1,315.09)(2,574.68)(3,2816.83)};
+\legend{B1,B2}
+\end{axis}\end{tikzpicture}
+\caption{Trung vị đỉnh bộ nhớ của tiến trình Python. PostgreSQL có hạn mức và chuỗi đo riêng.}\label{ramplot}
+\end{figure}
+
+Hình~\ref{ramplot} chỉ mô tả tiến trình Python. Với B1, nhiều thao tác được thực hiện bên trong PostgreSQL. Bộ nhớ worker gần như ổn định chưa cho biết tổng chi phí bộ nhớ của hệ thống. Bảng~\ref{resources} bổ sung dữ liệu của dịch vụ cơ sở dữ liệu.
+
+\subsubsection{Bộ nhớ và CPU của PostgreSQL}
+Nhóm ghép mẫu container theo khoảng thời gian từ mẫu đầu đến mẫu cuối của tiến trình theo dõi từng lượt. Dung lượng đang tính vào hạn mức của PostgreSQL có cả bộ đệm tệp. Nhóm tính thêm hiệu giữa bộ nhớ hiện tại và phần tệp ít hoạt động tại từng mốc, sau đó mới lấy giá trị lớn nhất. Đây là chỉ báo về ảnh hưởng của bộ đệm, không phải phép đo chính xác bộ nhớ riêng của từng truy vấn.
+
+\wide{Chỉ số tài nguyên PostgreSQL theo cửa sổ lấy mẫu. Mỗi ô là trung vị các lượt có số liệu. CPU tính bằng giây CPU trên mỗi giây quan sát. Dấu gạch ngang chỉ trường hợp thiếu mẫu để tính CPU}{resources}{Yrrrrr}{
+Cấu hình & Mẫu/lượt & Đỉnh bộ nhớ (MiB) & Trừ tệp ít hoạt động (MiB) & CPU tương đương & CSDL (MiB)\\\midrule
+B1, 100 nghìn & 1 & 454,47 & 184,97 & --- & 23,12\\
+\reportband B2, 100 nghìn & 3 & 485,32 & 201,24 & 0,61 & 20,46\\
+B1, 1 triệu & 7 & 547,52 & 213,16 & 0,32 & 174,12\\
+\reportband B2, 1 triệu & 23 & 657,73 & 239,04 & 0,71 & 220,27\\
+B1, 10 triệu & 108 & 2.047,93 & 323,84 & 0,30 & 1.877,69\\
+\reportband B2, 10 triệu & 276 & 2.048,00 & 449,91 & 0,61 & 2.178,62\\}
+
+Ở 10 triệu dòng, bộ nhớ container có thời điểm gần bằng giới hạn 2 GiB ở cả hai nhánh. Sau khi trừ phần tệp ít hoạt động, trung vị đỉnh còn khoảng 324 và 450 MiB. Việc bộ đếm tổng tiến gần giới hạn chưa cho thấy tiến trình đã cạn bộ nhớ. Tất cả năm lượt của từng nhánh ở 10 triệu dòng đều kết thúc với trạng thái hoàn thành.
+
+Cột CPU được tính bằng số giây CPU tăng thêm chia cho thời gian giữa hai mẫu biên. Giá trị 0,61 tương ứng trung bình 0,61 giây CPU trên mỗi giây trôi qua trong cửa sổ đó. Ở 100 nghìn dòng, nhiều lượt B1 ngắn hơn một chu kỳ lấy mẫu nên nhóm không báo tỷ lệ CPU cho cấu hình này. Hai lượt B1 với hạt giống 103 và 104 không có mẫu container trong cửa sổ ghép ở mức 100 nghìn dòng. Hai chỉ số bộ nhớ container ở hàng này chỉ dựa trên ba lượt còn lại. Số mẫu ít cũng làm giảm khả năng bắt được đỉnh bộ nhớ.
+
+Dung lượng cơ sở dữ liệu là giá trị lớn nhất quan sát được qua hàm đo kích thước cơ sở dữ liệu trong lượt. Con số này khác tổng dung lượng ghi của thiết bị vì một trang có thể được ghi nhiều lần và nhật ký giao dịch còn phát sinh ở ngoài bảng. Ở 10 triệu dòng, chênh lệch giữa hai trung vị xấp xỉ 301 MiB.
+
+\input{sections/trace}
+\subsubsection{Quan hệ giữa kích thước đầu vào và đầu ra}
+Mỗi 100 dòng nguồn sinh 23 bản ghi Silver. Do đó mức 10 triệu dòng tương ứng với 2,3 triệu dòng đích. Bảng~\ref{goldscale} cho thấy B1 giữ đủ số hồ sơ ở cả ba quy mô. Ở B2, tỷ lệ đủ điều kiện thấp nhất trong ba mức là 94,49\% tại một triệu dòng. Tất cả các mức đều vượt ngưỡng 90\%.
+
+\tbl{E7. Số hồ sơ, bản ghi và phát hiện của B2 theo quy mô nguồn. Tỷ lệ hồ sơ đạt tính trên số hồ sơ đầu vào}{goldscale}{Yrrr}{
+Dòng nguồn & 100 nghìn & 1 triệu & 10 triệu\\\midrule
+Hồ sơ đầu vào & 1.000 & 10.000 & 100.000\\
+\reportband Hồ sơ ở Gold & 960 & 9.449 & 96.022\\
+Hồ sơ đạt (\%) & 96,000 & 94,490 & 96,022\\
+\reportband Dòng Gold & 22.080 & 217.327 & 2.208.506\\
+Phát hiện ban đầu & 60 & 751 & 5.978\\
+\reportband Phát hiện còn lại & 40 & 551 & 3.978\\}
+
+Trong E7 ở mức 10 triệu dòng, B2 còn 3.978 phát hiện sau kiểm định lại và loại 3.978 hồ sơ khỏi Gold. Hai số đếm này trùng nhau trong lượt đo, nhưng một hồ sơ có thể có nhiều phát hiện. B1 không còn vi phạm theo bộ kiểm tra riêng. Do hai nhánh áp dụng các điều kiện loại hồ sơ khác nhau và thiếu đáp án chung, chênh lệch số hồ sơ được giữ lại chưa cho biết nhánh nào loại chính xác hơn.
+
+Trong 36 lượt, phép kiểm độc lập không tìm thấy dòng đo sai theo các trường đã kiểm tra ở Gold. Nếu một phép đo đúng bị loại cùng hồ sơ thì truy vấn này không nhìn thấy nó. Nhóm vì thế đặt số đếm đầu ra bên cạnh kết quả kiểm tra giá trị, đồng thời dùng E6 để phân tích chi tiết phần mất mát khi có nhãn dòng sạch.
+
+\input{sections/quality-results}

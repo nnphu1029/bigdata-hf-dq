@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 820" width="2400" height="820" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="2400" height="820" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<text x="400" y="101" text-anchor="middle" font-size="60" font-weight="700" fill="#132F4B">Hài hòa OMOP 5.4</text>
+<text x="400" y="337" text-anchor="middle" font-size="133" font-weight="700" fill="#114A9E">97,83%</text>
+<text x="400" y="440" text-anchor="middle" font-size="53" font-weight="700" fill="#114A9E">Top-1 của Hybrid</text>
+<rect x="322" y="500" width="156" height="9" rx="4" fill="#114A9E" stroke="none" stroke-width="3"/>
+<text x="400" y="608" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">Giảm 81,1% output token</text>
+<text x="400" y="676" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">so với LLM-only trên</text>
+<text x="400" y="744" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">6 lược đồ giả lập.</text>
+<text x="1200" y="101" text-anchor="middle" font-size="60" font-weight="700" fill="#132F4B">Kiểm toán bản sửa</text>
+<text x="1200" y="337" text-anchor="middle" font-size="133" font-weight="700" fill="#6444AC">38/38</text>
+<text x="1200" y="440" text-anchor="middle" font-size="53" font-weight="700" fill="#6444AC">unit test offline đạt</text>
+<rect x="1122" y="500" width="156" height="9" rx="4" fill="#6444AC" stroke="none" stroke-width="3"/>
+<text x="1200" y="608" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">19 bộ sửa tạo FixOp.</text>
+<text x="1200" y="676" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">Mặc định, LLM chỉ giải thích.</text>
+<text x="1200" y="744" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">Mỗi lần sửa đều có dấu vết.</text>
+<path d="M800 48V768" fill="none" stroke="#CFDFEB" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<text x="2000" y="101" text-anchor="middle" font-size="60" font-weight="700" fill="#132F4B">Từ Bronze đến Gold</text>
+<text x="2000" y="337" text-anchor="middle" font-size="133" font-weight="700" fill="#007972">4,47 phút</text>
+<text x="2000" y="440" text-anchor="middle" font-size="53" font-weight="700" fill="#007972">cho 10 triệu dòng</text>
+<rect x="1922" y="500" width="156" height="9" rx="4" fill="#007972" stroke="none" stroke-width="3"/>
+<text x="2000" y="608" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">Đạt 37.253 dòng nguồn/s.</text>
+<text x="2000" y="676" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">Khi lỗi tăng 10×, thời gian</text>
+<text x="2000" y="744" text-anchor="middle" font-size="48" font-weight="400" fill="#132F4B">ghi sửa tăng 41,22×.</text>
+<path d="M1600 48V768" fill="none" stroke="#CFDFEB" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+</svg>

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MedHarmoniQ · VNU-UET 2026</title>
+<style>
+/*FONT*/
+*{box-sizing:border-box}
+body{margin:0;background:#e4ebf1;font-family:'Inter Variable',Arial,sans-serif;color:#152c44}
+nav{display:flex;align-items:center;justify-content:center;gap:clamp(5px,1.4vw,21px);background:#102c4c;color:white;height:45px;font-size:clamp(10px,1.5vw,15px)}
+button,select{font:inherit;border:0;cursor:pointer;color:inherit;background:none;padding:0}
+button:hover,button[aria-pressed=true]{color:#84e6d4}
+select{max-width:21vw}option{color:#152c44;background:white}
+#count{font-variant-numeric:tabular-nums;min-width:5em;text-align:center}
+#frame{margin:auto;position:relative;overflow:hidden}
+section{position:absolute;width:1280px;height:720px;transform-origin:0 0;overflow:hidden}
+section>*{position:absolute}
+.text{display:flex;align-items:center;white-space:pre-line;line-height:1.23;overflow-wrap:anywhere}
+.text a{color:inherit;text-decoration:none}
+.text a:hover,.jump:hover{text-decoration:underline}
+.jump{cursor:pointer}
+img{display:block;width:100%;height:100%;cursor:zoom-in}
+.mark img{cursor:default}
+.back img{cursor:zoom-out}
+.target{position:absolute;cursor:zoom-in}
+.target:hover,.target:focus-visible{box-shadow:inset 0 -4px #007d76}
+.notes{max-width:1000px;margin:0 auto;padding:14px 20px;white-space:pre-line;overflow-wrap:anywhere;line-height:1.45;max-height:145px;overflow:auto}
+dialog{border:0;padding:8px;max-width:99vw;max-height:98vh}
+dialog img{object-fit:contain;max-width:95vw;max-height:92vh;cursor:zoom-out}
+table{border-collapse:collapse;table-layout:fixed;font-size:22px;font-variant-numeric:tabular-nums}
+th,td{padding:5px 14px;border-bottom:1px solid #cbd7e4;text-align:right;overflow-wrap:anywhere}
+th{background:#173E68;color:white}
+th:first-child,td:first-child{text-align:left}
+tr.highlight td{background:#EBF7F5;color:#007D76;font-weight:700}
+:fullscreen body,:-webkit-full-screen body{background:#000;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+:fullscreen nav,:-webkit-full-screen nav{display:none}
+@media (display-mode: fullscreen){body{background:#000;min-height:100vh;display:flex;flex-direction:column;justify-content:center}nav{display:none}}
+</style>
+<nav><select aria-label="Đến trang"></select><button id="prev" aria-label="Trước">←</button><span id="count"></span><button id="next" aria-label="Sau">→</button><button id="notes">Ghi chú</button><button id="motion">Chuyển cảnh</button><button id="full">Toàn màn hình</button></nav>
+<div id="frame"></div><div class="notes" hidden></div><dialog aria-label="Xem hình lớn"><img alt=""></dialog>
+<script type="application/json" id="data">/*PAGES*/</script>
+<script>
+const $=s=>document.querySelector(s), frame=$('#frame'), menu=$('select'), note=$('.notes'), viewer=$('dialog')
+const [pages,images]=JSON.parse($('#data').textContent)
+const total=pages.at(-1).slide
+const starts=new Map(pages.flatMap((p,i)=>p.step?[]:[[p.slide,i]]))
+let current=-1, motion=!matchMedia('(prefers-reduced-motion: reduce)').matches
+function node(tag,parent,cls,txt){
+ const e=document.createElement(tag)
+ if(cls)e.className=cls
+ if(txt!=null)e.textContent=txt
+ parent.append(e)
+ return e
+}
+for(const [number,i] of starts)node('option',menu,'',number+'  '+pages[i].title).value=number
+const isFull=()=>Boolean(document.fullscreenElement||document.webkitFullscreenElement||matchMedia('(display-mode: fullscreen)').matches)
+function resize(){
+ const navH=isFull()?0:45
+ const scale=Math.min(innerWidth/1280,Math.max(128,innerHeight-navH-(note.hidden?0:145))/720)
+ frame.style.width=1280*scale+'px'
+ frame.style.height=720*scale+'px'
+ if(frame.firstChild)frame.firstChild.style.transform='scale('+scale+')'
+}
+function box(e,[x,y,w,h]){
+ Object.assign(e.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'})
+}
+function part(root,p,q){
+ const e=node(q.type==='table'?'table':'div',root,q.type)
+ box(e,q.box)
+ if(q.type==='rect')e.style.background='#'+q.color
+ if(q.type==='text'){
+  Object.assign(e.style,{fontSize:q.size+'px',fontWeight:q.bold?700:440,color:'#'+q.color,textAlign:q.align,justifyContent:({left:'start',right:'end',center:'center'})[q.align]})
+  const a=node(/^https?:\/\//.test(q.url)?'a':'span',e,'',q.value)
+  if(a.tagName==='A'){a.href=q.url;a.target='_blank';a.rel='noopener'}
+  if(q.anchor==='top')e.style.alignItems='flex-start'
+  if(q.go||q.mask){
+   e.classList.add('jump')
+   e.onclick=()=>show(q.go?starts.get(q.go):current+1)
+   if(q.mask)Object.assign(e.style,{background:'white',borderRadius:'50%'})
+  }
+ }
+ if(q.type==='image'){
+  const im=node('img',e)
+  im.alt=q.alt;im.src='data:image/png;base64,'+images[q.key]
+  if(q.move)e.dataset.move=q.move
+  if(q.logo)e.classList.add('mark')
+  else if(q.back){e.classList.add('back');im.onclick=()=>show(starts.get(p.slide))}
+  else im.onclick=()=>{const v=viewer.querySelector('img');v.src=im.src;v.alt=im.alt;viewer.showModal()}
+  for(const [j,[x,y,r,b]] of (q.targets||[]).entries()){
+   const btn=node('button',e,'target')
+   box(btn,[q.box[2]*x,q.box[3]*y,q.box[2]*(r-x),q.box[3]*(b-y)])
+   btn.ariaLabel='Phóng to phần '+(j+1)
+   btn.onclick=()=>show(starts.get(p.slide)+j+1)
+  }
+ }
+ if(q.type==='table'){
+  const cg=node('colgroup',e)
+  for(const f of q.widths)node('col',cg).style.width=(f*100)+'%'
+  q.rows.forEach((row,j)=>{
+   const tr=node('tr',e,j===q.highlight?'highlight':'')
+   row.forEach((value,c)=>{node(j?'td':'th',tr,'',value).style.textAlign=q.align[c]})
+  })
+ }
+}
+function zoomRegion(root,prev,p){
+ // The clip and the transform act on the same image to keep the selected panel in place.
+ const full=pages[starts.get(p.slide)]
+ const overview=full.parts.find(item=>item.targets)
+ const [x,y,w,h]=overview.box
+ const still={transform:'translate(0px,0px) scale(1)',clipPath:'inset(0% 0% 0% 0%)'}
+ const state=d=>{
+  if(!d.step)return still
+  const focus=d.parts.find(item=>item.back)
+  const [l,t,r,b]=overview.targets[d.step-1]
+  const [u,v,fw]=focus.box
+  const factor=fw/((r-l)*w)
+  return {transform:'translate('+(u-x-l*w*factor)+'px,'+(v-y-t*h*factor)+'px) scale('+factor+')',
+   clipPath:'inset('+[t,1-r,1-b,l].map(a=>100*a+'%').join(' ')+')'}
+ }
+ const layer=node('div',root,'moving')
+ box(layer,overview.box)
+ Object.assign(layer.style,{transformOrigin:'0 0',pointerEvents:'none',zIndex:1})
+ node('img',layer).src='data:image/png;base64,'+images[overview.key]
+ const target=root.querySelector('.image:not(.mark)')
+ target.style.opacity=0
+ const animation=layer.animate([state(prev),state(p)],{duration:570,easing:'cubic-bezier(.32,0,.2,1)',fill:'both'})
+ animation.onfinish=()=>{target.style.opacity='';layer.remove()}
+}
+function show(idx){
+ if(idx<0||idx>=pages.length||idx===current)return
+ const prev=pages[current],p=pages[idx],old=frame.firstChild
+ const same=prev?.slide===p.slide
+ const previous=new Map(old?[...old.querySelectorAll('[data-move]')].map(x=>[x.dataset.move,x]):[])
+ current=idx
+ const root=document.createElement('section')
+ root.style.background='#'+p.background
+ for(const q of p.parts)part(root,p,q)
+ frame.replaceChildren(root)
+ note.textContent=p.notes
+ if(p.supplement){
+  const link=node('button',note,'','Xem sơ đồ ERD Medallion')
+  link.style.cssText='display:block;color:#114a9e;text-decoration:underline'
+  link.onclick=()=>{const v=viewer.querySelector('img');v.src='data:image/png;base64,'+images[p.supplement.key];v.alt=p.supplement.alt;viewer.showModal()}
+ }
+ menu.value=p.slide
+ $('#count').textContent=String(p.slide)+(p.step?String.fromCharCode(96+p.step):'')+' / '+total
+ $('#prev').disabled=idx===0;$('#next').disabled=idx===pages.length-1
+ try{history.replaceState(null,'','#'+p.slide+'.'+p.step)}catch{}
+ resize()
+ if(!motion||!old)return
+ if(!same){root.animate([{opacity:.45},{opacity:1}],{duration:260,easing:'ease-out'});return}
+ const zoom=p.kind==='modules'&&prev.step!==p.step
+ const reveal=p.kind==='wide'&&prev.step!==p.step
+ if(reveal){
+  const prevIm=prev.parts.find(x=>x.type==='image'&&!x.logo)
+  const currIm=p.parts.find(x=>x.type==='image'&&!x.logo)
+  const target=root.querySelector('.image:not(.mark)')
+  if(prevIm&&currIm&&target){
+   const under=node('div',root,'moving')
+   box(under,prevIm.box)
+   Object.assign(under.style,{pointerEvents:'none',zIndex:0})
+   node('img',under).src='data:image/png;base64,'+images[prevIm.key]
+   target.style.zIndex=1
+   const anim=target.animate([{opacity:0},{opacity:1}],{duration:360,easing:'ease-out'})
+   anim.onfinish=()=>{under.remove();target.style.zIndex=''}
+  }
+ }
+ for(const e of root.children){
+  const before=previous.get(e.dataset.move)
+  if(before){
+   const a=prev.parts.find(x=>x.move===e.dataset.move).box,b=p.parts.find(x=>x.move===e.dataset.move).box
+   e.style.transformOrigin='0 0'
+   e.animate([{transform:'translate('+(a[0]-b[0])+'px,'+(a[1]-b[1])+'px) scale('+a[2]/b[2]+')'},{transform:'none'}],{duration:600,easing:'cubic-bezier(.32,0,.17,1)'})
+  }else if(e.offsetTop>=109&&e.offsetTop<670&&!(p.kind==='overview'&&e.offsetTop<180)){
+   if(zoom&&e.classList.contains('image'))continue
+   if(reveal&&(e.classList.contains('image')||e.classList.contains('moving')||e.offsetTop<175))continue
+   const delay=zoom||p.kind==='overview'&&p.step?305:0
+   e.animate([{opacity:0},{opacity:1}],{duration:300,delay,easing:'ease-out',fill:'backwards'})
+  }
+ }
+ if(zoom)zoomRegion(root,prev,p)
+}
+menu.onchange=()=>{show(starts.get(+menu.value));menu.blur()}
+function move(delta,jumpSlide=false){if(jumpSlide){const p=pages[current];show(starts.get(p.slide+delta)??current)}else show(current+delta)}
+$('#prev').onclick=()=>move(-1)
+$('#next').onclick=()=>move(1)
+$('#notes').onclick=()=>{note.hidden=!note.hidden;$('#notes').ariaPressed=String(!note.hidden);resize()}
+$('#motion').ariaPressed=String(motion)
+$('#motion').onclick=()=>{motion=!motion;$('#motion').ariaPressed=String(motion);for(const a of document.getAnimations())a.finish()}
+$('#full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
+viewer.onclick=()=>viewer.close()
+addEventListener('resize',resize)
+addEventListener('fullscreenchange',resize)
+addEventListener('webkitfullscreenchange',resize)
+addEventListener('keydown',e=>{
+ if(viewer.open||e.metaKey||e.ctrlKey||e.altKey||e.target===menu)return
+ const k=e.key.toLowerCase()
+ if(['arrowright','pagedown',' ','arrowleft','pageup','home','end'].includes(k))e.preventDefault()
+ if(['arrowright','pagedown',' '].includes(k))move(1,e.shiftKey)
+ if(['arrowleft','pageup'].includes(k))move(-1,e.shiftKey)
+ if(k==='escape')show(starts.get(pages[current].slide))
+ if(k==='home')show(0)
+ if(k==='end')show(pages.length-1)
+ if(k==='n')$('#notes').click()
+ if(k==='t')$('#motion').click()
+ if(k==='f')$('#full').click()
+})
+const [num,step]=location.hash.slice(1).split('.').map(Number)
+show(Math.max(0,pages.findIndex(p=>p.slide===num&&p.step===(step||0))))
+</script>
+<!--LICENSE-->
+</html>

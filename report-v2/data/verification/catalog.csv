@@ -1,0 +1,34 @@
+rule_id,category,severity,scope,description,enabled
+PERSON_BIRTH_YEAR_RANGE,VALIDITY,WARNING,RECORD,Year of birth is below the configured floor or after the current year,true
+PERSON_BIRTH_COMPONENTS_INVALID,VALIDITY,ERROR,RECORD,Birth month or day components are impossible or internally incomplete,true
+PERSON_BIRTH_DATETIME_MISMATCH,CONSISTENCY,WARNING,RECORD,Birth datetime conflicts with supplied date components,true
+CONCEPT_ID_NEGATIVE,VALIDITY,ERROR,RECORD,Negative concept identifier found in one of the four clinical tables,true
+CONDITION_PERSON_REFERENCE,RELATIONSHIP,ERROR,RECORD,Condition record references a person absent from PERSON,true
+CONDITION_DATE_ORDER,TEMPORAL,ERROR,RECORD,Condition end date or paired datetimes precede the start,true
+CONDITION_DATETIME_MISMATCH,CONSISTENCY,WARNING,RECORD,Condition datetime date component conflicts with the date field,true
+CONDITION_BEFORE_BIRTH,TEMPORAL,ERROR,RECORD,Condition event is earlier than the earliest possible date of birth,true
+CONDITION_FUTURE_DATE,TEMPORAL,WARNING,RECORD,Condition start or end date is in the future,true
+CONDITION_DUPLICATE_CANDIDATE,DUPLICATE,REVIEW,RECORD,Condition rows have the same person concept and interval; review recurrence/context,true
+MEASUREMENT_PERSON_REFERENCE,RELATIONSHIP,ERROR,RECORD,Measurement record references a person absent from PERSON,true
+MEASUREMENT_RESULT_MISSING,COMPLETENESS,WARNING,RECORD,A measurement configured as numeric-required has no numeric result,true
+MEASUREMENT_RESULT_CONFLICT,CONSISTENCY,WARNING,RECORD,Measurement has numeric and coded results simultaneously,true
+MEASUREMENT_NONFINITE_VALUE,VALIDITY,ERROR,RECORD,Measurement numeric result is NaN or infinite,true
+MEASUREMENT_RANGE_ORDER,VALIDITY,ERROR,RECORD,Measurement lower reference bound exceeds upper reference bound,true
+MEASUREMENT_OUTSIDE_RECORDED_RANGE,STATISTICAL,REVIEW,RECORD,Measurement numeric result falls outside its recorded reference interval,true
+MEASUREMENT_DEFINITION_UNMAPPED,HARMONIZATION,INFO,RECORD,Numeric measurement has no active local measurement definition,true
+MEASUREMENT_UNIT_UNMAPPED,HARMONIZATION,WARNING,RECORD,Configured unit-required measurement has no matching active unit mapping,true
+MEASUREMENT_DATETIME_MISMATCH,CONSISTENCY,WARNING,RECORD,Measurement datetime date component conflicts with measurement date,true
+MEASUREMENT_BEFORE_BIRTH,TEMPORAL,ERROR,RECORD,Measurement event is earlier than the earliest possible date of birth,true
+MEASUREMENT_FUTURE_DATE,TEMPORAL,WARNING,RECORD,Measurement date is in the future,true
+MEASUREMENT_DUPLICATE_CANDIDATE,DUPLICATE,REVIEW,RECORD,Measurement rows match on person concept time result and unit,true
+DRUG_PERSON_REFERENCE,RELATIONSHIP,ERROR,RECORD,Drug exposure record references a person absent from PERSON,true
+DRUG_DATE_ORDER,TEMPORAL,ERROR,RECORD,Drug exposure end date precedes start date,true
+DRUG_DATETIME_MISMATCH,CONSISTENCY,WARNING,RECORD,Drug exposure datetime date component conflicts with date fields,true
+DRUG_BEFORE_BIRTH,TEMPORAL,ERROR,RECORD,Drug exposure is earlier than the earliest possible date of birth,true
+DRUG_FUTURE_DATE,TEMPORAL,WARNING,RECORD,Drug exposure start or end date is in the future,true
+DRUG_NEGATIVE_QUANTITY,VALIDITY,REVIEW,RECORD,Negative quantity can reflect source reversals or adjustments; review,true
+DRUG_NEGATIVE_REFILLS,VALIDITY,ERROR,RECORD,Drug exposure refill count is negative,true
+DRUG_NEGATIVE_DAYS_SUPPLY,VALIDITY,ERROR,RECORD,Drug exposure days supply is negative,true
+DRUG_DURATION_MISMATCH,CONSISTENCY,REVIEW,RECORD,Days supply differs materially from inclusive exposure interval,true
+DRUG_DUPLICATE_CANDIDATE,DUPLICATE,REVIEW,RECORD,Drug exposure rows match on person concept interval and route,true
+DRUG_NONFINITE_QUANTITY,VALIDITY,ERROR,RECORD,Drug quantity must be a finite numeric value,true

@@ -1,0 +1,20 @@
+\section{Thử nghiệm bổ sung về xử lý và giám sát}
+\subsection{Phương pháp đối sánh tên cột và kích thước mẫu}
+Trên 50 bảng, so tên trùng sau chuẩn hóa đạt Top-1 trung bình 4,28\% và Macro-F1 2,63\%. Dùng độ tương đồng Levenshtein~\cite{lev} với ngưỡng 0,60 cho kết quả tương ứng 11,99\% và 9,95\%. Với bộ quy tắc trên hồ sơ 1.000 dòng, Top-1 đạt 95,65\% và Macro-F1 đạt 94,04\%. Cấu hình này dùng cả tên khuôn làm thông tin nguồn nên chênh lệch điểm không thể quy hoàn toàn cho kích thước mẫu.
+
+\subsection{Phân biệt ngoại lệ với giá trị hiếm hợp lệ}
+Mỗi hạt giống có 10.000 giá trị tham chiếu và 10.000 giá trị kỳ hiện tại. Bộ sinh tạo lỗi bằng cách nhân 100 giá trị với hệ số 10, đồng thời tạo 100 giá trị hiếm nhưng hợp lệ trong khoảng từ 135 đến 155. Sau khi chọn ngưỡng trên tập riêng, IQR~\cite{iqr} với hệ số 3,5 và điểm chuẩn hóa với ngưỡng 6 đều nhận đủ 100 lỗi mỗi lượt. IQR báo nhầm trung bình 5,4 giá trị hiếm mỗi lượt. Điểm chuẩn hóa không báo nhầm trong mẫu này. Biên độ lỗi nhân mười lớn hơn nhiều so với biến thiên của phần còn lại.
+
+\subsection{Phát hiện lô gửi lại và xung đột nội dung}
+Ba thứ tự gửi thử đều gồm ba lô đầu, một lần gửi lại giống hệt, một lần gửi lại có thay đổi và một lô thiếu giá trị bắt buộc. Mỗi lô có 100 dòng. Bảng nhận đơn giản chấp nhận năm lần ghi mỗi thứ tự. Bảng có khóa ghép và kiểm tra nội dung chỉ ghi ba lô đầu, phân loại hai lần gửi lại thành lặp và xung đột. Cả hai nhánh loại lô thiếu dữ liệu. Phép thử chạy trên bảng tiếp nhận độc lập.
+
+\subsection{Khôi phục giá trị từ nguồn và điền bằng trung vị}
+Mỗi lượt che 150 trong 500 giá trị. Chỉ 50 trường hợp còn chuỗi gốc. Qua mười lượt, SQL và bộ sửa đều khôi phục chính xác 500 trong 1.500 giá trị bị che. Điền trung vị của phần quan sát được trùng đáp án ở 17 trường hợp. Với các thao tác phục hồi từ nguồn, lần áp dụng thứ hai bỏ qua giá trị đã sửa. Khi chương trình thay trường số thành 99 trước khi thử lại, thao tác cũ bị chặn.
+
+\subsection{So sánh thứ tự ưu tiên duyệt đề xuất}
+Trong một mô phỏng độc lập, mức độ được gán theo sáu nhóm ca trước khi xếp hàng. Với 100 vị trí đầu, FIFO còn trung bình 118 ca rủi ro chưa xem, ưu tiên theo mức quy ước còn 88,5 và ưu tiên xung đột còn 50. Mô phỏng đếm ứng viên theo nhóm, không thực hiện cập nhật trong cơ sở dữ liệu.
+
+\subsection{Chi phí giám sát và truy vết dữ liệu}
+Nhóm so sánh hai cách tuần tự hóa cùng một khối 25.000 dòng. Nhánh có giám sát tính thêm mã kiểm, số giá trị thiếu, số cặp cận đảo và biểu đồ tần suất. Chương trình kiểm tra hai chuỗi byte CSV giống nhau. Qua mười hạt giống, trung vị chi phí tăng thêm là 3,02\%, 2,86\% và 2,42\% ở 100 nghìn, 1 triệu và 10 triệu dòng. Phép đo dừng trước khi nạp vào PostgreSQL.
+
+Với phép tính riêng trên mảng số 10 triệu phần tử, trung vị thời gian tính tổng bình phương là 4,12 mili giây. Khi ghi thêm liên kết giữa các khối và tính phân bố, trung vị là 75,83 mili giây. Hai phép đo có công việc nền khác nhau nên tỷ lệ tăng của phép tính mảng không đại diện cho toàn bộ quy trình.

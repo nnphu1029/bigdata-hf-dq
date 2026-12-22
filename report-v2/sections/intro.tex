@@ -1,0 +1,52 @@
+\begin{abstract}
+Khi nhiều bệnh viện cùng đóng góp dữ liệu cho sổ bộ suy tim, một chỉ số có thể được ghi dưới các tên và đơn vị khác nhau. Sai sót khi đối sánh cột hoặc quy đổi có thể làm mất kết quả xét nghiệm hoặc khiến các giá trị không cùng đơn vị được đem ra so sánh. Nhóm xây dựng MedHarmoniQ để chuẩn hóa dữ liệu đa nguồn, kiểm soát việc hiệu chỉnh và xác định hồ sơ đủ điều kiện đưa vào sổ bộ. Hệ thống đối sánh cột dựa trên tên trường và mẫu giá trị, nạp bốn bảng theo cấu trúc OMOP CDM, kiểm tra bằng SQL và đối chiếu lại giá trị trước khi ghi. Nhóm dùng dữ liệu tổng hợp để so sánh các phương án trên cùng đầu vào trong hai container Docker. Trên năm dạng lược đồ, phương án sử dụng 100 dòng mẫu đạt Macro-F1 trung bình 0,9241, còn COMA chỉ dùng lược đồ đạt 0,1933. Trong mô phỏng phát hành với 1\% dòng có lỗi, hai bộ kiểm tra đủ năm nhóm đều giữ lại 918.000 trong 990.000 dòng sạch qua mười lần sinh dữ liệu. Khi tỷ lệ lỗi tăng lên 5\%, cả hai chặn toàn bộ 60 lô. Với 10 triệu dòng nguồn, thời gian trung vị của MedHarmoniQ là 275,65 giây, so với 107,20 giây của quy trình SQL cấu hình sẵn. Kết quả cho thấy quyết định loại cả hồ sơ có thể gây mất nhiều dữ liệu hợp lệ ngay cả khi bộ kiểm tra nhận diện đúng dòng lỗi.
+\end{abstract}
+\begin{IEEEkeywords}
+Sổ bộ suy tim, hài hòa lược đồ, chất lượng dữ liệu, OMOP CDM, xử lý theo lô, truy vết phiên bản.
+\end{IEEEkeywords}
+
+\section{Giới thiệu}\label{intro}
+\subsection{Bối cảnh và động lực nghiên cứu}
+Trong công cuộc chuyển đổi số y tế, sổ bộ suy tim quốc gia tổng hợp thông tin người bệnh, chẩn đoán, phép đo và điều trị từ nhiều cơ sở. Cán bộ chuyển đổi số phải chuẩn hóa cơ sở dữ liệu nội bộ từng bệnh viện về lược đồ đích OMOP CDM để giữ rõ mỗi sự kiện thuộc về ai, vào thời điểm nào và mang ý nghĩa gì.
+
+Tệp nguồn các viện gửi về lệch chuẩn ngay từ gốc: cùng huyết áp tâm thu có nơi ghi \code{ha_tt}, nơi ghi \code{SBP}; hai tên gần nhau (\code{ha_tt}, \code{ha_ttr}) lại chỉ tâm thu và tâm trương dễ đảo ngược; xét nghiệm thận creatinin khác đơn vị (\code{mg/dL} và \code{µmol/L}), lẫn chuỗi \code{ERR}, thiếu hoặc trùng bản ghi và dùng mã người bệnh cục bộ theo từng lô.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=.97\columnwidth]{figures/registry-context.png}
+\caption{Sáu nhóm lệch chuẩn dữ liệu mà cán bộ chuyển đổi số đối mặt khi tiếp nhận dữ liệu đa viện vào sổ bộ suy tim.}
+\label{fig:context}
+\end{figure}
+
+Hình~\ref{fig:context} tổng hợp sáu nhóm lệch chuẩn này. Bỏ qua khác biệt lược đồ hoặc đơn vị khi hợp nhất sẽ làm mất phép đo, gắn nhầm hồ sơ hoặc sai lệch đánh giá bệnh.
+
+\subsection{Thách thức và khoảng trống nghiên cứu}
+Hợp nhất dữ liệu đa viện vướng hai nút thắt cốt lõi và áp lực quy mô lớn. Thứ nhất, khớp ngữ nghĩa lược đồ giữa nhiều nguồn không thể tự động hóa mù: khi viện đổi tên cột, bộ đối sánh theo tên dễ bỏ sót cả nhóm xét nghiệm mà không để lại giá trị sai trong bảng đích, đòi hỏi người có chuyên môn xác nhận ngữ nghĩa trước khi nạp.
+
+Thứ hai, sai sót phát sinh xuyên suốt nhiều công đoạn: thiếu hoặc trùng ở nguồn, mất cột hay lệch đơn vị khi chuyển đổi, xóa nhầm ca suy tim nặng khi lọc ngoại lệ, và ghi đè dữ liệu mới khi duyệt sửa trễ. Giữ cả hồ sơ để xác minh lại làm giảm dữ liệu sạch vào phân tích, trong khi bỏ qua lỗi làm giảm độ tin cậy sổ bộ.
+
+Cuối cùng, khi tải tăng lên hàng triệu dòng với nhiều phiên bản tệp nguồn cập nhật liên tục, rà soát thủ công không khả thi, chi phí kiểm định lại sau sửa tăng cao và hệ thống phải lần ngược chính xác phiên bản nguồn cùng kết quả bị ảnh hưởng khi xảy ra sự cố.
+
+\subsection{Phát biểu bài toán}
+Cho các tệp dữ liệu do nhiều cơ sở gửi đến, cần hợp nhất thông tin vào sổ bộ sao cho từng sự kiện giữ đúng ý nghĩa, đúng người bệnh và có thể đối chiếu với nguồn. Những sai lệch chưa đủ căn cứ để sửa cần được nhận diện để người duyệt xem xét trước khi đưa dữ liệu vào sử dụng.
+
+\subsection{Mục tiêu nghiên cứu và triển khai}
+Nhóm phát triển MedHarmoniQ nhằm hỗ trợ người quản trị tiếp nhận, kiểm tra và cập nhật dữ liệu sổ bộ suy tim. Nghiên cứu tập trung vào bốn câu hỏi sau.
+
+\textbf{RQ1.} Làm thế nào để nhận diện các trường tương ứng giữa các nguồn và bảo toàn ý nghĩa của giá trị khi chuẩn hóa dữ liệu?
+
+\textbf{RQ2.} Khả năng phát hiện và hiệu chỉnh sai lệch cùng cách ưu tiên hồ sơ cần duyệt ảnh hưởng thế nào đến lượng dữ liệu đúng được đưa vào sổ bộ?
+
+\textbf{RQ3.} Khi lượng dữ liệu nguồn tăng, thời gian xử lý, nhu cầu bộ nhớ và lượng dữ liệu đủ điều kiện sử dụng thay đổi ra sao?
+
+\textbf{RQ4.} Có thể xác định chính xác đến mức nào nguồn gây ra sự cố và những kết quả chịu ảnh hưởng? Việc xác định này mất bao lâu?
+
+\subsection{Những đóng góp chính}
+Thứ nhất, nhóm xây dựng tác tử hài hòa lược đồ theo cơ chế leo thang chọn lọc kết hợp duyệt chuyên gia (quy tắc trên mẫu giá trị, mô hình ngôn ngữ lớn tùy chọn cho cột mơ hồ và nạp thử trên bảng tạm), bảo toàn liên kết giữa sự kiện, hồ sơ và nguồn.
+
+Thứ hai, nhóm tách bạch kiểm định đa tầng với quyền phê duyệt sửa: tác tử hiệu chỉnh tạo đề xuất kèm bằng chứng, kiểm tra trạng thái chống ghi đè trước khi ghi và hỗ trợ hoàn tác an toàn.
+
+Thứ ba, nhóm triển khai cổng phát hành bền vững cho tầng Gold (tự khóa cổng và bắt buộc kiểm định lại khi dữ liệu thay đổi) cùng sổ cái và liên kết phiên bản nguồn để truy nguyên sự cố và khoanh vùng kết quả chịu ảnh hưởng.
+
+\subsection{Cấu trúc báo cáo}
+Mục~\ref{background} trình bày cơ sở lý thuyết và các nghiên cứu liên quan. Mục~\ref{problem} mô hình hóa bài toán. Mục~\ref{method} trình bày giải pháp MedHarmoniQ. Hai mục~\ref{design} và~\ref{results} lần lượt trình bày cách đánh giá và phân tích bằng chứng cho bốn câu hỏi nghiên cứu. Mục~\ref{end} tổng kết và nêu hướng phát triển.

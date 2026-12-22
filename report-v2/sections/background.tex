@@ -1,0 +1,65 @@
+\section{Cơ sở lý thuyết và nghiên cứu liên quan}\label{background}
+\subsection{Dữ liệu sổ bộ và đơn vị phân tích}
+Đơn vị phân tích của sổ bộ phụ thuộc vào câu hỏi cần trả lời. Một người bệnh có thể có nhiều chẩn đoán, phép đo và lần dùng thuốc. Khi đếm hồ sơ người bệnh, mỗi hồ sơ chỉ được tính một lần dù có nhiều sự kiện. Khi đếm phép đo, mỗi lần đo hợp lệ là một quan sát riêng.
+
+Dòng trong tệp nguồn cũng khác với sự kiện trong sổ bộ. Một dòng có thể chứa nhiều chỉ số, còn thông tin về cùng một người bệnh có thể lặp lại trên nhiều dòng. Do đó, số dòng đã đọc phản ánh khối lượng tiếp nhận. Số hồ sơ và số sự kiện hợp lệ phản ánh lượng thông tin có thể sử dụng.
+
+\subsection{Mô hình dữ liệu chung và hài hòa lược đồ}
+\subsubsection{Phạm vi của OMOP CDM}
+Thay vì bảng tự chế khó mở rộng hay chuẩn trao đổi hồ sơ đơn lẻ (HL7/FHIR), nhóm chọn OMOP CDM 5.4~\cite{omop} chuyên biệt cho phân tích đa trung tâm. Mô hình định nghĩa các bảng theo miền nghiệp vụ với trường định danh, thời gian, mã khái niệm và giá trị nguồn. Bảng \code{person} liên kết với các bảng sự kiện; phép đo lưu song song giá trị số, đơn vị và chuỗi gốc để đối chiếu khi gặp nghi ngờ.
+
+\tbl{Bốn bảng đích và sai lệch có thể ảnh hưởng phép phân tích}{domains}{p{.39\columnwidth}Y}{
+Bảng & Hệ quả cần kiểm tra\\\midrule
+\code{person} & Gộp nhầm các hồ sơ trùng mã cục bộ làm giảm số hồ sơ được ghi nhận.\\
+\reportband \code{condition_occurrence} & Hai sự kiện trùng khóa nghiệp vụ làm tăng số lượt ghi nhận.\\
+\code{measurement} & Hai giá trị khác đơn vị làm sai phân bố nếu gộp trực tiếp.\\
+\reportband \code{drug_exposure} & Ngày kết thúc trước ngày bắt đầu làm sai thời lượng dùng thuốc.\\}
+Bảng~\ref{domains} nêu các quan hệ và giá trị cần bảo toàn khi đưa dữ liệu vào bốn bảng. Việc tổ chức đúng cấu trúc bảng chưa bảo đảm rằng từng mã cục bộ của bệnh viện đã được gắn với đúng khái niệm trong bộ từ vựng chuẩn.
+
+\subsubsection{Đối sánh theo tên và theo giá trị}
+Đối sánh lược đồ là việc xác định các cột có cùng ý nghĩa giữa nguồn và đích. Khi đối sánh theo tên, độ tương đồng giữa hai chuỗi là căn cứ để xếp hạng các cặp cột. Tên viết tắt có thể làm giảm điểm của một cặp đúng. Khi nhiều cột cùng mang tên ít thông tin, điểm theo tên có thể không đủ để chọn một đích duy nhất.
+
+Valentine~\cite{val,valimpl} cung cấp các phương pháp đối sánh lược đồ, trong đó có COMA~\cite{coma}. Khi chỉ sử dụng lược đồ, bộ đối sánh phụ thuộc vào thông tin mô tả trường. Một nguồn thông tin khác là các giá trị có trong từng cột.
+
+Mẫu giá trị có thể phân biệt cột ngày với cột số. Tuy nhiên, hai đại lượng cùng kiểu số và có miền giao nhau vẫn cần tên trường, đơn vị hoặc thông tin từ cơ sở gửi dữ liệu. Khi thứ tự dòng có cấu trúc, lấy phần đầu tệp có nguy cơ bỏ qua những đơn vị hiếm ở phần sau.
+
+\subsection{Các chiều chất lượng dữ liệu}
+Chất lượng dữ liệu có thể được xem xét ở nhiều cấp. Trong một bản ghi, ngày kết thúc cần phù hợp với ngày bắt đầu. Giữa các bảng, mã người bệnh trên một sự kiện phải dẫn tới hồ sơ tương ứng. Ở cấp hồ sơ, việc thiếu một nhóm phép đo có thể làm giảm lượng thông tin sử dụng được dù các dòng hiện có đều hợp lệ.
+
+\subsubsection{Kiểm tra theo quy tắc}
+Data Quality Dashboard của OHDSI~\cite{dqd} tổ chức các phép kiểm theo cấu trúc OMOP và tham số của từng bảng hoặc trường. Một câu truy vấn đếm số vi phạm trả lời được liệu một điều kiện có bị phá vỡ. Muốn tạo đề xuất sửa, hệ thống còn cần định vị bản ghi, biết trường nào bị tác động và thu được dữ liệu đối chiếu.
+
+\subsubsection{Ngoại lệ trong phân bố}
+Khoảng tứ phân vị (IQR)~\cite{iqr} đo độ phân tán của phần giữa mẫu. Điểm chuẩn hóa theo trung bình và độ lệch chuẩn nhạy với các giá trị cực đoan trong tập tham chiếu. Với cả hai cách, việc ghép các phép đo khác đơn vị vào chung phân bố có thể tạo tín hiệu giả. Một giá trị nằm xa phần lớn quan sát vẫn có thể là giá trị được ghi nhận đúng. Trong quy trình của nhóm, tín hiệu thống kê là lý do để đối chiếu.
+
+\subsubsection{Từ phát hiện đến hành động}
+Khi hai cận tham chiếu được ghi theo thứ tự giảm, đổi chỗ hai số sẽ khôi phục thứ tự của khoảng. Tuy nhiên, thứ tự đúng chưa đủ để khẳng định hai cận thuộc cùng một phép đo. Quyết định sửa còn phụ thuộc vào bằng chứng về nguồn gốc của từng giá trị.
+
+\subsection{Công nghệ xử lý dữ liệu lớn}
+\subsubsection{Lưu dữ liệu nguồn}
+Trong PostgreSQL~\cite{pg}, lệnh \code{COPY}~\cite{copy} cho phép nạp nhiều dòng vào bảng. Lưu các trường nguồn dưới dạng văn bản giúp giữ cách biểu diễn ban đầu để đối chiếu khi chuyển chuỗi sang số hoặc ngày.
+
+\subsubsection{Phân tầng dữ liệu}
+Thay vì ETL một tầng dễ ghi đè gốc hay hồ dữ liệu thô khó kiểm soát đầu ra, kiến trúc Medallion~\cite{medallion} tách ba tầng Bronze (giữ nguyên nguồn), Silver (chuẩn hóa OMOP để kiểm định và sửa) và Gold (phát hành hồ sơ đủ điều kiện theo phiên bản quyết định). Các tầng có thể nằm trong cùng cơ sở dữ liệu; việc tách tầng tự nó chưa cung cấp khả năng phân tán nhiều máy.
+
+\subsubsection{Chi phí xử lý theo lô}
+Một truy vấn SQL~\cite{sql} có thể kiểm tra cùng một điều kiện trên cả tập bản ghi. Khi dữ liệu thay đổi, kết quả kiểm tra cũ chỉ còn mô tả trạng thái trước khi sửa. Chi phí xử lý một lô vì vậy phụ thuộc cả vào lượng dữ liệu lẫn số lần phải đọc lại dữ liệu để xác nhận thay đổi.
+
+\subsection{Tác tử và quyền phê duyệt}
+Khớp theo tên dễ bỏ sót cột viết tắt, còn giao cứng dữ liệu bảng cho mô hình ngôn ngữ lớn tốn chi phí và dễ sửa sai lâm sàng. Quy trình vì vậy dùng cơ chế leo thang chọn lọc kèm con người trong vòng lặp (HITL): tác tử hài hòa đọc danh mục vai trò và hồ sơ cột (tên, kiểu, phân bố giá trị), tác tử hiệu chỉnh đọc phát hiện kèm bằng chứng để sinh đề xuất có cấu trúc, tách biệt suy luận với bước kiểm tra điều kiện trước khi ghi.
+
+\subsection{Truy vết dữ liệu và chẩn đoán sự cố}
+Mỗi lần cập nhật nguồn có thể tạo ra một phiên bản dữ liệu mới. Phiên bản hiện hành khi phát hiện sự cố có thể khác phiên bản mà công việc tổng hợp đã đọc. Truy vết nguồn gốc dữ liệu dựa vào quan hệ giữa một kết quả và các phiên bản đầu vào đã tạo ra kết quả đó.
+
+Thời điểm quan sát đầu tiên phụ thuộc tần suất thu thập tín hiệu. Thời điểm nhận diện loại sự cố phụ thuộc điều kiện cảnh báo. Sau đó hệ thống mới tìm phiên bản liên quan và tập kết quả cần tính lại. Tăng độ chi tiết của nhật ký có thể giúp bước cuối chính xác hơn trong khi thời gian chờ tới kỳ quan sát vẫn giữ nguyên.
+
+\wide{Phạm vi và giới hạn của các cách tiếp cận đối với dữ liệu sổ bộ}{related}{p{.23\textwidth}YY}{
+Cách tiếp cận & Câu hỏi có thể trả lời & Giới hạn khi áp dụng vào sổ bộ\\\midrule
+Mô hình chung OMOP~\cite{omop} & Một sự kiện cần những trường và liên kết nào? & Mã người bệnh tại nguồn có thể trùng giữa các nguồn.\\
+\reportband Đối sánh qua Valentine~\cite{val} & Hai cột nào tương ứng với nhau? & Một cặp đúng chưa bảo đảm giá trị sau quy đổi đúng.\\
+Kiểm định OMOP~\cite{dqd} & Bao nhiêu dòng vi phạm một điều kiện? & Số đếm chưa xác định các dòng có thể sửa.\\
+\reportband Xử lý theo lô với PostgreSQL~\cite{pg} & Chi phí tính chỉ số thay đổi ra sao theo lượng dữ liệu? & Dữ liệu sau sửa phải qua một lượt kiểm tra khác.\\
+Truy vết phiên bản & Kết quả phụ thuộc vào dữ liệu nào? & Bản mới nhất có thể khác bản đã đọc.\\}
+
+\subsection{Khoảng trống cần kiểm chứng}
+Bảng~\ref{related} cho thấy các phương pháp giải quyết những vấn đề ở các cấp khác nhau. Đối sánh đúng tên trường chưa bảo đảm đơn vị đo được hiểu đúng. Phát hiện được một vi phạm cũng chưa cho biết có thể sửa trường nào hoặc phải giữ lại bao nhiêu sự kiện để xác minh. Để mô tả đầy đủ bài toán, cần liên kết cột nguồn, bản ghi, hồ sơ người bệnh và kết quả tổng hợp.

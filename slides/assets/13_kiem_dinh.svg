@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1200" width="1600" height="1200" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="1600" height="1200" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<path d="M82 110V950" fill="none" stroke="#CFDFEB" stroke-width="8" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="82" cy="80" r="54" fill="#114A9E" stroke="none" stroke-width="4"/>
+<text x="82" y="96" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">1</text>
+<text x="179" y="98" text-anchor="start" font-size="65" font-weight="700" fill="#114A9E">33 luật SQL</text>
+<text x="179" y="177" text-anchor="start" font-size="49" font-weight="400" fill="#132F4B">Kiểm tra mã, ngày, giá trị thiếu và bản ghi trùng.</text>
+<circle cx="82" cy="446" r="54" fill="#007972" stroke="none" stroke-width="4"/>
+<text x="82" y="462" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">2</text>
+<text x="179" y="464" text-anchor="start" font-size="65" font-weight="700" fill="#007972">Chuẩn hóa đơn vị</text>
+<text x="179" y="543" text-anchor="start" font-size="49" font-weight="400" fill="#132F4B">Đưa creatinine về cùng đơn vị trước khi so sánh.</text>
+<circle cx="82" cy="730" r="54" fill="#6444AC" stroke="none" stroke-width="4"/>
+<text x="82" y="746" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">3</text>
+<text x="179" y="748" text-anchor="start" font-size="65" font-weight="700" fill="#6444AC">Thống kê và học máy</text>
+<rect x="178" y="232" width="315" height="99" rx="18" fill="#FFF0DD" stroke="none" stroke-width="3"/>
+<text x="335.5" y="298" text-anchor="middle" font-size="46" font-weight="700" fill="#B44B16">15 ERROR</text>
+<rect x="517" y="232" width="395" height="99" rx="18" fill="#E8F2FF" stroke="none" stroke-width="3"/>
+<text x="714.5" y="298" text-anchor="middle" font-size="46" font-weight="700" fill="#114A9E">11 WARNING</text>
+<rect x="936" y="232" width="329" height="99" rx="18" fill="#F0EAFF" stroke="none" stroke-width="3"/>
+<text x="1100.5" y="298" text-anchor="middle" font-size="46" font-weight="700" fill="#6444AC">6 REVIEW</text>
+<rect x="1289" y="232" width="245" height="99" rx="18" fill="#DEF5F0" stroke="none" stroke-width="3"/>
+<text x="1411.5" y="298" text-anchor="middle" font-size="46" font-weight="700" fill="#007972">1 INFO</text>
+<rect x="177" y="587" width="1364" height="8" rx="4" fill="#CFDFEB" stroke="none" stroke-width="3"/>
+<text x="177" y="835" text-anchor="start" font-size="49" font-weight="400" fill="#132F4B">IQR và Isolation Forest tìm ngoại lệ.</text>
+<text x="177" y="903" text-anchor="start" font-size="49" font-weight="400" fill="#132F4B">PSI phát hiện thay đổi phân phối.</text>
+<path d="M82 936v64m-20 -20 20 20 20 -20" fill="none" stroke="#007972" stroke-width="7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<rect x="20" y="1022" width="1550" height="151" rx="27" fill="url(#ocean)" stroke="none" stroke-width="3"/>
+<text x="795" y="1116" text-anchor="middle" font-size="52" font-weight="700" fill="#FFFFFF">issue_group   ·   Nhóm phát hiện kèm bằng chứng</text>
+</svg>

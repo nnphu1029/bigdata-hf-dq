@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2400 820" width="2400" height="820" font-family="Inter, sans-serif">
+<defs><linearGradient id="ocean" x2="1" y2="0"><stop stop-color="#103D88"/><stop offset="1" stop-color="#007D82"/></linearGradient></defs>
+<rect x="0" y="0" width="2400" height="820" rx="0" fill="#FFFFFF" stroke="none" stroke-width="3"/>
+<path d="M282 117H2118" fill="none" stroke="#CFDFEB" stroke-width="11" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="none"/>
+<circle cx="282" cy="117" r="91" fill="#E8F2FF" stroke="none" stroke-width="4"/>
+<circle cx="282" cy="117" r="68" fill="#114A9E" stroke="none" stroke-width="4"/>
+<text x="282" y="133" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">01</text>
+<text x="282" y="296" text-anchor="middle" font-size="56" font-weight="700" fill="#114A9E">Nạp &amp; Harmonize</text>
+<text x="282" y="366" text-anchor="middle" font-size="42" font-weight="400" fill="#42627E">/</text>
+<text x="282" y="469" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">BV Viết tắt lạ - Unseen</text>
+<text x="282" y="530" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">hybrid hoặc heuristic</text>
+<text x="282" y="634" text-anchor="middle" font-size="46" font-weight="700" fill="#114A9E">Thử ≤ 200 dòng</text>
+<text x="282" y="711" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">Xác nhận nạp CDM &amp;</text>
+<text x="282" y="766" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">tự động kiểm tra DQ</text>
+<circle cx="894" cy="117" r="91" fill="#DEF5F0" stroke="none" stroke-width="4"/>
+<circle cx="894" cy="117" r="68" fill="#007972" stroke="none" stroke-width="4"/>
+<text x="894" y="133" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">02</text>
+<text x="894" y="296" text-anchor="middle" font-size="56" font-weight="700" fill="#007972">Dashboard</text>
+<text x="894" y="366" text-anchor="middle" font-size="42" font-weight="400" fill="#42627E">/dashboard</text>
+<text x="894" y="469" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">Theo dõi tiến độ DQ</text>
+<text x="894" y="530" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">và nhật ký mỗi 3 giây.</text>
+<text x="894" y="634" text-anchor="middle" font-size="46" font-weight="700" fill="#007972">Luật</text>
+<text x="894" y="711" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">Mở Luật kiểm tra.</text>
+<text x="894" y="766" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">Cấu hình áp dụng toàn DB.</text>
+<circle cx="1506" cy="117" r="91" fill="#F0EAFF" stroke="none" stroke-width="4"/>
+<circle cx="1506" cy="117" r="68" fill="#6444AC" stroke="none" stroke-width="4"/>
+<text x="1506" y="133" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">03</text>
+<text x="1506" y="296" text-anchor="middle" font-size="56" font-weight="700" fill="#6444AC">Duyệt &amp; Gold</text>
+<text x="1506" y="366" text-anchor="middle" font-size="42" font-weight="400" fill="#42627E">/duyet-va-gold</text>
+<text x="1506" y="469" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">Đề xuất sửa lỗi (N)</text>
+<text x="1506" y="530" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">Duyệt hoặc giữ nguyên.</text>
+<text x="1506" y="634" text-anchor="middle" font-size="46" font-weight="700" fill="#6444AC">Chạy lại DQ ngay</text>
+<text x="1506" y="711" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">Khi đạt ngưỡng 90%</text>
+<text x="1506" y="766" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">chọn Phát hành Gold.</text>
+<circle cx="2118" cy="117" r="91" fill="#FFF0DD" stroke="none" stroke-width="4"/>
+<circle cx="2118" cy="117" r="68" fill="#B44B16" stroke="none" stroke-width="4"/>
+<text x="2118" y="133" text-anchor="middle" font-size="46" font-weight="700" fill="#FFFFFF">04</text>
+<text x="2118" y="296" text-anchor="middle" font-size="56" font-weight="700" fill="#B44B16">Benchmark</text>
+<text x="2118" y="366" text-anchor="middle" font-size="42" font-weight="400" fill="#42627E">/benchmark</text>
+<text x="2118" y="469" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">Chọn lần chạy</text>
+<text x="2118" y="530" text-anchor="middle" font-size="43" font-weight="400" fill="#132F4B">Harmonization</text>
+<text x="2118" y="634" text-anchor="middle" font-size="46" font-weight="700" fill="#B44B16">So sánh hai CSV</text>
+<text x="2118" y="711" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">021823 · Hybrid d1.3-ultra</text>
+<text x="2118" y="766" text-anchor="middle" font-size="40" font-weight="400" fill="#132F4B">021622 · heuristic, llm_only</text>
+</svg>
