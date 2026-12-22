@@ -14,6 +14,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY pyproject.toml ./
 COPY src/ ./src/
 COPY config/ ./config/
+COPY demo_reference_eu_si_1000_seed42.csv ./
 COPY outputs/runs/ ./outputs/runs/
 
 RUN python -m pip install --no-cache-dir --no-deps -e . \
