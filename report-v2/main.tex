@@ -38,22 +38,50 @@
 \newcommand{\code}[1]{\texttt{\detokenize{#1}}}
 \newcommand{\researchquestion}[1]{\textbf{RQ#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
-\definecolor{tableheader}{HTML}{DCECF9}
-\definecolor{tablerule}{HTML}{507DA3}
-\newcommand{\reportband}{\rowcolor{tableheader!35}}
-\newcommand{\reporttablehead}{\rowcolor{tableheader}}
+% Shared layout for single-column, full-width and multipart tables.
+\definecolor{darkblue}{HTML}{174665}
+\definecolor{tableheader}{HTML}{EEF3F8}
+\definecolor{tablerule}{HTML}{30455B}
+\definecolor{tablegroup}{HTML}{D9EAF6}
 \newcommand{\reporttablestyle}{%
-  \renewcommand{\arraystretch}{1.18}%
-  \setlength{\tabcolsep}{5pt}%
-  \setlength{\aboverulesep}{0pt}%
-  \setlength{\belowrulesep}{0pt}%
-  \arrayrulecolor{tablerule}%
-}
-\newcommand{\reportgroup}[2]{%
-  \rowcolor{tableheader!65}\multicolumn{#1}{l}{\textbf{#2}}\\}
-
-\AtBeginEnvironment{table}{\reporttablestyle}
-\AtBeginEnvironment{table*}{\reporttablestyle}
+  \centering\footnotesize
+  \renewcommand{\arraystretch}{1.23}%
+  \setlength{\tabcolsep}{3.5pt}%
+  \setlength{\aboverulesep}{0pt}\setlength{\belowrulesep}{0pt}%
+  \arrayrulecolor{tablerule}}
+\newcommand{\reporttablehead}{\rowcolor{tableheader}}
+\newcommand{\thd}[1]{\textbf{#1}}
+\newcommand{\panel}[2]{%
+  \rowcolor{tablegroup}\multicolumn{#1}{l}{\color{darkblue}\bfseries #2}\\\midrule}
+\newcommand{\reportgroup}[2]{\midrule\panel{#1}{#2}}
+\newcommand{\tablenote}[1]{%
+  \ifstrempty{#1}{}{\par\vspace{3pt}{\raggedright\textit{Ghi chú.} #1\par}}}
+\newcommand{\reportgrid}[3]{%
+  \begin{tabularx}{\linewidth}{#1}%
+  \toprule #2\reporttablehead #3\bottomrule
+  \end{tabularx}}
+\newcommand{\tablecontent}[5]{%
+  \caption{#2}\label{#3}\reporttablestyle
+  \reportgrid{#4}{}{#5}\tablenote{#1}}
+\newcommand{\tbl}[5][]{%
+  \begin{table}[!htbp]\tablecontent{#1}{#2}{#3}{#4}{#5}\end{table}}
+\newcommand{\wide}[5][]{%
+  \begin{table*}[!t]\tablecontent{#1}{#2}{#3}{#4}{#5}\end{table*}}
+\makeatletter
+\newcommand{\trialtable}[4]{%
+  \par\medskip\noindent\begin{minipage}{\columnwidth}
+  \def\@captype{table}\caption{#1}\label{#2}\reporttablestyle
+  #3\tablenote{#4}\end{minipage}\par\medskip}
+\makeatother
+\newcommand{\trialpart}[4]{%
+  \par\nointerlineskip\reportgrid{#1}{#2}{#3\\\midrule #4}\par}
+\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{12pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
 \setcounter{dbltopnumber}{1}
 \newcommand{\projectfig}[3]{%
  \begin{figure*}[t]\centering
@@ -71,12 +99,9 @@ pdfauthor={\reportauthors},
 pdfsubject={Báo cáo triển khai và thực nghiệm môn Kỹ thuật và công nghệ dữ liệu lớn}}
 \begin{document}
 \maketitle
-\newcommand{\tbl}[4]{\begin{table}[!htbp]\caption{#1}\label{#2}\centering\footnotesize\begin{tabularx}{\columnwidth}{#3}\toprule\reporttablehead #4\bottomrule\end{tabularx}\end{table}}
-\newcommand{\wide}[4]{\begin{table*}[!t]\caption{#1}\label{#2}\centering\small\begin{tabularx}{\textwidth}{#3}\toprule\reporttablehead #4\bottomrule\end{tabularx}\end{table*}}
-\newcommand{\pct}{\,\%}
-\definecolor{darkblue}{HTML}{174665}
-\definecolor{teal}{HTML}{117D78}
-\definecolor{rust}{HTML}{B35124}
+\pagestyle{plain}
+\thispagestyle{plain}
+\raggedbottom
 \input{sections/intro}
 \input{sections/background}
 \input{sections/problem}
@@ -85,14 +110,12 @@ pdfsubject={Báo cáo triển khai và thực nghiệm môn Kỹ thuật và cô
 \input{sections/results}
 \input{sections/conclusion}
 \FloatBarrier
-\clearpage
 \appendices
 \input{sections/supplement}
 \input{sections/hybrid}
 \input{sections/verification}
 \FloatBarrier
-\clearpage
-\IEEEtriggeratref{17}
+\IEEEtriggeratref{9}
 \bibliographystyle{IEEEtran}
 \bibliography{references}
 \end{document}

@@ -1,204 +1,113 @@
-\subsection{Chất lượng kết quả phân tích dữ liệu}
-\subsubsection{E2. Ảnh hưởng của lược đồ đến kết quả ghép}
-Bảng~\ref{match} cho thấy bộ quy tắc đạt Top-1 trung bình 93,70\% trên 50 bảng. Với mẫu 100 dòng, bộ quy tắc nhận diện đúng toàn bộ cột ở ba khuôn, đạt 85,00\% ở khuôn viết tắt và 83,48\% ở khuôn che tên. Khi tên cột bị che, COMA~\cite{coma} chỉ dùng lược đồ nên không tìm được cặp đúng nào.
+\subsection{E2. Đối sánh cột và chuyển đổi giá trị}
+Trên 50 bảng, bộ quy tắc nhận diện đúng toàn bộ cột ở ba khuôn đầu. Khi che tên cột, COMA không tìm được cặp đúng nào. Cấu hình đọc thêm 100 dòng mẫu vẫn đạt Top-1 bằng 83,48\%. Bảng~\ref{match} trình bày riêng điểm ghép cột và số kết quả xét nghiệm khôi phục được.
 
-\wide{Kết quả đối sánh cột theo từng khuôn trong E2. Mỗi hàng lấy trung bình mười hạt giống, đơn vị phần trăm}{match}{Yrrrr}{
- & \multicolumn{2}{c}{COMA, chỉ lược đồ} & \multicolumn{2}{c}{Quy tắc, hồ sơ 100 dòng}\\
-\reporttablehead Khuôn dữ liệu & Top-1 & Macro-F1 & Top-1 & Macro-F1\\\midrule
-Bệnh viện tiếng Việt & 29,17 & 25,46 & 100,00 & 100,00\\
-\reportband Bệnh viện dùng đơn vị SI & 47,83 & 45,83 & 100,00 & 100,00\\
+\trialtable{E2. Đối sánh cột và quy đổi creatinin}{match}{%
+\trialpart{Yrrrr}{\panel{5}{Phần A. Đối sánh cột trên 50 bảng (\%)}}{ & \multicolumn{2}{c}{\textbf{COMA}} & \multicolumn{2}{c}{\textbf{Quy tắc}}\\
+\reporttablehead \thd{Khuôn} & \thd{Top-1} & \thd{Macro-F1} & \thd{Top-1} & \thd{Macro-F1}}{%
+Tiếng Việt & 29,17 & 25,46 & 100,00 & 100,00\\
+Đơn vị SI & 47,83 & 45,83 & 100,00 & 100,00\\
 JSONL gọn & 26,09 & 25,00 & 100,00 & 100,00\\
-\reportband Tên viết tắt khác khuôn quen thuộc & 4,17 & 0,35 & 85,00 & 82,67\\
-Che tên cột & 0,00 & 0,00 & 83,48 & 79,38\\\midrule
-Trung bình trên 50 bảng & 21,45 & 19,33 & 93,70 & 92,41\\}
-
-Chênh lệch Macro-F1 chung là 73,08 điểm phần trăm. So sánh này thay đổi cả thông tin đầu vào và cách cho điểm. COMA không đọc giá trị, trong khi bộ quy tắc có thông tin mẫu và các vai trò được thiết kế cho sổ bộ. Kết quả trả lời câu hỏi chọn cấu hình nào trong năm khuôn thử. Nó không tách được lợi ích của riêng việc thêm mẫu giá trị khỏi lợi ích của bộ quy tắc chuyên biệt.
-
-Hai chỉ số Top-1 và Macro-F1 có thể khác nhau rõ rệt. Trên khuôn viết tắt, COMA đạt Top-1 bằng 4,17\% nhưng Macro-F1 chỉ bằng 0,35\%. Nếu nhiều cột bị quy về cùng một nhãn, một vài cột vẫn có thể đúng trong khi phần lớn vai trò riêng lẻ không có dự đoán đúng. Báo cả hai chỉ số giúp nhận ra hiện tượng này.
-
-
-
-\subsubsection{E2. Tách lỗi đối sánh cột khỏi lỗi quy đổi}
-Bảng~\ref{convert} đối chiếu hai lần đi qua cùng bộ chuyển đổi. Ở trường hợp đổi tên cột, số phép đo tự động là 0 trong khi đáp án yêu cầu 300. Khi cung cấp đúng ánh xạ, cả 300 giá trị đều đạt điều kiện. Việc đổi cách chọn cột đã khôi phục đầu ra trong khi giữ nguyên bộ đổi đơn vị. Do đó có thể định vị lỗi ở bước chọn trường đối với ca này.
-
-\tbl{E2. Số phép đo creatinin đúng theo cả giá trị nguồn và giá trị chuẩn. Biến thể thiếu cột yêu cầu đầu ra rỗng}{convert}{Yrrr}{
-Biến thể & Cần có & Tự động & Ánh xạ chuẩn\\\midrule
+Tên viết tắt & 4,17 & 0,35 & 85,00 & 82,67\\
+Che tên & 0,00 & 0,00 & 83,48 & 79,38\\
+\midrule Trung bình & 21,45 & \textbf{19,33} & 93,70 & \textbf{92,41}\\}
+\trialpart{Yrrr}{\panel{4}{Phần B. Số phép đo đúng sau chuyển đổi}}{\thd{Biến thể} & \thd{Kỳ vọng} & \thd{Tự động} & \thd{Chuẩn}}{%
 Gốc & 300 & 300 & 300\\
-\reportband Bí danh & 300 & 0 & 300\\
+Bí danh & 300 & \textbf{0} & 300\\
 Chuỗi số & 300 & 300 & 300\\
-\reportband Đơn vị SI & 300 & 300 & 300\\
+Đơn vị SI & 300 & 300 & 300\\
 Tên gần giống & 300 & 300 & 300\\
-\reportband Thiếu cột & 0 & 0 & 0\\\midrule
-Tổng số đúng & 1.500 & 1.200 & 1.500\\}
+Thiếu cột & 0 & 0 & 0\\
+\midrule Tổng & 1.500 & \textbf{1.200} & \textbf{1.500}\\}}{Điểm từng khuôn là trung bình mười hạt giống. Cột chuẩn dùng ánh xạ đã biết. Khi thiếu cột, đầu ra đúng là 0 phép đo.}
 
-Tổng cộng nhánh tự động tạo đúng 1.200 trong 1.500 kết quả cần có ở năm biến thể có cột. Nhánh dùng ánh xạ chuẩn tạo đúng 1.500. Ở biến thể thứ sáu, hai nhánh đều không sinh bản ghi ngoài dự kiến. Việc đưa 300 dòng của biến thể thiếu cột vào mẫu số giá trị cần quy đổi sẽ đánh giá sai nhiệm vụ, vì đầu ra đúng của biến thể này là một tập rỗng.
+Chênh lệch Macro-F1 là 73,08 điểm phần trăm, với khoảng bootstrap 95\% từ 71,94 đến 74,10 điểm. COMA chỉ đọc lược đồ. Bộ quy tắc dùng cả giá trị mẫu và từ điển của sổ bộ. Chênh lệch này phản ánh đồng thời hai nguồn thông tin và cách đối sánh.
 
-Các giá trị dùng để kiểm tra chuyển đổi đều được cố định theo biến thể. Số 300 thể hiện số bản ghi đi qua đường xử lý. Nó không thể hiện 300 mức nồng độ hoặc 300 hệ số quy đổi khác nhau. Một kết quả tốt ở đây chưa chỉ ra mức sai số làm tròn trên toàn miền giá trị.
+Khi cột creatinin dùng tên riêng của cơ sở, nhánh tự động bỏ sót cả 300 phép đo. Khi dùng ánh xạ chuẩn, cùng bộ chuyển đổi trả đúng cả 300. Trường hợp thiếu cột cho đầu ra rỗng đúng dự kiến ở cả hai nhánh.
 
-\subsubsection{E3. Phát hiện lỗi có nhãn}
-Trên bộ sạch, cả D0 và D2 đều có 0 cảnh báo sai. Khi có một lỗi chính trên mỗi dòng bị tác động, D0 tìm đúng một phần năm tổng số lỗi. Trong bộ hai lỗi trên một dòng, D0 tìm được một nửa. Sự thay đổi này đến từ tỷ trọng nhãn tham chiếu trong từng bộ. Bản thân truy vấn D0 vẫn tìm đúng tất cả lỗi tham chiếu mà bộ sinh tạo ra.
+\subsection{E3. Phát hiện lỗi và ngoại lệ}
+Bảng~\ref{detect} chia kết quả theo ba đơn vị chấm. Phép kiểm trên Silver đếm từng cặp khóa và luật. DQD trả về số vi phạm theo lô. Phép so với SciPy chấm từng giá trị của kỳ hiện tại.
 
-\tbl{E3. Tổng số lỗi theo nhãn, số phát hiện đúng (TP) và số bỏ sót (FN) qua 10 lượt. Cả hai nhánh đều không có cảnh báo sai}{detect}{Yrrrrr}{
- & & \multicolumn{2}{c}{D0} & \multicolumn{2}{c}{D2}\\
-\reporttablehead Cấu hình & Nhãn & TP & FN & TP & FN\\\midrule
-Sạch & 0 & 0 & 0 & 0 & 0\\
-\reportband 1\% & 10.000 & 2.000 & 8.000 & 10.000 & 0\\
-5\% & 50.000 & 10.000 & 40.000 & 50.000 & 0\\
-\reportband Hai lỗi & 10.000 & 5.000 & 5.000 & 10.000 & 0\\}
+\trialtable{E3. Phát hiện lỗi qua mười hạt giống}{detect}{%
+\trialpart{Yrrr}{\panel{4}{Phần A. Nhãn phát hiện đúng trên Silver}}{\thd{Bộ thử} & \thd{Số nhãn} & \thd{D0 đúng} & \thd{D1 đúng}}{%
+Sạch & 0 & 0 & 0\\
+1\% lỗi & 10.000 & 2.000 & 10.000\\
+5\% lỗi & 50.000 & 10.000 & 50.000\\
+Hai lỗi mỗi dòng & 10.000 & 5.000 & 10.000\\}
+\trialpart{Yrrrr}{\panel{5}{Phần B. Số vi phạm trên 40 lô mỗi điều kiện}}{\thd{Điều kiện} & \thd{Nhãn} & \thd{DQD} & \thd{D1} & \thd{Vượt ngưỡng}}{%
+Khóa hồ sơ & 610 & 610 & 610 & 30/40\\
+Thứ tự ngày & 610 & 610 & 610 & 10/40\\}
+\trialpart{Yrrrr}{\panel{5}{Phần C. Ngoại lệ trên 100.000 phép đo}}{\thd{Phương pháp} & \thd{Ngưỡng} & \thd{TP} & \thd{FP} & \thd{FN}}{%
+SciPy zmap & 5,5 & 1.000 & 5 & 0\\
+MedHarmoniQ & 4,5 & 1.000 & 0 & 0\\}}{D0 kiểm tra khóa hồ sơ, D1 là MedHarmoniQ với năm nhóm lỗi. Cột cuối phần B đếm lô vượt ngưỡng mặc định của DQD.}
 
-D2 đạt $P=R=1$ ở cả ba cấu hình có lỗi trong Bảng~\ref{detect}. Năm nhóm lỗi được tạo bằng các thay đổi xác định như số lượng âm hoặc ngày đảo. Miền dữ liệu sạch cũng được kiểm soát chặt. Hai điều kiện này giải thích vì sao kết quả có thể đạt tuyệt đối trong tập thử. Các lỗi diễn giải như gán nhầm một trị số hợp lệ sang hồ sơ khác không nằm trong đáp án của phép thử.
+D0 và D1 không báo nhầm trên Silver. Ở mức lỗi 1\% và 5\%, D0 tìm được 20\% nhãn vì chỉ xét một trong năm nhóm có cùng số lỗi. Ở bộ hai lỗi, khi một dòng sai cả khóa và thứ tự ngày, D0 nhận ra mọi dòng có lỗi nhưng chỉ tìm được một nửa số nhãn. D1 tìm đủ cả hai. Với bản trùng, mỗi cặp chỉ tính một lần.
 
-\subsubsection{Kiểm tra một dòng mang nhiều lỗi}
-Trong cấu hình hai lỗi, mỗi hạt giống có 500 dòng chẩn đoán cần xử lý. Mỗi dòng sai cả khóa hồ sơ và thứ tự ngày. Đếm theo khóa dòng cho kết quả 500 đối tượng, còn đếm theo luật cho 1.000 nghĩa vụ kiểm tra. Nếu một phương án chỉ phát hiện sai khóa hồ sơ, nó vẫn có thể đưa đủ 500 dòng vào danh sách xem xét nhưng thiếu một nửa số nhãn. Dùng mẫu số theo cặp khóa--luật giúp nhận ra phần thiếu này.
+Cả hai mẫu SQL của DQD~\cite{dqd} và luật của MedHarmoniQ đều đếm đúng ở cả 80 cặp kiểm tra. Ngưỡng mặc định cho khóa hồ sơ là 0\%, cho ngày đảo là 1\%. Ở lô có 10 ngày đảo trên 1.000 dòng, số vi phạm vừa bằng ngưỡng nên lô chưa bị đánh dấu vượt ngưỡng.
 
-Với lỗi trùng lặp, một truy vấn SQL có thể trả về cả hai bản ghi của cùng một cặp. Nếu tính mỗi bản ghi là một lần phát hiện đúng, số lỗi phát hiện được sẽ cao hơn thực tế. Trong E3, nhóm dùng một khóa đại diện để mỗi cặp chỉ được tính một lần. Trong E6, nhóm còn phải xác định bản ghi nào cần loại bỏ.
+Với ngoại lệ đơn biến, MedHarmoniQ và \code{zmap} của SciPy cùng tìm đủ 1.000 lỗi trong 100.000 phép đo. MedHarmoniQ không báo nhầm. SciPy báo nhầm năm giá trị hiếm hợp lệ. Chênh lệch số cảnh báo sai trung bình là $-0{,}5$ trên 10.000 phép đo, với khoảng bootstrap 95\% từ $-1{,}2$ đến 0. Kết quả chưa cho thấy lợi thế ổn định về cảnh báo sai hoặc mức tăng độ bao phủ phát hiện.
 
-\subsubsection{E4. Chất lượng hiệu chỉnh}
-Bảng~\ref{repair} đối chiếu ba phương án trên cùng 500 ca ở mỗi lượt. R1 và R2 đều sửa đúng 100/100 ca thuộc hai nhóm chung là khôi phục trị số từ chuỗi và loại bản trùng. R2 còn sửa đúng 50 cặp cận bị đảo và 50 giá trị thời lượng. Hai nhóm này nằm ngoài phạm vi của R1. Vì vậy, khi xét đủ 200 ca cần sửa, tỷ lệ sửa đúng của R1 là 50\% và của R2 là 100\%.
+\subsection{E4. Hiệu chỉnh và bảo toàn dữ liệu}
+Trong Bảng~\ref{repair}, tác tử R2 và OpenRefine R3 đều sửa đúng 200 ca mỗi lượt, tương ứng 2.000/2.000 ca qua mười hạt giống. R1 sửa đúng cả 100 ca thuộc hai nhóm đã cài đặt. Chênh lệch với R1 trên toàn bộ 200 ca phản ánh phạm vi của bộ quy tắc.
 
-\tbl{E4. Kết quả trên 500 ca mỗi lượt. R0 giữ nguyên dữ liệu, R1 dùng SQL, R2 dùng tác tử hiệu chỉnh. Cả 10 lượt cho cùng số đếm. $N$ là số ca của nhóm được xét}{repair}{Yrrrr}{
-Chỉ tiêu & $N$ & R0 & R1 & R2\\\midrule
-\multicolumn{5}{l}{\textit{Sửa đúng theo từng nhóm (ca)}}\\
-Khôi phục trị số từ chuỗi & 50 & 0 & 50 & 50\\
-\reportband Loại đúng bản trùng & 50 & 0 & 50 & 50\\
-Sửa cặp cận bị đảo & 50 & 0 & 0 & 50\\
-\reportband Sửa thời lượng dùng thuốc & 50 & 0 & 0 & 50\\
-\textbf{Tổng số ca sửa đúng} & 200 & \textbf{0} & \textbf{100} & \textbf{200}\\\midrule
-\multicolumn{5}{l}{\textit{Tỷ lệ sửa đúng theo phạm vi (\%)}}\\
-Hai nhóm chung của R1 và R2 & 100 & 0 & 100 & 100\\
-\reportband Cả bốn nhóm cần sửa & 200 & 0 & 50 & 100\\\midrule
-\multicolumn{5}{l}{\textit{Thay đổi sai trên các ca cần bảo toàn (ca)}}\\
-Ghi đè giá trị mới & 100 & 0 & 0 & 0\\
-\reportband Sửa giá trị hiếm hợp lệ & 100 & 0 & 0 & 0\\
-Đổi ngày khi thiếu căn cứ & 100 & 0 & 0 & 0\\
-\reportband \textbf{Tổng số ca bị sửa sai} & 300 & \textbf{0} & \textbf{0} & \textbf{0}\\\midrule
-\multicolumn{5}{l}{\textit{Xử lý đề xuất trên cùng các ca cần bảo toàn (ca)}}\\
-Chặn ghi do xung đột & 100 & 0 & 0 & 100\\
-\reportband Từ chối đề xuất đổi ngày & 100 & 0 & 0 & 100\\}
+\trialtable{E4. Hiệu chỉnh và bảo toàn dữ liệu trên 500 ca mỗi lượt}{repair}{%
+\trialpart{Yrrrrr}{\panel{6}{Phần A. Sửa đúng trong 200 ca có căn cứ}}{\thd{Nhóm lỗi} & \thd{Số ca} & \thd{R0} & \thd{R1} & \thd{R2} & \thd{R3}}{%
+Khôi phục trị số từ chuỗi & 50 & 0 & 50 & 50 & 50\\
+Loại đúng bản trùng & 50 & 0 & 50 & 50 & 50\\
+Sửa cặp cận bị đảo & 50 & 0 & 0 & 50 & 50\\
+Sửa thời lượng dùng thuốc & 50 & 0 & 0 & 50 & 50\\
+\midrule \textbf{Tổng số ca sửa đúng} & 200 & \textbf{0} & \textbf{100} & \textbf{200} & \textbf{200}\\
+Tỷ lệ sửa đúng (\%) & 200 & 0 & 50 & 100 & 100\\}
+\trialpart{Yrrrrr}{\panel{6}{Phần B. Bảo toàn dữ liệu và kiểm soát xung đột}}{\thd{Chỉ tiêu} & \thd{Số ca} & \thd{R0} & \thd{R1} & \thd{R2} & \thd{R3}}{%
+Ghi đè giá trị mới & 100 & 0 & 0 & 0 & 0\\
+Sửa giá trị hiếm hợp lệ & 100 & 0 & 0 & 0 & 0\\
+Đổi ngày khi thiếu căn cứ & 100 & 0 & 0 & 0 & 0\\
+\textbf{Tổng số ca bị sửa sai} & 300 & \textbf{0} & \textbf{0} & \textbf{0} & \textbf{0}\\\midrule
+Chặn ghi do xung đột & 100 & --- & --- & 100 & 100\\
+Đề xuất đổi ngày bị từ chối & 100 & --- & --- & 100 & ---\\}}{R0 giữ nguyên, R1 dùng SQL, R2 dùng tác tử và R3 dùng OpenRefine. Cả mười lượt có cùng số đếm. Dấu gạch ngang chỉ trường hợp không có đề xuất để chặn hoặc từ chối.}
 
-Cả ba phương án giữ nguyên 300 ca cần bảo toàn. Hai hàng cuối giải thích cách xử lý trên các ca đã đếm ở nhóm này. R0 không ghi dữ liệu. R1 chỉ điền trường còn trống nên bỏ qua các trường đã có giá trị mới. R2 kiểm tra lại trạng thái khi ghi và chặn 100 thao tác xung đột.
+Cả bốn nhánh giữ nguyên 300 ca cần bảo toàn mỗi lượt. R1 chỉ điền ô trống. Với R2 và R3, cùng bộ thực thi của MedHarmoniQ chặn 100 đề xuất ghi đè sau khi giá trị nguồn thay đổi. Phép đo này chưa kiểm tra chức năng hoàn tác riêng của OpenRefine.
 
-Ở 100 ca thiếu căn cứ để đổi ngày, R2 vẫn tạo đề xuất. Người duyệt mô phỏng từ chối cả 100 đề xuất. Kết quả không có ngày nào bị sửa sai vì thế phụ thuộc vào bước duyệt.
+R3 bỏ qua các khoảng ngày bị đảo. R2 vẫn đề xuất đổi ngày ở cả 100 ca thiếu căn cứ. Người duyệt mô phỏng từ chối toàn bộ. Hai nhánh có cùng kết quả sau ghi nhưng khác số đề xuất cần xem xét.
 
-\subsubsection{E5. Tác động của thứ tự duyệt}
-Tập rủi ro có 150 ca trong khi ngân sách chỉ đủ 100 ca. Ngay cả một chính sách dành toàn bộ ngân sách cho nhóm rủi ro vẫn để lại ít nhất 50 ca. Phương án ưu tiên xung đột đạt cận dưới này. Toàn bộ 100 vị trí được dùng để xem các thay đổi đã lỗi thời. Kết quả là không còn vị trí nào cho 200 ca có thể sửa.
+\subsection{E5. Tác động của thứ tự duyệt}
+Trong 150 ca rủi ro có 100 xung đột và 50 bản trùng. Với 100 lượt, ít nhất 50 ca rủi ro phải chờ. Bảng~\ref{queue} cho thấy ưu tiên xung đột đạt mức này nhưng dùng hết lượt trước khi sửa được dữ liệu.
 
-\tbl{E5. Số ca trung bình qua 10 lượt. Mỗi lượt duyệt 100 trong 500 ca. Hai cột rủi ro cùng tính trên 150 ca rủi ro ban đầu}{queue}{Yrrr}{
-Chính sách & Rủi ro đã duyệt & Rủi ro còn lại & Sửa đúng\\\midrule
-FIFO & 30,1 & 119,9 & 38,4\\
-\reportband Mức độ luật & 0,0 & 150,0 & 31,2\\
-Xung đột trước & 100,0 & 50,0 & 0,0\\}
+\trialtable{E5. Phân bổ 100 lượt duyệt trên 500 ca}{queue}{%
+\trialpart{Yrrr}{\panel{4}{Phần A. Ca rủi ro cao}}{\thd{Chỉ tiêu} & \thd{FIFO} & \thd{Mức độ luật} & \thd{Xung đột trước}}{%
+Rủi ro đã duyệt & 30,1 & 0,0 & 100,0\\
+Trong đó có xung đột & 21,0 & 0,0 & 100,0\\
+Rủi ro còn chờ & 119,9 & 150,0 & 50,0\\}
+\trialpart{Yrrr}{\panel{4}{Phần B. Kết quả sau duyệt}}{\thd{Chỉ tiêu} & \thd{FIFO} & \thd{Mức độ luật} & \thd{Xung đột trước}}{%
+Sửa đúng & 38,4 & 31,2 & 0,0\\
+Thay đổi sai & 0 & 0 & 0\\}}{Các số là trung bình của mười lượt thử. Nhóm rủi ro gồm 100 xung đột và 50 bản trùng.}
 
-Với FIFO, số ca rủi ro được chọn dao động từ 24 đến 36 qua mười lần xáo thứ tự. Nếu chọn đều 100 vị trí trong 500 ca có 150 ca rủi ro, kỳ vọng số ca rủi ro là $100\times150/500=30$. Trung bình quan sát 30,1 phù hợp với cách sinh thứ tự ngẫu nhiên. Mức độ của luật không đưa ca rủi ro nào vào 100 vị trí đầu trên bộ này. Cách định nghĩa rủi ro dựa trên xung đột và bản trùng khác với cách phân mức trong danh mục luật.
+So với ưu tiên theo mức độ luật, ưu tiên xung đột giảm 100 ca rủi ro còn chờ nhưng giảm trung bình 31,2 ca sửa đúng. FIFO sửa được nhiều nhất trong ba cấu hình. Cả ba dùng chung cơ chế kiểm tra trước khi ghi, nên số ca xung đột đã xem chưa cho biết số lần ghi sai đã tránh được.
 
-Bảng~\ref{queue} cho thấy chính sách ưu tiên xung đột giúp duyệt đủ 100 ca có nguy cơ ghi đè nhưng không còn lượt để sửa dữ liệu. FIFO sửa đúng trung bình 38,4 ca và còn 119,9 ca rủi ro chưa được duyệt. Số ca rủi ro đã duyệt không cho biết số lần ghi sai đã tránh được vì bộ thực thi vẫn kiểm tra xung đột ở cả ba nhánh.
+\subsection{E6. Độ bao phủ của dữ liệu phát hành}
+Ở ngân sách 500 lượt mỗi lô, B2 và B3 có cùng mã băm đầu ra trong cả 30 cặp chạy. Bảng~\ref{release} cho thấy hai bên phát hành đủ dữ liệu sạch ở mức 0\% lỗi và cùng giữ lại 92,73\% số dòng sạch ở mức 1\% lỗi. B2 chưa đạt mục tiêu tăng 3 điểm phần trăm so với B3.
 
-\subsubsection{E6. Độ bao phủ của dữ liệu phát hành}
-Bảng~\ref{release} trình bày chính sách duyệt có giới hạn. Ở mức sạch, cả ba nhánh đều phát hành đủ một triệu dòng qua mười hạt giống. Ở mức 1\%, B0 giữ nhiều dòng sạch hơn B1 và B2 nhưng cho qua 8.000 dòng lỗi. B1 và B2 không để lọt dòng lỗi nào thuộc năm nhóm đã gắn nhãn. Hai nhánh cũng loại 72.000 dòng sạch.
+\trialtable{E6. Phát hành theo mức lỗi và ngân sách duyệt}{release}{%
+\trialpart{Yrrrr}{\panel{5}{Phần A. Kết quả chung của B2 và B3 ở 500 lượt/lô}}{\thd{Lỗi} & \thd{Dòng sạch} & \thd{Giữ lại} & \thd{Bao phủ (\%)} & \thd{Lô đạt}}{%
+0\% & 1.000.000 & 1.000.000 & 100,00 & 60/60\\
+1\% & 990.000 & 918.000 & 92,73 & 60/60\\
+5\% & 950.000 & 0 & 0,00 & 0/60\\}
+\trialpart{Yrrrr}{\panel{5}{Phần B. Độ bao phủ (\%) ở mức 1\% lỗi}}{\thd{Lượt/lô} & \thd{Đã dùng} & \thd{B3 riêng} & \thd{B2 riêng} & \thd{Chung}}{%
+0 & 0 & 90,91 & 90,91 & 90,91\\
+100 & 600 & \textbf{90,91} & \textbf{92,73} & 90,91\\
+250 & 1.048 & 92,73 & 92,73 & 92,73\\
+500 & 1.048 & 92,73 & 92,73 & 92,73\\
+Không giới hạn & 1.048 & 92,73 & 92,73 & 92,73\\}
+\trialpart{Yrr}{\panel{3}{Phần C. Duyệt và phát hành ở mức 5\% lỗi, 60 lô}}{\thd{Chỉ tiêu} & \thd{B3} & \thd{B2}}{%
+Lượt duyệt đã dùng & 30.000 & 30.000\\
+Bản trùng đã loại & 0 & 10.000\\
+Lô bị chặn & 60 & 60\\}}{B3 dùng dbt, B2 dùng luật của MedHarmoniQ. Ở phần B, số lượt đã dùng tính trên sáu lô mỗi hạt giống. Cột chung áp dụng thứ tự ưu tiên của B3 cho cả hai nhánh.}
 
-\wide{Tổng hợp phát hành mô phỏng E6 với tối đa 492 phát hiện được xem mỗi lô. Mỗi hàng tổng hợp 60 lô. Độ bao phủ bằng số dòng sạch giữ lại chia cho số dòng sạch ban đầu}{release}{lYrrrrr}{
-Mức lỗi & Nhánh & Dòng sạch ban đầu & Dòng sạch giữ lại & Dòng lỗi lọt qua & Bao phủ (\%) & Lô đạt\\\midrule
-0\% & B0 & 1.000.000 & 1.000.000 & 0 & 100,00 & 60\\
-\reportband 0\% & B1 & 1.000.000 & 1.000.000 & 0 & 100,00 & 60\\
-0\% & B2 & 1.000.000 & 1.000.000 & 0 & 100,00 & 60\\
-\reportband 1\% & B0 & 990.000 & 972.000 & 8.000 & 98,18 & 60\\
-1\% & B1 & 990.000 & 918.000 & 0 & 92,73 & 60\\
-\reportband 1\% & B2 & 990.000 & 918.000 & 0 & 92,73 & 60\\
-5\% & B0 & 950.000 & 860.000 & 40.000 & 90,53 & 60\\
-\reportband 5\% & B1 & 950.000 & 0 & 0 & 0,00 & 0\\
-5\% & B2 & 950.000 & 0 & 0 & 0,00 & 0\\}
+Hai nhánh đều không phát hành dòng lỗi. Ở mức 1\%, mỗi bộ có 1.000 hồ sơ mang lỗi. Sau khi loại 200 bản trùng, 800 hồ sơ còn lỗi bị giữ lại, kéo theo $800\times9=7.200$ dòng sạch. Tỷ lệ hồ sơ đủ điều kiện là $9.200/10.000=92\%$. Độ bao phủ dòng sạch là $91.800/99.000=92,73\%$.
 
-Có thể giải thích chính xác 72.000 dòng sạch bị mất bằng cấu trúc bộ sinh. Trong một lượt, 1.000 lỗi thuộc 1.000 hồ sơ khác nhau. Sau khi xác nhận 200 bản trùng, 800 hồ sơ còn lỗi chưa xử lý. Mỗi hồ sơ có chín dòng sạch đi kèm dòng lỗi. Phần mất mát là $800\times9=7.200$ dòng sạch mỗi lượt. Mười lượt tạo tổng 72.000 dòng. Trong trường hợp này, chi phí về độ bao phủ phát sinh ở quy tắc chặn theo hồ sơ.
+Khi chỉ có 100 lượt mỗi lô, B2 xử lý đủ 200 bản trùng trong khi B3 dùng hết lượt trước khi xét bản trùng. Độ bao phủ của B2 cao hơn 1,82 điểm phần trăm. B2 phát hành thêm $200\times9=1.800$ dòng sạch. Khi cả hai cùng dùng thứ tự của B3, độ bao phủ đều bằng 90,91\%. Lợi ích quan sát được đến từ thứ tự duyệt.
 
-\begin{figure*}[!t]\centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\small,
-box/.style={draw=darkblue,rounded corners,fill=tableheader!50,text width=3.15cm,align=center,minimum height=1cm},
-link/.style={-Stealth,thick,darkblue}]
-\node[box] (a) at (0,0) {100.000 dòng\\10.000 hồ sơ};
-\node[box] (b) at (4.25,.94) {99.000 dòng sạch};
-\node[box,fill=rust!12] (c) at (4.25,-.94) {1.000 dòng lỗi};
-\node[box,fill=teal!10] (d) at (8.5,1.52) {91.800 dòng sạch\\đủ điều kiện};
-\node[box,fill=rust!10] (e) at (8.5,.04) {7.200 dòng sạch\\bị giữ theo hồ sơ};
-\node[box,fill=rust!10] (f) at (8.5,-1.49) {200 bản trùng bị bỏ\\800 lỗi còn lại};
-\node[box,fill=teal!15] (g) at (12.75,1.52) {Gold mô phỏng\\91.800 dòng};
-\node[box] (h) at (12.75,-.68) {9.200 hồ sơ đạt\\92\% vượt ngưỡng};
-\foreach \i/\j in {a/b,a/c,b/d,b/e,c/f,d/g,f/h,h/g}\draw[link] (\i)--(\j);
-\end{tikzpicture}
-\caption{Phân rã một lượt E6 ở mức 1\% lỗi với B2. Tỷ lệ hồ sơ đủ điều kiện là 92\%, còn độ bao phủ dòng sạch là $91.800/99.000=92,73\%$.}\label{flowgold}
-\end{figure*}
-
-Hình~\ref{flowgold} phân biệt hai tỷ lệ. Sau khi loại bản trùng, một hồ sơ đủ điều kiện đóng góp chín dòng sạch. Nếu hồ sơ còn lỗi chặn phát hành, cả chín dòng sạch đi kèm cũng bị giữ lại. Tỷ lệ hồ sơ đủ điều kiện là $9.200/10.000=92\%$. Độ bao phủ dòng sạch là $91.800/99.000=92,73\%$.
+Trong các mức thử ở Bảng~\ref{release}, để đạt 92,73\%, B2 dùng 600 lượt và B3 dùng 1.048 lượt. Chênh lệch là 448 lượt, tương ứng 42,75\% số lượt của B3. Đây là so sánh bổ sung tại mức bao phủ quan sát được. Cả hai đều chưa đạt mục tiêu 99\%, kể cả khi bỏ giới hạn.
 
 \subsubsection{Vì sao tăng số lượt duyệt vẫn không đủ để phát hành lô có 5\% dòng lỗi?}
 Với 5.000 lỗi phân cho 5.000 hồ sơ khác nhau trong một lượt, ngay cả khi xử lý đủ 1.000 bản trùng, 4.000 hồ sơ vẫn có lỗi chặn. Tỷ lệ hồ sơ đủ điều kiện tối đa là 60\%. Bộ sinh phân tầng theo lô nên tình trạng này xảy ra ở cả sáu lô. Vì tỷ lệ này thấp hơn ngưỡng phát hành 90\%, cả hai nhánh kiểm tra đủ năm nhóm lỗi đều không đưa dòng nào vào sổ bộ.
 
-\tbl{E6. Số bản trùng đã loại trong tổng số 10.000 bản trùng ở 60 lô có 5\% dòng lỗi}{dups}{Yrr}{
-Chính sách & B1 & B2\\\midrule
-Có giới hạn, thứ tự từng nhánh & 0 & 10.000\\
-\reportband Thứ tự chung của B1 & 0 & 0\\
-Theo mã dòng & 5.925 & 5.925\\
-\reportband Không giới hạn & 10.000 & 10.000\\}
-
-Bảng~\ref{dups} cho thấy thứ tự B2 đã đưa toàn bộ bản trùng vào phạm vi được xem ngay cả với giới hạn 492 phát hiện mỗi lô. Ở B1, thứ tự mặc định đặt bản trùng cuối nên không có bản trùng nào được loại trong cùng ngân sách. Thay đổi lớn ở bước trung gian này không tạo ra chênh lệch số lô đạt.
-
-Với chính sách giới hạn, hai nhánh đều ghi nhận 30.000 lượt mô phỏng tại mức 5\%. Số này gồm $492\times60$ lượt xem phát hiện và $8\times60$ lượt cố định gắn với ánh xạ. Khi bỏ giới hạn, con số tăng lên 50.480. Các lượt tăng thêm không cấp thêm bằng chứng cho bốn loại lỗi còn lại. Để khôi phục thêm hồ sơ trong tình huống này, cần đối chiếu nguồn cho những nhóm đó.
-
-\subsubsection{E8. Nhận diện phiên bản gây sự cố}
-Ở mỗi quy mô lịch sử, mỗi nhánh nhận 70 trường hợp có sự cố và 70 trường hợp không có sự cố. Cả hai nhánh đều phát hiện đủ 70 sự cố và không phát cảnh báo sai. Độ trễ trung bình từ thời điểm quan sát đến lúc phát hiện nằm trong khoảng 7,40--7,44 giây. Cửa sổ lấy mẫu 15 giây và vị trí xuất hiện của sự kiện trong cửa sổ chi phối đại lượng này.
-
-\wide{E8. Số ca chẩn đoán đúng và thời gian trung bình. Độ trễ phát hiện tính bằng giây, thời gian chẩn đoán tính bằng microgiây. Hai cột cuối chỉ xét các ca cả hai nhánh cùng đúng, với số ca bằng cột M0 đúng}{diagnosis}{Yrrrrrrr}{
- & \multicolumn{3}{c}{Số ca} & \multicolumn{2}{c}{Tất cả sự cố} & \multicolumn{2}{c}{Cùng đúng ($\mu$s)}\\
-\reporttablehead Số khối & Sự cố & M0 đúng & M1 đúng & Phát hiện (s) & Chẩn đoán M1 ($\mu$s) & M0 & M1\\\midrule
-4 & 70 & 41 & 70 & 7,403 & 1,301 & 0,296 & 1,245\\
-\reportband 40 & 70 & 31 & 70 & 7,410 & 4,257 & 0,232 & 3,026\\
-400 & 70 & 37 & 70 & 7,437 & 25,699 & 0,334 & 25,922\\\midrule
-Gộp ba quy mô & 210 & 109 & 210 & 7,417 & 10,419 & 0,291 & 10,128\\}
-
-Trong Bảng~\ref{diagnosis}, M1 xác định đúng cả 210 phiên bản. M0 đúng 109 lần và chọn nhầm phiên bản mới hơn trong 101 lần còn lại. Nhật ký chỉ ghi thời gian chẩn đoán đúng, nên không thể tính trung bình của M0 trên cả 210 sự cố. Trên 109 ca chung, M0 mất trung bình 0,291~$\mu$s và M1 mất 10,128~$\mu$s mỗi ca.
-
-\subsubsection{Khoanh vùng kết quả cần kiểm tra lại}
-Trên từng quy mô, M0 xác định đúng 57 nút, báo thừa 13 và bỏ sót 192. Tính theo nút, độ chính xác là $57/70=81,43\%$, độ bao phủ là $57/249=22,89\%$. M1 tìm đủ 249 nút mà không đưa thêm nút ngoài đáp án. Các số đếm bằng nhau giữa ba quy mô vì đồ thị dùng để chấm phạm vi được sinh theo hạt giống và loại sự cố, còn quy mô thay đổi phần lịch sử dùng để chẩn đoán.
-
-\subsection{So sánh với các phương pháp và công cụ hiện có}
-\subsubsection{COMA và bộ đối sánh chuyên biệt}
-COMA~\cite{coma} trong Valentine~\cite{valimpl} cung cấp một mốc so sánh công khai cho đối sánh lược đồ. Khi so với phương án dùng hồ sơ cột, lợi thế của quy tắc trong bộ dữ liệu này tập trung ở việc có thể dùng tín hiệu ngoài tên. Kết quả trên khuôn che tên cho thấy giới hạn đặc biệt rõ của cấu hình COMA chỉ đọc lược đồ. Nghiên cứu chưa so sánh với các cấu hình khác của COMA có dùng dữ liệu mẫu.
-
-\subsubsection{Hai điều kiện của Data Quality Dashboard}
-Trong 80 cấu hình kiểm tra, số vi phạm do hai mẫu SQL của DQD~\cite{dqd} trả về và số vi phạm do hai luật dự án tìm thấy cùng khớp số lỗi đã chèn. Mỗi điều kiện có tổng cộng $10\times(0+1+10+50)=610$ lỗi qua 40 cấu hình. Số đếm bằng nhau cho thấy hai cách thực hiện nhất quán trên những điều kiện này.
-
-\tbl{E3. Tổng số vi phạm và số cấu hình vượt ngưỡng mặc định của DQD trên 40 cấu hình cho mỗi điều kiện}{dqdresults}{Yrrr}{
-Điều kiện & DQD & Dự án & Vượt ngưỡng\\\midrule
-Khóa hồ sơ & 610 & 610 & 30/40\\
-\reportband Thứ tự ngày & 610 & 610 & 10/40\\}
-
-Mẫu kiểm khóa hồ sơ có ngưỡng 0\%, do đó ba mức lỗi dương đều vượt. Với ngày đảo, ngưỡng là 1\%. Mười lỗi trên 1.000 dòng vừa bằng ngưỡng nên chưa vượt. Chỉ mức 50 lỗi vượt ngưỡng này. Bảng~\ref{dqdresults} cho thấy phát hiện vi phạm và quyết định đánh dấu một phép kiểm không đạt là hai thao tác khác nhau. Không dùng số lần vượt ngưỡng thay cho số dòng lỗi.
-
-\subsubsection{Chi phí của quy trình đầy đủ so với SQL}
-SQL cấu hình trước phù hợp khi lược đồ đã được xác nhận và các điều kiện cần kiểm tra có thể viết cố định. B1 đạt thông lượng cao hơn và sử dụng ít bộ nhớ tiến trình hơn trên tải E7. B2 cung cấp kết quả theo từng lần kiểm định và đề xuất có thể đối chiếu trước khi sửa. Lợi ích này cần được cân nhắc cùng phần thời gian tăng thêm. Chưa có phép đo quy đổi chi phí xử lý đó thành số giờ nhân công tiết kiệm được.
-
-\subsection{Thảo luận theo câu hỏi nghiên cứu}
-\subsubsection{RQ1. Điểm đối sánh cột và rủi ro mất dữ liệu}
-Macro-F1 trung bình 92,41\% của bộ quy tắc cho biết mức độ đúng trên tập vai trò đã chấm. Trường hợp bí danh cho thấy chỉ một cột sai có thể làm mất 300 kết quả. Khi quyết định cho phép nạp một lược đồ, cần kiểm riêng các vai trò mà việc bỏ sót làm mất toàn bộ một loại sự kiện.
-
-\subsubsection{RQ2. Bước nào quyết định lượng dữ liệu dùng được?}
-Ba kết quả có vẻ khác nhau cùng xuất phát từ việc thay đổi đơn vị đánh giá. D2 phát hiện toàn bộ lỗi được gắn nhãn trong E3. R2 sửa đúng 200 ca có căn cứ mỗi lượt E4. Trong E6, cả hai bộ kiểm tra đủ năm nhóm lại không phát hành được lô nào ở mức lỗi 5\%. Tập E4 và E6 khác nhau về khả năng lấy bằng chứng. E6 chỉ cho phép giải quyết bản trùng đã xác nhận. Không thể lấy tỷ lệ khôi phục E4 áp cho toàn bộ phát hiện trong E6.
-
-Khi độ bao phủ thấp, cần xác định trong số những hồ sơ bị giữ lại có bao nhiêu hồ sơ đang chờ xác nhận và bao nhiêu hồ sơ thiếu dữ liệu nguồn. Tăng ngân sách duyệt chỉ tác động trực tiếp tới nhóm đầu. Đối với nhóm sau, hành động phù hợp có thể là đề nghị cơ sở gửi lại trường bị thiếu hoặc xác nhận đơn vị.
-
-\subsubsection{RQ3. Chi phí khi tăng quy mô}
-Trên cấu hình cố định và tỷ lệ phát sinh 23 bản ghi đích cho 100 dòng nguồn, hệ thống hoàn thành cả năm lượt đo 10 triệu dòng. Hệ số tăng thời gian trung vị theo cặp ở bước cuối là 11,96. Giá trị này sát mốc 12 của thiết kế. Với chỉ năm cặp, một thay đổi trong phân bố thời gian có thể làm trung vị dịch chuyển. Nhóm xem đây là số đo của cấu hình hiện tại. Việc suy ra tải tối đa cần các mức đo lớn hơn và nhiều tỷ lệ sự kiện trên mỗi dòng.
-
-\subsubsection{RQ4. Lợi ích của thông tin phiên bản}
-M1 xác định đúng thêm 101 phiên bản. Trên 109 ca cả hai nhánh cùng đúng, M1 mất thêm trung bình 9,837~$\mu$s mỗi ca để truy vết. Hai nhánh dùng chung chu kỳ quan sát nên độ trễ phát hiện gần như bằng nhau.
-
-\subsection{Hạn chế và khả năng ứng dụng}
-\subsubsection{Tính đại diện của dữ liệu}
-Trong E6, bộ sinh phân tán lỗi trên các hồ sơ khác nhau. Nếu lỗi tập trung ở một số ít hồ sơ, cùng tỷ lệ dòng lỗi có thể khiến ít hồ sơ bị chặn hơn. Vì vậy, độ bao phủ quan sát được phụ thuộc vào cách phân bố lỗi.
-
-\subsubsection{Phạm vi của đối chứng}
-E4 cho phép so sánh trực tiếp R1 và R2 trên 100 ca chung. Trong E7, B1 và B2 khác nhau cả về cách nạp lẫn bộ kiểm tra, nên chênh lệch thời gian chỉ phản ánh chi phí của toàn quy trình.
-
-\subsubsection{Phạm vi áp dụng kết quả kiểm tra}
-Khi có số phép đo kỳ vọng như trong E2, nhóm có thể xác định lượng dữ liệu bị mất do bỏ qua cột. Với E4, việc so sánh giá trị ngay trước khi ghi giúp phát hiện đề xuất đã lỗi thời. Hai kết quả phụ thuộc lần lượt vào đáp án của bộ sinh và khả năng đọc lại trạng thái bản ghi.
-
-Nghiên cứu chưa có dữ liệu bệnh viện thực để xác định mức chấp nhận mất hồ sơ, tần suất cập nhật hay chi phí nghiệp vụ của từng loại sai lệch. Ngưỡng 90\% là tham số của phép thử. Việc chọn ngưỡng cho sổ bộ thực cần dựa trên mục đích sử dụng dữ liệu và quy trình phê duyệt của đơn vị quản lý.
+Khi Gold trống, độ bao phủ dòng sạch bằng 0. Tỷ lệ dòng sai trong Gold không xác định vì mẫu số bằng 0. Muốn đưa thêm hồ sơ vào sổ bộ, nhóm cần tìm bằng chứng để xử lý bốn nhóm lỗi còn lại.

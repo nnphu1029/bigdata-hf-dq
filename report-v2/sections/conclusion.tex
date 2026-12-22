@@ -1,20 +1,17 @@
-\FloatBarrier
-\newpage
 \section{Kết luận và hướng phát triển}\label{end}
 \subsection{Kết quả đạt được}
 Nhóm đã triển khai quy trình tiếp nhận theo lô, gán vai trò cột, tạo bốn bảng dữ liệu, kiểm định, lập đề xuất sửa và xét điều kiện đưa hồ sơ vào sổ bộ. Hai thứ tự tiếp nhận trong E1 đều tạo 32 hồ sơ người bệnh từ hai lô hợp lệ. Việc phát hành lại cùng mã lô không làm tăng số lần công bố. Các khóa liên kết sau khi hợp nhất giữ đúng lô nguồn trong 892 sự kiện của mỗi thứ tự.
 
 Kết quả về hài hòa cho thấy tên trường và mẫu giá trị cần được xem cùng nhau khi đối chiếu một nguồn mới. Trên 50 bảng thử, cấu hình dùng 100 dòng mẫu đạt Top-1 trung bình 93,70\%. Dù vậy, trường hợp đổi tên cột creatinin vẫn dẫn đến mất toàn bộ 300 kết quả cần có. Kiểm đếm số phép đo sau chuyển đổi là bước cần thiết ngay cả khi tỷ lệ cột được đối sánh đúng ở mức cao.
 
-Trong E3, D2 phát hiện đủ năm nhóm lỗi đã tạo. Trong E4, R1 và R2 đều sửa đúng 100 ca chung. R2 sửa thêm 100 ca về cặp cận và thời lượng, đồng thời chặn 100 thao tác có nguy cơ ghi đè. Người duyệt mô phỏng từ chối 100 đề xuất đổi ngày thiếu căn cứ.
+Ở E3, MedHarmoniQ (D1) phát hiện đủ năm nhóm lỗi đã tạo. Trong E4, SQL (R1) sửa đúng 100 ca thuộc hai nhóm đã cài đặt. Tác tử (R2) và OpenRefine (R3) đều sửa đúng 200 ca thuộc bốn nhóm. Bộ thực thi chung chặn 100 thao tác có nguy cơ ghi đè mỗi lượt. Ở E5, ưu tiên xung đột giảm số ca rủi ro còn chờ từ 150 xuống 50 nhưng dùng hết 100 lượt trước khi sửa được dữ liệu.
 
-Trong E6, khi 5\% dòng lỗi phân tán trên một nửa số hồ sơ, tỷ lệ hồ sơ đủ điều kiện sau khi loại hết bản trùng chỉ đạt 60\%. Duyệt thêm không giúp lô nào đạt ngưỡng 90\%.
+Ở E6 với 1\% lỗi và 100 lượt duyệt mỗi lô, MedHarmoniQ (B2) giữ 92,73\% dòng sạch và dbt (B3) giữ 90,91\%. Khi dùng cùng thứ tự duyệt, cả hai giữ 90,91\%. Ở mức 5\% lỗi, chỉ 60\% hồ sơ đủ điều kiện sau khi loại hết bản trùng. Không lô nào đạt ngưỡng 90\%.
 
-Với 10 triệu dòng nguồn, cả năm lượt đo MedHarmoniQ đều hoàn thành. Thời gian trung vị 275,65 giây và đỉnh bộ nhớ tiến trình trung vị 2.816,83 MiB là các mốc đối chiếu cho những lần cải tiến tiếp theo. Nhánh SQL cấu hình trước nhanh hơn trên cùng nguồn. Công đoạn tạo Silver chiếm nhiều thời gian nhất ở mức tải lớn nhất.
+Trong E7a, cả năm lượt đo toàn quy trình B2 ở 10 triệu dòng đều hoàn thành. Trung vị thời gian là 275,65 giây, so với 107,20 giây của SQL cấu hình trước (B1). Trong E7b, tổng thời gian của mười phần một triệu dòng là 89,35 giây cho B2 và 104,24 giây cho B3. E7b dùng ánh xạ có sẵn và chỉ có một lượt ở mỗi quy mô.
 
-Khi phát lại lịch sử xử lý, M1 xác định đúng phiên bản trong cả 210 trường hợp có sự cố ở ba quy mô. Chi phí chẩn đoán tăng theo độ dài lịch sử, còn thời gian chờ cảnh báo gần như không đổi. Dấu vết đầy đủ giúp xác định tập kết quả cần xem lại trong mô hình phụ thuộc đã thử.
+Ở E8, truy vết trong bộ nhớ (M1) và luật Prometheus kết hợp truy vấn PostgreSQL (M2) cùng xác định đúng phiên bản của 70 sự cố ở từng mức lịch sử. Cả hai tìm đúng 249 nút chịu ảnh hưởng. Thời gian chờ đến nhịp quan sát tiếp theo lớn hơn nhiều so với thời gian tìm phiên bản.
 
-\newpage
 \subsection{Đóng góp và giá trị thực tiễn}
 MedHarmoniQ cho phép người quản trị đối chiếu số sự kiện của từng nguồn trước và sau khi hợp nhất. Khi số phép đo giảm, người quản trị có thể lần lại từ bảng đích đến cột nguồn để xác định dữ liệu bị mất ở bước nhận diện cột hay bước quy đổi giá trị.
 
@@ -23,7 +20,6 @@ Với mỗi đề xuất hiệu chỉnh, người duyệt có thể xem căn c�
 \subsection{Hạn chế}
 \textit{Phạm vi nhận diện người bệnh.} Hệ thống phân biệt hồ sơ theo mã lô và mã người bệnh tại cơ sở gửi dữ liệu. Nếu một người bệnh xuất hiện trong nhiều lô, mỗi hồ sơ được tính riêng. Vì vậy, số hồ sơ sau hợp nhất có thể lớn hơn số hồ sơ bệnh thực tế.
 
-\newpage
 \textit{Khả năng áp dụng tại bệnh viện.} Nhóm dùng dữ liệu tổng hợp và mô phỏng việc duyệt hồ sơ. Số ca được duyệt và số lỗi được sửa chưa đủ để ước tính thời gian nhân viên y tế tiết kiệm được hoặc đánh giá lợi ích lâm sàng.
 
 \textit{Độ tin cậy của truy vết.} Kết quả chẩn đoán trong E8 dựa trên lịch sử ghi đầy đủ các phiên bản đầu vào. Nếu thiếu thông tin về một lần đọc, hệ thống có thể bỏ sót cả nguồn gây lỗi lẫn những kết quả phụ thuộc vào nguồn đó.
@@ -33,6 +29,6 @@ Từ trường hợp mất 300 phép đo ở E2, nhóm ưu tiên cải thiện v
 
 Với E4, nhóm cần mở rộng kiểm tra khả năng hoàn tác sau khi giao dịch đã kết thúc. Trong mỗi lượt thử, chương trình đưa dữ liệu về điểm lưu khi giao dịch vẫn còn mở.
 
-Với E7, nhóm ưu tiên giảm thời gian tạo Silver và đo lại trên ba quy mô với cùng số bản ghi đích.
+Với E7a, nhóm ưu tiên giảm thời gian tạo Silver và đo lại trên ba quy mô với cùng số bản ghi đích.
 
 Với E8, nhóm cần đánh giá khả năng truy vết khi lịch sử đọc phiên bản bị thiếu. Hai tiêu chí cần theo dõi là số sự cố xác định đúng nguồn và số kết quả bị bỏ sót khi khoanh vùng ảnh hưởng.

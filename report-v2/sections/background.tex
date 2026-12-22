@@ -9,11 +9,11 @@ Dòng trong tệp nguồn cũng khác với sự kiện trong sổ bộ. Một d
 Thay vì bảng tự chế khó mở rộng hay chuẩn trao đổi hồ sơ đơn lẻ (HL7/FHIR), nhóm chọn OMOP CDM 5.4~\cite{omop} chuyên biệt cho phân tích đa trung tâm. Mô hình định nghĩa các bảng theo miền nghiệp vụ với trường định danh, thời gian, mã khái niệm và giá trị nguồn. Bảng \code{person} liên kết với các bảng sự kiện; phép đo lưu song song giá trị số, đơn vị và chuỗi gốc để đối chiếu khi gặp nghi ngờ.
 
 \tbl{Bốn bảng đích và sai lệch có thể ảnh hưởng phép phân tích}{domains}{p{.39\columnwidth}Y}{
-Bảng & Hệ quả cần kiểm tra\\\midrule
+\thd{Bảng} & \thd{Hệ quả cần kiểm tra}\\\midrule
 \code{person} & Gộp nhầm các hồ sơ trùng mã cục bộ làm giảm số hồ sơ được ghi nhận.\\
-\reportband \code{condition_occurrence} & Hai sự kiện trùng khóa nghiệp vụ làm tăng số lượt ghi nhận.\\
+\code{condition_occurrence} & Hai sự kiện trùng khóa nghiệp vụ làm tăng số lượt ghi nhận.\\
 \code{measurement} & Hai giá trị khác đơn vị làm sai phân bố nếu gộp trực tiếp.\\
-\reportband \code{drug_exposure} & Ngày kết thúc trước ngày bắt đầu làm sai thời lượng dùng thuốc.\\}
+\code{drug_exposure} & Ngày kết thúc trước ngày bắt đầu làm sai thời lượng dùng thuốc.\\}
 Bảng~\ref{domains} nêu các quan hệ và giá trị cần bảo toàn khi đưa dữ liệu vào bốn bảng. Việc tổ chức đúng cấu trúc bảng chưa bảo đảm rằng từng mã cục bộ của bệnh viện đã được gắn với đúng khái niệm trong bộ từ vựng chuẩn.
 
 \subsubsection{Đối sánh theo tên và theo giá trị}
@@ -54,11 +54,11 @@ Mỗi lần cập nhật nguồn có thể tạo ra một phiên bản dữ li�
 Thời điểm quan sát đầu tiên phụ thuộc tần suất thu thập tín hiệu. Thời điểm nhận diện loại sự cố phụ thuộc điều kiện cảnh báo. Sau đó hệ thống mới tìm phiên bản liên quan và tập kết quả cần tính lại. Tăng độ chi tiết của nhật ký có thể giúp bước cuối chính xác hơn trong khi thời gian chờ tới kỳ quan sát vẫn giữ nguyên.
 
 \wide{Phạm vi và giới hạn của các cách tiếp cận đối với dữ liệu sổ bộ}{related}{p{.23\textwidth}YY}{
-Cách tiếp cận & Câu hỏi có thể trả lời & Giới hạn khi áp dụng vào sổ bộ\\\midrule
+\thd{Cách tiếp cận} & \thd{Câu hỏi có thể trả lời} & \thd{Giới hạn khi áp dụng vào sổ bộ}\\\midrule
 Mô hình chung OMOP~\cite{omop} & Một sự kiện cần những trường và liên kết nào? & Mã người bệnh tại nguồn có thể trùng giữa các nguồn.\\
-\reportband Đối sánh qua Valentine~\cite{val} & Hai cột nào tương ứng với nhau? & Một cặp đúng chưa bảo đảm giá trị sau quy đổi đúng.\\
+Đối sánh qua Valentine~\cite{val} & Hai cột nào tương ứng với nhau? & Một cặp đúng chưa bảo đảm giá trị sau quy đổi đúng.\\
 Kiểm định OMOP~\cite{dqd} & Bao nhiêu dòng vi phạm một điều kiện? & Số đếm chưa xác định các dòng có thể sửa.\\
-\reportband Xử lý theo lô với PostgreSQL~\cite{pg} & Chi phí tính chỉ số thay đổi ra sao theo lượng dữ liệu? & Dữ liệu sau sửa phải qua một lượt kiểm tra khác.\\
+Xử lý theo lô với PostgreSQL~\cite{pg} & Chi phí tính chỉ số thay đổi ra sao theo lượng dữ liệu? & Dữ liệu sau sửa phải qua một lượt kiểm tra khác.\\
 Truy vết phiên bản & Kết quả phụ thuộc vào dữ liệu nào? & Bản mới nhất có thể khác bản đã đọc.\\}
 
 \subsection{Khoảng trống cần kiểm chứng}

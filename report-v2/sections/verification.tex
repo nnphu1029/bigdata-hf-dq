@@ -4,11 +4,11 @@
 Bảng~\ref{catalog} phân loại 33 quy tắc kiểm định SQL~\cite{sql} theo miền dữ liệu và mức độ mặc định. Mỗi quy tắc được đếm một lần. Quy tắc phát hiện mã khái niệm âm áp dụng cho cả bốn bảng nên được xếp riêng. Số quy tắc trong danh mục khác với số nhóm lỗi được tạo để đánh giá. Chẳng hạn, E3 tập trung vào năm nhóm lỗi có nhãn.
 
 \tbl{Số quy tắc kiểm định theo miền dữ liệu và mức độ mặc định}{catalog}{Yrrrrr}{
-Miền & Lỗi & Cảnh báo & Cần duyệt & Thông tin & Tổng\\\midrule
+\thd{Miền} & \thd{Lỗi} & \thd{Cảnh báo} & \thd{Cần duyệt} & \thd{Thông tin} & \thd{Tổng}\\\midrule
 Hồ sơ & 1 & 2 & 0 & 0 & 3\\
-\reportband Chẩn đoán & 3 & 2 & 1 & 0 & 6\\
+Chẩn đoán & 3 & 2 & 1 & 0 & 6\\
 Phép đo & 4 & 5 & 2 & 1 & 12\\
-\reportband Dùng thuốc & 6 & 2 & 3 & 0 & 11\\
+Dùng thuốc & 6 & 2 & 3 & 0 & 11\\
 Liên miền & 1 & 0 & 0 & 0 & 1\\\midrule
 Tổng & 15 & 11 & 6 & 1 & 33\\}
 
@@ -18,12 +18,12 @@ Với hồ sơ người bệnh, các quy tắc đối chiếu năm sinh, tính h
 Trong E3, nhóm đối chiếu hai mẫu truy vấn của Data Quality Dashboard~\cite{dqd} với hai quy tắc tương ứng của MedHarmoniQ. Mỗi lượt có 1.000 bản ghi chẩn đoán với mã người bệnh và hai ngày đều có giá trị. Nhóm tạo lỗi liên kết bằng cách thay mã tham chiếu bằng mã không tồn tại và tạo lỗi thứ tự ngày bằng cách đặt ngày kết thúc sớm hơn ngày bắt đầu một ngày. Hai phép kiểm được chạy riêng.
 
 \tbl{Số lượt vượt ngưỡng mặc định trong 10 lượt ở mỗi mức lỗi. Tỷ lệ vi phạm tính trên 1.000 bản ghi mỗi lượt}{thresholds}{Yrrr}{
-Số lỗi & Tỷ lệ & Khóa hồ sơ & Thứ tự ngày\\\midrule
+\thd{Số lỗi} & \thd{Tỷ lệ} & \thd{Khóa hồ sơ} & \thd{Thứ tự ngày}\\\midrule
 0 & 0\% & 0/10 & 0/10\\
-\reportband 1 & 0,1\% & 10/10 & 0/10\\
+1 & 0,1\% & 10/10 & 0/10\\
 10 & 1\% & 10/10 & 0/10\\
-\reportband 50 & 5\% & 10/10 & 10/10\\\midrule
-Tổng số lượt & & 30/40 & 10/40\\}
+50 & 5\% & 10/10 & 10/10\\\midrule
+\multicolumn{2}{l}{\textbf{Tổng số lượt}} & 30/40 & 10/40\\}
 
 Bảng~\ref{thresholds} giải thích vì sao hai phép kiểm cùng ghi nhận $10\times(0+1+10+50)=610$ vi phạm nhưng có số lượt vượt ngưỡng khác nhau. Với khóa hồ sơ, một vi phạm đã vượt ngưỡng 0\%. Với thứ tự ngày, 10 vi phạm chỉ vừa bằng ngưỡng 1\%. Trong các mức đã thử, chỉ mức 50 vi phạm vượt ngưỡng này.
 
@@ -36,14 +36,17 @@ Nhóm đo riêng chi phí bổ sung lời giải thích cho đề xuất hiệu 
 
 Trong cả hai cấu hình, bộ quy tắc quyết định thao tác. Ở cấu hình thứ hai, Gemini 3.5 Flash-Lite~\cite{gemini} chỉ bổ sung lời giải thích. Bảng~\ref{explanation} ghi riêng trung vị của từng bước trên các lượt hoàn tất đầy đủ.
 
-\tbl{Thời gian trung vị tạo và lưu đề xuất, tính bằng giây. Quy mô là tổng số bản ghi của bốn bảng. Số lượt hoàn tất tính trên ba lượt thử mỗi cấu hình}{explanation}{Ylrrr}{
-Bản ghi & Cấu hình & Hoàn tất & Tạo (s) & Lưu (s)\\\midrule
-100.000 & Quy tắc & 3/3 & 0,044 & 0,064\\
-\reportband 100.000 & Kèm giải thích & 2/3 & 19,267 & 0,072\\
-1 triệu & Quy tắc & 3/3 & 0,491 & 0,421\\
-\reportband 1 triệu & Kèm giải thích & 3/3 & 25,938 & 0,435\\
-10 triệu & Quy tắc & 3/3 & 6,243 & 4,263\\
-\reportband 10 triệu & Kèm giải thích & 3/3 & 21,120 & 4,124\\}
+\tbl[Quy mô là tổng số bản ghi của bốn bảng. Số lượt hoàn tất tính trên ba lượt thử mỗi cấu hình.]{Thời gian trung vị tạo và lưu đề xuất}{explanation}{Yrrr}{
+\thd{Cấu hình} & \thd{Hoàn tất} & \thd{Tạo (s)} & \thd{Lưu (s)}\\
+\reportgroup{4}{Phần A. 100 nghìn bản ghi}
+Quy tắc & 3/3 & 0,044 & 0,064\\
+Kèm giải thích & 2/3 & 19,267 & 0,072\\
+\reportgroup{4}{Phần B. 1 triệu bản ghi}
+Quy tắc & 3/3 & 0,491 & 0,421\\
+Kèm giải thích & 3/3 & 25,938 & 0,435\\
+\reportgroup{4}{Phần C. 10 triệu bản ghi}
+Quy tắc & 3/3 & 6,243 & 4,263\\
+Kèm giải thích & 3/3 & 21,120 & 4,124\\}
 
 \subsection{Ảnh hưởng của việc bổ sung lời giải thích}
 Ở mức 100.000 bản ghi, một lượt thiếu lời giải thích cho một nhóm phát hiện. Hệ thống vẫn giữ đề xuất từ bộ quy tắc. Nhóm loại lượt này khi tính trung vị thời gian nhưng vẫn đối chiếu các thao tác đã tạo với đáp án.

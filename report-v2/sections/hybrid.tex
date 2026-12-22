@@ -2,27 +2,30 @@
 \subsection{Mục tiêu và phạm vi đánh giá}
 Khi một bảng chỉ có vài cột khó nhận diện, chuyển riêng các cột này sang mô hình thứ hai có thể giảm lượng văn bản mô hình phải sinh. Nhóm kiểm tra mức thay đổi về độ đúng, thời gian và số token đầu ra so với việc chỉ dùng tầng đầu hoặc gửi cả bảng sang tầng hai.
 
-Nhóm đánh giá khả năng đối sánh cột và chi phí chuyển đổi dữ liệu trong đợt thử nghiệm ngày 09/12/2026. Các cấu hình có gọi dịch vụ mô hình được phân tích riêng vì thời gian phản hồi của dịch vụ ảnh hưởng đến độ trễ.
+Nhóm đánh giá khả năng đối sánh cột và chi phí chuyển đổi dữ liệu. Các cấu hình có gọi dịch vụ mô hình được phân tích riêng vì thời gian phản hồi của dịch vụ ảnh hưởng đến độ trễ.
 
-\wide{Thử nghiệm bổ sung về ánh xạ. Mỗi hàng là trung bình sáu bảng. Top-1 khó chỉ tính trên ba bảng thử độ bền. Các tỷ lệ tính bằng phần trăm, ECE trên thang từ 0 đến 1. Độ trễ (ms) và số token đầu ra tính theo bảng. Chênh lệch được tính trước khi làm tròn. G là Gemini 3.5 Flash-Lite. Dấu cộng biểu thị chuyển cột có chọn lọc}{hyb:compare}{Yrrrrrrrr}{
-Cấu hình & Top-1 & Macro-F1 & Đúng đơn vị & Top-1 khó & ECE & Qua G & Độ trễ & Token ra\\\midrule
+\wide[Mỗi hàng là trung bình sáu bảng. Top-1 khó chỉ tính trên ba bảng thử độ bền. Các tỷ lệ tính bằng phần trăm, ECE trên thang từ 0 đến 1. Độ trễ (ms) và số token đầu ra tính theo bảng. Chênh lệch được tính trước khi làm tròn. G là Gemini 3.5 Flash-Lite. Dấu cộng biểu thị chuyển cột có chọn lọc.]{Đối sánh cột theo cấu hình tác tử}{hyb:compare}{Yrrrrrrrr}{
+\thd{Cấu hình} & \thd{Top-1} & \thd{Macro-F1} & \thd{Đúng đơn vị} & \thd{Top-1 khó} & \thd{ECE} & \thd{Qua G} & \thd{Độ trễ} & \thd{Token ra}\\
+\reportgroup{9}{Phần A. Xử lý ở tầng đầu}
 Quy tắc & 90,16 & 88,40 & 75,00 & 80,31 & 0,2689 & 0,00 & 1,7 & 0\\
-\reportband Liquid d1.2 & 92,94 & 92,36 & 68,75 & 85,87 & 0,0835 & 0,00 & 2.797,5 & 0\\
+Liquid d1.2 & 92,94 & 92,36 & 68,75 & 85,87 & 0,0835 & 0,00 & 2.797,5 & 0\\
 Liquid d1.3-ultra & 96,44 & 95,28 & 79,17 & 92,88 & 0,0495 & 0,00 & 2.427,6 & 0\\
-\reportband Quy tắc + G & 95,74 & 94,91 & 79,17 & 91,49 & 0,1701 & 60,12 & 3.393,2 & 1.198,3\\
+\reportgroup{9}{Phần B. Chuyển cột có chọn lọc sang Gemini}
+Quy tắc + G & 95,74 & 94,91 & 79,17 & 91,49 & 0,1701 & 60,12 & 3.393,2 & 1.198,3\\
 Liquid d1.2 + G & 95,71 & 95,14 & 79,17 & 91,43 & 0,0748 & 20,65 & 3.524,9 & 399,0\\
-\reportband Liquid d1.3-ultra + G & 97,83 & 97,22 & 85,42 & 95,65 & 0,0296 & 16,46 & 3.773,1 & 325,0\\
+Liquid d1.3-ultra + G & 97,83 & 97,22 & 85,42 & 95,65 & 0,0296 & 16,46 & 3.773,1 & 325,0\\
+\reportgroup{9}{Phần C. Chuyển toàn bộ bảng sang Gemini}
 G toàn bảng & 99,28 & 98,61 & 83,33 & 98,55 & 0,0222 & 100,00 & 4.258,3 & 1.720,8\\}
 
-\wide{Độ chính xác Top-1 và độ trễ theo từng khuôn nguồn. Mỗi cấu hình có một lượt đo trên mỗi khuôn. Cột cuối ghi số cột chuyển sang Gemini trên tổng số cột của cấu hình lai}{hyb:detail}{Yrrrrrrr}{
- & \multicolumn{2}{c}{Liquid d1.3-ultra} & \multicolumn{2}{c}{Liquid d1.3-ultra + Gemini} & \multicolumn{2}{c}{Gemini toàn bảng} & \\
-\reporttablehead Khuôn nguồn & Top-1 (\%) & Trễ (s) & Top-1 (\%) & Trễ (s) & Top-1 (\%) & Trễ (s) & Cột chuyển\\\midrule
+\wide[Mỗi cấu hình có một lượt đo trên mỗi khuôn. Cột cuối ghi số cột chuyển sang Gemini trên tổng số cột của cấu hình lai.]{Độ chính xác Top-1 và độ trễ theo từng khuôn nguồn}{hyb:detail}{Yrrrrrrr}{
+ & \multicolumn{2}{c}{\thd{Liquid d1.3-ultra}} & \multicolumn{2}{c}{\thd{Liquid d1.3-ultra + Gemini}} & \multicolumn{2}{c}{\thd{Gemini toàn bảng}} & \\
+\reporttablehead \thd{Khuôn nguồn} & \thd{Top-1 (\%)} & \thd{Trễ (s)} & \thd{Top-1 (\%)} & \thd{Trễ (s)} & \thd{Top-1 (\%)} & \thd{Trễ (s)} & \thd{Cột chuyển}\\\midrule
 Tiếng Việt & 100,00 & 1,510 & 100,00 & 1,703 & 100,00 & 4,919 & 0/24\\
-\reportband Đơn vị SI & 100,00 & 1,366 & 100,00 & 2,921 & 100,00 & 3,814 & 1/23\\
+Đơn vị SI & 100,00 & 1,366 & 100,00 & 2,921 & 100,00 & 3,814 & 1/23\\
 JSONL gọn & 100,00 & 1,508 & 100,00 & 3,486 & 100,00 & 3,838 & 3/23\\
-\reportband Viết tắt & 100,00 & 1,561 & 100,00 & 3,081 & 100,00 & 3,561 & 3/24\\
+Viết tắt & 100,00 & 1,561 & 100,00 & 3,081 & 100,00 & 3,561 & 3/24\\
 Che tên & 86,96 & 6,523 & 86,96 & 7,541 & 95,65 & 5,291 & 12/23\\
-\reportband Viết tắt có nhiễu & 91,67 & 2,098 & 100,00 & 3,907 & 100,00 & 4,128 & 4/24\\}
+Viết tắt có nhiễu & 91,67 & 2,098 & 100,00 & 3,907 & 100,00 & 4,128 & 4/24\\}
 
 \subsection{Cơ chế đối sánh cột và điều kiện chuyển tầng}
 Theo Hình~\ref{fig:harm}, tầng đầu lập hồ sơ từ tối đa 1.000 dòng rồi xếp hạng vai trò của từng cột. Bộ giải gán thống nhất các lựa chọn trên toàn bảng và kiểm tra các cặp liên quan, chẳng hạn hai cận của một phép đo. Tầng đầu sử dụng quy tắc hoặc một trong hai mô hình Liquid d1.2~\cite{liquid12} và d1.3-ultra~\cite{liquid13}. Tầng thứ hai dùng Gemini 3.5 Flash-Lite~\cite{gemini}.
@@ -47,19 +50,22 @@ Tỷ lệ chuyển trung bình theo sáu bảng là 16,46\%. Nếu gộp các c�
 Phép đo riêng sử dụng khuôn bệnh viện tiếng Việt với Liquid d1.3-ultra và Gemini. Cả ba mức tải đều chuyển một cột trong 24 cột và đạt Top-1 bằng 100\%. Bảng~\ref{hyb:scale} tách thời gian sao chép vào Bronze khỏi thời gian sinh dữ liệu. Thời gian SQL là thời gian thực hiện chuyển đổi, còn biên dịch truy vấn mất từ 0,069 đến 0,099 mili giây.
 
 \tbl{Ba lượt chuyển đổi theo số dòng nguồn. Thời gian tính bằng giây, số token tính cho cả lượt}{hyb:scale}{Yrrr}{
-Đại lượng & 10 nghìn & 100 nghìn & 1 triệu\\\midrule
+\thd{Đại lượng} & \thd{10 nghìn} & \thd{100 nghìn} & \thd{1 triệu}\\
+\reportgroup{4}{Phần A. Số bản ghi đích}
 Hồ sơ người bệnh & 3.334 & 33.334 & 333.334\\
-\reportband Chẩn đoán & 10.000 & 100.000 & 1.000.000\\
+Chẩn đoán & 10.000 & 100.000 & 1.000.000\\
 Phép đo & 80.000 & 800.000 & 8.000.000\\
-\reportband Bản ghi dùng thuốc & 7.089 & 70.298 & 700.840\\
+Bản ghi dùng thuốc & 7.089 & 70.298 & 700.840\\
 Tổng số bản ghi đích & 100.423 & 1.003.632 & 10.034.174\\
-\reportband Nạp Bronze & 0,066 & 0,612 & 6,374\\
+\reportgroup{4}{Phần B. Thời gian (giây) và thông lượng}
+Nạp Bronze & 0,066 & 0,612 & 6,374\\
 Lập hồ sơ & 0,103 & 0,103 & 0,142\\
-\reportband Tác tử lai & 2,627 & 2,892 & 2,759\\
-Token vào & 19.612 & 19.623 & 19.627\\
-\reportband Token ra & 116 & 90 & 104\\
+Tác tử lai & 2,627 & 2,892 & 2,759\\
 Chuyển đổi SQL & 0,905 & 9,092 & 142,175\\
-\reportband Bản ghi đích/giây & 110.989 & 110.390 & 70.576\\}
+Bản ghi đích/giây & 110.989 & 110.390 & 70.576\\
+\reportgroup{4}{Phần C. Số token mỗi lượt}
+Token vào & 19.612 & 19.623 & 19.627\\
+Token ra & 116 & 90 & 104\\}
 
 Thông lượng được tính bằng tổng số bản ghi đích chia cho thời gian chuyển đổi SQL trước khi làm tròn. Khi đầu vào tăng từ 100 nghìn lên một triệu dòng, thông lượng giảm từ 110.390 xuống 70.576 bản ghi đích mỗi giây. Bộ đếm đỉnh bộ nhớ tiến trình ghi 314,5 MiB ở cả ba mốc. Đây là giá trị cực đại của tiến trình điều phối, không đại diện cho tổng bộ nhớ của cơ sở dữ liệu và dịch vụ mô hình.
 

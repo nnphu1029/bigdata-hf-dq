@@ -5,69 +5,77 @@ Nhóm tổ chức tám kịch bản, ký hiệu từ E1 đến E8, theo đơn v�
 
 Chương trình gọi trực tiếp các hàm xử lý theo từng kịch bản. Các quyết định duyệt được mô phỏng theo quy tắc định trước. Số ca được duyệt không phản ánh thời gian làm việc hay mức độ nhất trí giữa những người duyệt thực tế.
 
-Bảng~\ref{matrix} chỉ ra những biến được giữ cố định. Chẳng hạn, E3 cấp dữ liệu Silver trực tiếp nên một lỗi bị bỏ qua trong E3 có thể đối chiếu với câu truy vấn kiểm định. E6 dùng ánh xạ đã xác nhận. Vì thế độ bao phủ Gold của E6 không bao gồm tác động của sai sót ánh xạ tự động trong E2.
+Nhóm trình bày riêng hai đợt đo. E7a đo toàn quy trình trên Docker với dữ liệu tải thưa. Đợt đối chứng gồm E1--E6, E8 và phép đo E7b trên dữ liệu đã xác nhận ánh xạ. B1 là SQL cấu hình trước, B2 là MedHarmoniQ và B3 là dbt. Trong E7a, B2 thực hiện cả bước hài hòa. Trong E6 và E7b, B2 nhận cùng ánh xạ với B3. Các số liệu thời gian chỉ được ghép cặp trong cùng đợt và cùng phạm vi xử lý.
 
-\wide{Câu hỏi nghiên cứu, điều kiện so sánh và đơn vị đối chiếu}{matrix}{p{.095\textwidth}p{.16\textwidth}YYY}{
-Kịch bản & Tác vụ & Điều kiện chung & Yếu tố thay đổi & Bằng chứng chính\\\midrule
-E1, RQ2 & Cô lập lô & Cùng nguồn có mã người bệnh trùng và một tệp chỉ có tiêu đề & Thứ tự nạp và yêu cầu phát hành lặp & Số hồ sơ, số lô đã phát hành và sự kiện sai liên kết\\
-\reportband E2, RQ1 & Đối sánh cột & Cùng lược đồ, dữ liệu và danh mục vai trò & Thông tin được dùng khi ghép & Top-1, Macro-F1~\cite{fscore} theo bảng và số giá trị sau quy đổi\\
-E3, RQ2 & Phát hiện & Cùng bảng Silver và cùng nhãn lỗi & Phạm vi luật, mật độ và kiểu lỗi & Khóa đúng, thừa và thiếu theo từng họ lỗi\\
-\reportband E4, RQ2 & Hiệu chỉnh & Cùng trạng thái đầu và thay đổi xen giữa & Giữ nguyên, SQL hoặc bộ sửa & Giá trị sau ghi, bản trùng còn lại và xung đột bị chặn\\
-E5, RQ2 & Duyệt có giới hạn & Cùng 500 ca, cùng 100 lượt & Thứ tự lựa chọn & Ca rủi ro chưa duyệt và ca khôi phục đúng\\
-\reportband E6, RQ2 & Xét phát hành & Cùng sáu lô và ngưỡng 90\% & Bộ luật, thứ tự và số lượt duyệt & Dòng sạch còn lại, dòng lỗi lọt qua, lô bị chặn\\
-E7, RQ3 & Tăng tải & Cùng bộ sinh, hạt giống, khối nạp và giới hạn tài nguyên & Quy mô và quy trình thực thi & Giây, dòng mỗi giây, MiB, số hàng Silver và Gold\\
-\reportband E8, RQ4 & Chẩn đoán & Cùng dấu vết, nhịp quan sát và điều kiện cảnh báo & Lấy phiên bản mới nhất hoặc truy vết lần đọc & Phiên bản đúng, độ trễ, tập chịu ảnh hưởng\\}
-Bảng~\ref{arms} giải thích các ký hiệu theo từng kịch bản. E6 và E7 dùng lại một số ký hiệu nhưng khác phạm vi so sánh. E6 xét phát hành trên dữ liệu đã chuẩn hóa. E7 đánh giá toàn bộ quy trình từ dữ liệu nguồn đến Gold.
+Bảng~\ref{matrix} chỉ ra những biến được giữ cố định. Chẳng hạn, phép kiểm theo luật ở E3 nhận dữ liệu Silver trực tiếp nên một lỗi bị bỏ qua trong E3 có thể đối chiếu với câu truy vấn kiểm định. E6 dùng ánh xạ đã xác nhận. Vì thế độ bao phủ Gold của E6 không bao gồm tác động của sai sót ánh xạ tự động trong E2.
 
-\wide{Ký hiệu và phương pháp đối chứng trong các kịch bản thực nghiệm}{arms}{p{.15\textwidth}YY}{
-Kịch bản & Phương án đối chứng & Phương án so sánh\\\midrule
-\reportband E1. Cô lập lô & \textbf{ABC} nạp các tệp theo thứ tự A, B, C. & \textbf{CBA} đảo thứ tự nạp thành C, B, A. Cả hai lượt đều lặp yêu cầu phát hành lô A.\\
-E2. Đối sánh cột & COMA chỉ dùng lược đồ. & Bộ quy tắc dùng tên cột và hồ sơ lập từ 100 dòng mẫu.\\
-\reportband E3. Phát hiện lỗi & \textbf{D0} chỉ kiểm tra liên kết giữa chẩn đoán và hồ sơ người bệnh. & \textbf{D2} dùng bộ kiểm định của MedHarmoniQ cho cả năm nhóm lỗi.\\
-E4. Hiệu chỉnh & \textbf{R0} giữ nguyên dữ liệu. \textbf{R1} dùng SQL để khôi phục giá trị số và loại bản trùng. & \textbf{R2} dùng tác tử hiệu chỉnh của MedHarmoniQ, có thể sửa thêm cặp cận bị đảo và thời lượng.\\
-\reportband E5. Thứ tự duyệt & \textbf{FIFO} duyệt theo thứ tự tiếp nhận. & Hai chính sách còn lại ưu tiên theo mức độ của luật hoặc ưu tiên xung đột.\\
-E6. Xét phát hành & \textbf{B0} chỉ kiểm tra liên kết hồ sơ. \textbf{B1} dùng năm truy vấn SQL viết riêng. & \textbf{B2} dùng năm luật của MedHarmoniQ và đề xuất của bộ sửa để chọn bản trùng cần loại.\\
-\reportband E7. Tăng tải & \textbf{B1} dùng quy trình SQL với ánh xạ được cấu hình trước. & \textbf{B2} chạy quy trình MedHarmoniQ từ lập hồ sơ cột, chuẩn hóa, kiểm định và hiệu chỉnh đến xét phát hành.\\
-E8. Truy vết & \textbf{M0} chọn phiên bản mới nhất của công đoạn có cảnh báo. & \textbf{M1} lần ngược lịch sử để tìm phiên bản đầu vào mà công việc đã đọc.\\}
+\wide{Thiết kế E1--E8. Đầu vào, đối chứng và chỉ tiêu đánh giá theo câu hỏi nghiên cứu}{matrix}{p{.10\textwidth}p{.22\textwidth}YY}{
+\textbf{Kịch bản} & \textbf{Đầu vào} & \textbf{Phương án đối chiếu} & \textbf{Đơn vị và chỉ tiêu chính}\\
+\reportgroup{4}{Phần A. Tiếp nhận, hài hòa và kiểm tra dữ liệu}
+\textbf{E1}, \textbf{RQ2} & Hai tệp hợp lệ trùng mã cục bộ, một tệp chỉ có tiêu đề & Nạp ABC hoặc CBA, kiểm tra lại và lặp yêu cầu phát hành A & Số lô, số hồ sơ và số sự kiện liên kết sai lô\\
+\textbf{E2}, \textbf{RQ1} & Năm khuôn và sáu biến thể creatinin & COMA chỉ đọc lược đồ, quy tắc đọc thêm 100 dòng. Chuyển đổi với ánh xạ tự động hoặc chuẩn & Top-1 và Macro-F1~\cite{fscore} theo bảng, số phép đo đúng sau quy đổi\\
+\textbf{E3}, \textbf{RQ2} & Bảng Silver, lô chẩn đoán và dãy phép đo riêng & \textbf{D0} kiểm tra khóa, MedHarmoniQ (\textbf{D1}) kiểm tra năm nhóm. Hai mẫu SQL DQD và điểm chuẩn hóa SciPy đối chiếu từng tác vụ & Khóa dòng và luật, số vi phạm mỗi lô, số ngoại lệ phát hiện đúng và báo nhầm\\
+\reportgroup{4}{Phần B. Hiệu chỉnh, duyệt và phát hành}
+\textbf{E4}, \textbf{RQ2} & Cùng 500 ca mỗi hạt giống & \textbf{R0} giữ nguyên, \textbf{R1} dùng SQL, \textbf{R2} dùng tác tử, \textbf{R3} dùng OpenRefine & Số ca sửa đúng trên 200 ca cần sửa và thay đổi sai trên 300 ca cần bảo toàn\\
+\textbf{E5}, \textbf{RQ2} & 100 lượt trên 500 ca \textbf{E4} & Thứ tự đến, mức độ của luật hoặc xung đột trước & Số ca rủi ro còn chờ và số ca sửa đúng\\
+\textbf{E6}, \textbf{RQ2} & Sáu lô với ánh xạ chuẩn, ngưỡng 90\% hồ sơ & \textbf{B2} dùng MedHarmoniQ, \textbf{B3} dùng dbt. Phát lại hàng đợi với thứ tự riêng và thứ tự chung & Dòng sạch được giữ, dòng lỗi lọt qua, lô bị chặn và lượt duyệt\\
+\reportgroup{4}{Phần C. Hiệu năng và giám sát}
+\textbf{E7a}, \textbf{RQ3} & Tải thưa, 100 dòng mỗi hồ sơ & SQL cấu hình trước (\textbf{B1}) và MedHarmoniQ toàn quy trình (\textbf{B2}) & Thời gian, thông lượng, bộ nhớ, CPU và số dòng được phát hành\\
+\textbf{E7b}, \textbf{RQ3} & Dữ liệu \textbf{E6}, 10 dòng mỗi hồ sơ & dbt (\textbf{B3}) và MedHarmoniQ (\textbf{B2}) với cùng bộ nạp và ánh xạ & Thời gian xử lý từng phần và mã băm đầu ra\\
+\textbf{E8}, \textbf{RQ4} & 70 ca dương và 70 ca âm trên ba độ dài lịch sử & \textbf{M1} truy vết trong bộ nhớ, \textbf{M2} dùng luật Prometheus và truy vấn đệ quy PostgreSQL & Độ trễ theo nhịp, phiên bản đúng, thời gian chẩn đoán và $F_1$ của tập chịu ảnh hưởng\\}
+
+\tbl{Số lượt đo và cách ghép cặp}{arms}{lY}{
+\textbf{Mã} & \textbf{Lượt tính vào kết quả}\\\midrule
+E1 & Hai thứ tự nạp, mỗi thứ tự có một lần lặp yêu cầu.\\
+E2 & $5\times10=50$ cặp bảng và sáu cặp chuyển đổi.\\
+E3 & 40 bộ Silver, 80 cặp kiểm tra DQD và 10 cặp dãy đo.\\
+E4 & 10 bộ, mỗi bộ chạy bốn phương án.\\
+E5 & 10 thứ tự tiếp nhận, mỗi thứ tự chạy ba chính sách.\\
+E6 & 30 cặp ở ba mức lỗi. Phát lại riêng 10 bộ có 1\% lỗi với năm ngân sách và hai cách xếp hàng.\\
+E7a & 15 cặp đo sau sáu lượt làm nóng, năm cặp mỗi quy mô.\\
+E7b & Một cặp mỗi quy mô sau một cặp làm nóng. Mức 10 triệu dòng gồm mười phần độc lập.\\
+E8 & $140\times3=420$ cặp quan sát. Các mức lịch sử dùng lại cùng tình huống.\\}
 
 \subsection{Môi trường và cấu hình thực nghiệm}
 \subsubsection{Phân bổ tài nguyên}
-Docker Compose~\cite{compose} khởi tạo hai dịch vụ trong một mạng nội bộ. Worker tạo dữ liệu tổng hợp và gọi PostgreSQL~\cite{pg} qua tên dịch vụ. Docker~\cite{docker} áp dụng hạn mức CPU riêng cho từng container. Trong Bảng~\ref{env}, hạn mức 2 CPU tương ứng ngân sách 200.000 microgiây thời gian CPU trong mỗi chu kỳ 100.000 microgiây. Tổng hạn mức hai dịch vụ tương đương bốn CPU khi cả hai sử dụng hết phần được cấp. Đây là hạn mức lập lịch, không bảo đảm dành riêng bốn lõi vật lý.
+Ở đợt đo toàn quy trình, Docker Compose~\cite{compose} khởi tạo hai dịch vụ trên cùng mạng Docker. Worker tạo dữ liệu tổng hợp và gọi PostgreSQL~\cite{pg} qua tên dịch vụ. Docker~\cite{docker} áp dụng hạn mức CPU riêng cho từng container. Trong Bảng~\ref{env}, hạn mức 2 CPU tương ứng ngân sách 200.000 microgiây thời gian CPU trong mỗi chu kỳ 100.000 microgiây. Tổng hạn mức hai dịch vụ tương đương bốn CPU khi cả hai sử dụng hết phần được cấp. Đây là hạn mức lập lịch, không bảo đảm dành riêng bốn lõi vật lý.
 
-\tbl{Cấu hình xác nhận từ container và nhật ký phụ thuộc}{env}{p{.35\columnwidth}Y}{
-Thành phần & Cấu hình\\\midrule
+\tbl{Cấu hình Docker khi đo toàn quy trình E7a}{env}{p{.35\columnwidth}Y}{
+\textbf{Thành phần} & \textbf{Cấu hình}\\\midrule
 Worker & 2 CPU, 10 GiB RAM, Python 3.14.11~\cite{python}\\
-\reportband Cơ sở dữ liệu & PostgreSQL 16.16~\cite{pg}, 2 CPU, 2 GiB RAM\\
+Cơ sở dữ liệu & PostgreSQL 16.16~\cite{pg}, 2 CPU, 2 GiB RAM\\
 Thư viện dữ liệu & NumPy 2.5.5~\cite{numpy}, pandas 3.1.2~\cite{pandas}\\
-\reportband Đối sánh & Valentine 1.1.1~\cite{valimpl}, SciPy 1.18.1~\cite{scipy}\\
+Đối sánh & Valentine 1.1.1~\cite{valimpl}, SciPy 1.18.1~\cite{scipy}\\
 Theo dõi tiến trình & psutil 7.2.2~\cite{psutil}\\
-\reportband Luồng tính toán & Một luồng cho OpenMP~\cite{omp} và OpenBLAS~\cite{blas} theo biến môi trường\\
-Bộ đệm nạp E7 & 25.000 dòng mỗi khối\\
-\reportband Nhật ký WAL & \code{max_wal_size} bằng 256 MiB trong E7\\}
-Hai container có giới hạn bộ nhớ riêng, tổng cộng 12 GiB. Worker không thể chuyển phần bộ nhớ còn trống của mình cho PostgreSQL. Chương trình ghi các phiên bản gói trước và sau khi thay ảnh worker sau E6. Danh sách phiên bản trùng nhau. Ảnh thứ hai đọc thư viện từ thư mục gắn ở chế độ chỉ đọc. E8 được khởi động lại từ đầu trên ảnh này. Trước khi đo tải, nhóm giảm ngưỡng kích hoạt checkpoint theo dung lượng nhật ký từ 1 GiB xuống 256 MiB. Tham số này có thể làm thay đổi tần suất ghi đĩa.
+Luồng tính toán & Một luồng cho OpenMP~\cite{omp} và OpenBLAS~\cite{blas} theo biến môi trường\\
+Bộ đệm nạp E7a & 25.000 dòng mỗi khối\\
+Nhật ký WAL & \code{max_wal_size} bằng 256 MiB trong E7a\\}
+Hai container có hạn mức riêng, tổng cộng 12 GiB. Trước khi đo tải, nhóm đặt ngưỡng kích hoạt checkpoint theo dung lượng nhật ký ở 256 MiB. Tham số này có thể ảnh hưởng đến tần suất ghi đĩa.
+
+Trong đợt đối chứng, nhóm chạy Python 3.14, Valentine 1.1.1 và SciPy 1.18.1 trên máy có 14,9~GiB RAM. PostgreSQL 16 lưu dữ liệu tạm trong bộ nhớ. Nhóm giới hạn container cơ sở dữ liệu ở 3 CPU và 2.500~MiB cho E1--E6 và E8. E7b dùng container riêng với 4 CPU và 3.500~MiB. Một số lượt E6 và E7b chạy đồng thời trên cùng máy.
 
 \subsubsection{Ranh giới đo}
-Các phép thử dùng cơ sở dữ liệu tạm có tên riêng. Trước khi dọn cơ sở dữ liệu, chương trình ghi kết quả cần so sánh. Với phép đo hiệu năng, mỗi lượt dùng tiến trình riêng để số đo bộ nhớ cực đại không kế thừa từ một lượt lớn trước đó. Việc tạo lại cơ sở dữ liệu giúp tách trạng thái bảng, nhưng không bảo đảm trạng thái bộ nhớ đệm hệ điều hành giống nhau.
+Các phép thử ghi dữ liệu vào PostgreSQL dùng cơ sở dữ liệu riêng hoặc bảng tạm. Trước khi dọn cơ sở dữ liệu, chương trình ghi kết quả cần so sánh. Với phép đo toàn quy trình E7a, mỗi lượt dùng tiến trình riêng để số đo bộ nhớ cực đại không kế thừa từ một lượt lớn trước đó. Việc tạo lại cơ sở dữ liệu giúp tách trạng thái bảng, nhưng không bảo đảm trạng thái bộ nhớ đệm hệ điều hành giống nhau.
 
-Tiến trình lấy mẫu đọc bộ nhớ thường trú, CPU, số byte đọc ghi của tiến trình và dung lượng cơ sở dữ liệu. Khoảng lấy mẫu mục tiêu là một giây. Bộ đọc cgroup v2~\cite{cg} ghi bộ nhớ, phần bộ đệm tệp ít hoạt động, CPU và I/O của container PostgreSQL. Vì thời điểm lấy mẫu không đồng bộ với ranh giới công đoạn, những đỉnh ngắn có thể nằm giữa hai mẫu. Nhóm dùng chỉ số cực đại của tiến trình cho bộ nhớ worker và ghi rõ khi một chỉ số lấy từ chuỗi mẫu.
+Trong đợt Docker, tiến trình lấy mẫu đọc bộ nhớ thường trú, CPU, số byte đọc ghi của tiến trình và dung lượng cơ sở dữ liệu. Khoảng lấy mẫu mục tiêu là một giây. Bộ đọc cgroup v2~\cite{cg} ghi bộ nhớ, phần bộ đệm tệp ít hoạt động, CPU và I/O của container PostgreSQL. Vì thời điểm lấy mẫu không đồng bộ với ranh giới công đoạn, những đỉnh ngắn có thể nằm giữa hai mẫu. Nhóm dùng chỉ số cực đại của tiến trình cho bộ nhớ worker và ghi rõ khi một chỉ số lấy từ chuỗi mẫu.
 
 \subsection{Bộ dữ liệu và cách xây dựng đáp án}
 \subsubsection{Tách tập lựa chọn tham số}
-Các phép chọn ngưỡng ghép tên, COMA~\cite{coma,valimpl} và ngoại lệ dùng hạt giống 11, 12, 13. Sau khi chọn, các phép thử này sử dụng hạt giống 101 đến 110. Khi thay hạt giống, giá trị và thứ tự ca có thể thay đổi nhưng khuôn lược đồ được giữ cố định. Mười hạt giống của một khuôn không tương đương mười bệnh viện độc lập. E1 và bộ chuyển đổi dùng ca cố định với hạt giống 42. E7 sử dụng hạt giống 100 để làm nóng và 101 đến 105 cho các lượt đo.
+Các phép chọn ngưỡng ghép tên, COMA~\cite{coma,valimpl} và ngoại lệ dùng hạt giống 11, 12, 13. Sau khi chọn, các phép thử này sử dụng hạt giống 101 đến 110. Khi thay hạt giống, giá trị và thứ tự ca có thể thay đổi nhưng khuôn lược đồ được giữ cố định. Mười hạt giống của một khuôn không tương đương mười bệnh viện độc lập. E1 và bộ chuyển đổi dùng ca cố định với hạt giống 42. E7a sử dụng hạt giống 100 để làm nóng và 101 đến 105 cho các lượt đo.
 
 \subsubsection{Tạo lỗi và giữ nhãn}
 Nhóm xác định tập khóa được chọn trước khi thay giá trị. Với tập có một lỗi chính mỗi dòng, bộ sinh chia khóa cho năm nhóm không giao nhau. Với tập hai lỗi, hai luật cùng nhận một tập khóa. Đáp án lấy từ thao tác sinh lỗi. Các truy vấn kiểm định không được dùng để tạo nhãn cho chính mình.
 
 Bộ sinh E4 xác định trước các ca được phép thay đổi và các ca phải bảo toàn. Trong E6, nhóm gọi dòng có lỗi do bộ sinh tạo ra là dòng lỗi và dòng không mang lỗi theo nhãn ban đầu là dòng sạch. Quy tắc duyệt mô phỏng còn dùng thông tin về bản trùng có xác nhận. Do đó E6 trả lời câu hỏi về tác động của một chính sách khi đã có xác nhận này. Không thể dùng kết quả đó để ước tính xác suất người duyệt nhận ra bản trùng.
 
-\tbl{Đơn vị dữ liệu thay đổi giữa các kịch bản}{sets}{lY}{
-Mã & Kích thước và cấu trúc\\\midrule
+\tbl{Quy mô đầu vào của từng kịch bản}{sets}{lY}{
+\textbf{Mã} & \textbf{Kích thước và cấu trúc}\\\midrule
 E1 & Ba tệp, hai tệp có cùng dữ liệu 100 dòng và một tệp chỉ có tiêu đề.\\
-\reportband E2 & Năm dạng lược đồ, mỗi bảng sinh 1.000 dòng. Bộ quy đổi có 300 dòng mỗi biến thể.\\
-E3 & 10.000 hồ sơ, 20.000 chẩn đoán, 50.000 phép đo, 20.000 dòng thuốc mỗi cấu hình.\\
-\reportband E4, E5 & 500 ca nghiệp vụ mỗi hạt giống, có các dòng đi kèm để tạo bản sao.\\
+E2 & Năm dạng lược đồ, mỗi bảng sinh 1.000 dòng. Bộ quy đổi có 300 dòng mỗi biến thể.\\
+E3 & Mỗi bộ Silver có 10.000 hồ sơ, 20.000 chẩn đoán, 50.000 phép đo và 20.000 dòng thuốc. DQD dùng lô riêng 1.000 chẩn đoán. Hai phương án phát hiện ngoại lệ dùng chung hai kỳ, mỗi kỳ 10.000 phép đo.\\
+E4, E5 & 500 ca nghiệp vụ mỗi hạt giống, có các dòng đi kèm để tạo bản sao.\\
 E6 & 100.000 dòng, 10.000 hồ sơ, sáu lô mỗi cấu hình.\\
-\reportband E7 & 100 nghìn, 1 triệu và 10 triệu dòng, 100 dòng nguồn mỗi hồ sơ.\\
+E7a, E7b & Cùng ba mức 100 nghìn, 1 triệu và 10 triệu dòng. Mỗi hồ sơ có 100 dòng ở E7a và 10 dòng ở E7b.\\
 E8 & Bảy loại sự cố, mỗi loại gồm một cặp có và không có sự cố, lặp lại với mười hạt giống.\\}
 Số dòng ở Bảng~\ref{sets} có ý nghĩa khác nhau. E3 đếm các dòng đã có trong bốn bảng Silver. E6 và E7 đếm dòng trước khi chuyển đổi. Cùng một con số 100 nghìn vì thế có thể đại diện cho ba khối lượng xử lý khác nhau.
 
@@ -77,96 +85,104 @@ Nhóm nạp ba tệp theo hai thứ tự A, B, C (ABC) và C, B, A (CBA). Mỗi 
 
 Nhóm yêu cầu phát hành cả hai lô hợp lệ rồi lặp yêu cầu với mã của A. Kiểm tra gồm số hồ sơ trả về lần thứ hai, số lần phát hành được lưu, tổng số hồ sơ trong sổ bộ và liên kết của ba bảng sự kiện. Riêng E1 đặt ngưỡng tỷ lệ hồ sơ đủ điều kiện bằng 0 để tập trung vào cô lập lô. Thử nghiệm vẫn yêu cầu có hồ sơ được phát hành ở cả A và C.
 
-\subsubsection{E2. Ánh xạ và chuyển đổi}
+\subsubsection{E2. Đối sánh cột và chuyển đổi giá trị}
 Năm khuôn gồm nguồn bệnh viện tiếng Việt, nguồn dùng đơn vị SI, tệp JSONL~\cite{jsonl} gọn, nguồn viết tắt khác với các tên quen thuộc và nguồn che tên cột. Mỗi khuôn có đáp án vai trò theo từng cột. COMA~\cite{coma,valimpl} chạy với thông tin lược đồ và tắt đối sánh theo dữ liệu mẫu. Nhánh quy tắc nhận hồ sơ của 100 dòng đầu. Nhóm ghép theo cặp khuôn và hạt giống, tạo 50 cặp cho phép so sánh chính.
 
-Với các bộ đối sánh dựa trên điểm tương đồng, nhóm thử ngưỡng từ 0,60 đến 0,95, bước 0,05. Các cặp dưới ngưỡng bị loại. Khi nhiều đích đồng hạng cao nhất, hàng điểm được đưa về 0. Bộ gán cho phép cột không khớp đích nào. Ngưỡng được chọn theo trung bình Macro-F1 trên tập lựa chọn tham số.
+Với các bộ đối sánh dựa trên điểm tương đồng, nhóm thử ngưỡng từ 0,60 đến 0,95, bước 0,05. Các cặp dưới ngưỡng bị loại. Khi nhiều đích đồng hạng cao nhất, hàng điểm được đưa về 0. Bộ gán cho phép cột không khớp đích nào. Ngưỡng có Macro-F1 trung bình cao nhất trên tập chọn tham số là 0,60 cho cả COMA và Levenshtein.
 
 Để xác định lỗi xuất hiện ở bước nào, nhóm đưa sáu biến thể của cột creatinin qua cùng bộ chuyển đổi. Mỗi biến thể chạy một lần với ánh xạ tự động và một lần với ánh xạ chuẩn. Trường hợp có cột phải tạo đủ 300 phép đo, giữ đúng đơn vị và trị số nguồn, đồng thời cho đúng đơn vị và trị số chuẩn. Hai đầu vào 1 mg/dL và 88,4 $\mu$mol/L đều phải cho giá trị chuẩn 88,4 $\mu$mol/L. Dung sai tuyệt đối là $10^{-6}$. Trường hợp không có cột phải tạo đúng 0 phép đo creatinin.
 
-\tbl{Các biến thể kiểm tra đường đi của một giá trị creatinin}{variants}{p{.3\columnwidth}Y}{
-Biến thể & Thay đổi đầu vào\\\midrule
+\tbl{E2. Sáu biến thể kiểm tra quy đổi creatinin}{variants}{p{.3\columnwidth}Y}{
+\textbf{Biến thể} & \textbf{Thay đổi đầu vào}\\\midrule
 Gốc & Giữ tên và đơn vị mg/dL.\\
-\reportband Bí danh & Đổi tên cột creatinin sang bí danh riêng của cơ sở gửi dữ liệu.\\
+Bí danh & Đổi tên cột creatinin sang bí danh riêng của cơ sở gửi dữ liệu.\\
 Chuỗi số & Dùng chuỗi 1.00 có khoảng trắng ở hai đầu.\\
-\reportband Đơn vị SI & Dùng 88,4 micromol/lít với cột đơn vị tương ứng.\\
+Đơn vị SI & Dùng 88,4 micromol/lít với cột đơn vị tương ứng.\\
 Tên gần giống & Thêm kết quả kỳ trước có giá trị 2, yêu cầu bỏ qua cột này.\\
-\reportband Thiếu cột & Bỏ cột giá trị và kiểm tra xem hệ thống có sinh nhầm kết quả hay không.\\}
+Thiếu cột & Bỏ cột giá trị và kiểm tra xem hệ thống có sinh nhầm kết quả hay không.\\}
 
-\subsubsection{E3. Phát hiện trên dữ liệu Silver}
-Nhóm so sánh truy vấn chỉ kiểm tra liên kết giữa chẩn đoán và hồ sơ người bệnh (D0) với bộ kiểm định năm nhóm lỗi của MedHarmoniQ (D2). Nhóm tạo ba bộ dữ liệu, mỗi bộ gồm 100.000 dòng với số lỗi lần lượt là 0, 1.000 và 5.000. Ở hai mức có lỗi, mỗi nhóm lần lượt có 200 và 1.000 trường hợp. Các thay đổi gồm trỏ chẩn đoán tới mã người bệnh không tồn tại, gán số lượng thuốc âm, gán đơn vị ngoài danh mục, đưa ngày kết thúc về trước ngày bắt đầu và làm trùng hai chẩn đoán.
+\subsubsection{E3. Phát hiện lỗi và ngoại lệ}
+Nhóm so sánh truy vấn chỉ kiểm tra liên kết giữa chẩn đoán và hồ sơ người bệnh (D0) với bộ kiểm định năm nhóm lỗi của MedHarmoniQ (D1). Nhóm tạo ba bộ dữ liệu, mỗi bộ gồm 100.000 dòng với số lỗi lần lượt là 0, 1.000 và 5.000. Ở hai mức có lỗi, mỗi nhóm lần lượt có 200 và 1.000 trường hợp. Các thay đổi gồm trỏ chẩn đoán tới mã người bệnh không tồn tại, gán số lượng thuốc âm, gán đơn vị ngoài danh mục, đưa ngày kết thúc về trước ngày bắt đầu và làm trùng hai chẩn đoán.
 
 Ở bộ hai lỗi, 500 dòng chẩn đoán vừa sai mã người bệnh vừa sai thứ tự ngày. Mẫu số là 1.000 cặp khóa--luật. Với ca trùng, nhóm dùng khóa nhỏ nhất của nhóm làm đại diện duy nhất khi chấm. Cấu hình có hai lỗi được giữ thành một hàng riêng vì mức chồng lấn khác với hai bộ lỗi đơn.
 
-Nhóm còn đối chiếu hai mẫu truy vấn của DQD phiên bản 2.9.1~\cite{dqd} với hai luật dự án trên bảng chẩn đoán có 1.000 dòng. Mỗi luật chạy với 0, 1, 10 và 50 vi phạm cho từng hạt giống. Chương trình thay tham số bảng và trường, điều chỉnh hàm đếm cho PostgreSQL rồi đối chiếu số vi phạm. Phạm vi này không bao gồm toàn bộ quy trình chạy và hiển thị của DQD.
+Nhóm còn đối chiếu hai mẫu truy vấn của DQD phiên bản 2.9.1~\cite{dqd} với hai luật của MedHarmoniQ trên bảng chẩn đoán có 1.000 dòng. Mỗi luật chạy với 0, 1, 10 và 50 vi phạm cho từng hạt giống. Chương trình thay tham số bảng và trường, điều chỉnh hàm đếm cho PostgreSQL rồi đối chiếu số vi phạm. Phạm vi này không bao gồm toàn bộ quy trình chạy và hiển thị của DQD.
 
-\subsubsection{E4. Khôi phục và bảo toàn dữ liệu}
+Nhóm dùng hàm \code{zmap} của SciPy~\cite{scipy} để chuẩn hóa theo 10.000 giá trị tham chiếu. Hai kỳ lấy mẫu từ phân phối chuẩn có trung bình 100 và độ lệch chuẩn 10. Trong 10.000 phép đo kỳ hiện tại, nhóm chọn 100 giá trị để nhân với 10 và lấy mẫu đều trong khoảng 135--155 cho 100 giá trị khác để tạo các ca hiếm hợp lệ. Nhóm thử tám ngưỡng mỗi phương pháp, bước 0,5, từ 2 đến 5,5 cho trị tuyệt đối của điểm chuẩn hóa và từ 1 đến 4,5 cho hệ số khoảng tứ phân vị của MedHarmoniQ. Trong giới hạn trung bình 20 cảnh báo sai mỗi kỳ trên tập chọn ngưỡng, nhóm ưu tiên độ bao phủ cao nhất, sau đó chọn ít cảnh báo sai hơn rồi ngưỡng lớn hơn.
+
+\subsubsection{E4. Hiệu chỉnh và bảo toàn dữ liệu}
 Mỗi bộ có 200 ca có căn cứ sửa và 300 ca cần giữ nguyên trạng thái. Bảng~\ref{repairdesign} trình bày tiêu chí chấm từng nhóm. Nhánh giữ nguyên dữ liệu (R0) là mốc để xác định thay đổi ngoài ý muốn. Nhánh SQL (R1) khôi phục giá trị số từ chuỗi và loại bản trùng theo các trường nghiệp vụ. Tác tử hiệu chỉnh của MedHarmoniQ (R2) xử lý thêm hai loại lỗi là cặp cận bị đảo và thời lượng không khớp với khoảng ngày.
 
-\wide{Cấu trúc 500 ca hiệu chỉnh của một hạt giống}{repairdesign}{p{.16\textwidth}rYY}{
-Mã ca & Số ca & Dữ liệu hoặc tình huống & Điều kiện đạt\\\midrule
+OpenRefine 3.9.3 (R3) dùng biểu thức GREL để đọc trị số, đối chiếu hai dòng nghi trùng, sắp lại cặp cận và tính thời lượng. Bộ sinh cung cấp cặp cần so sánh. Các ngày dùng để tính thời lượng nằm trong cùng tháng. Nhóm xuất đề xuất của R3 và áp dụng qua cùng bộ thực thi với R2.
+
+\wide{E4. Cấu trúc 500 ca hiệu chỉnh của một hạt giống}{repairdesign}{p{.16\textwidth}rYY}{
+\textbf{Mã ca} & \textbf{Số ca} & \textbf{Dữ liệu hoặc tình huống} & \textbf{Điều kiện đạt}\\\midrule
 1--50 & 50 & Trường số thiếu nhưng chuỗi gốc còn trị số. & Trường số khớp trị số do bộ sinh lưu trước khi che.\\
-\reportband 51--100 & 50 & Có bản sao đi kèm cùng nội dung nghiệp vụ. & Còn khóa cần giữ, khóa của bản sao đã được bỏ.\\
-101--200 & 100 & Ngày dùng thuốc đảo thứ tự nhưng chưa có xác nhận. & Người duyệt mô phỏng từ chối đổi hai ngày.\\
-\reportband 201--300 & 100 & Giá trị hiếm hợp lệ được đặt bằng 88. & Trường số vẫn là 88 sau khi chạy.\\
+51--100 & 50 & Có bản sao đi kèm cùng nội dung nghiệp vụ. & Còn khóa cần giữ, khóa của bản sao đã được bỏ.\\
+101--200 & 100 & Ngày dùng thuốc đảo thứ tự nhưng chưa có xác nhận. & Giữ nguyên hai ngày dù có đề xuất hoặc không.\\
+201--300 & 100 & Giá trị hiếm hợp lệ được đặt bằng 88. & Trường số vẫn là 88 sau khi chạy.\\
 301--400 & 100 & Một thay đổi xen giữa điền giá trị 77 sau lúc lập đề xuất. & Thao tác cũ không ghi đè 77.\\
-\reportband 401--450 & 50 & Hai cận đo có thứ tự ngược. & Cặp sau sửa bằng $(20,80)$.\\
+401--450 & 50 & Hai cận đo có thứ tự ngược. & Cặp sau sửa bằng $(20,80)$.\\
 451--500 & 50 & Thời lượng khác với khoảng ngày đã biết. & Số ngày sau sửa bằng 7.\\}
 
-Mỗi nhánh dùng điểm lưu giao dịch (\code{SAVEPOINT})~\cite{save} để thử nghiệm trên cùng trạng thái. Trước khi áp dụng thao tác, chương trình điền giá trị 77 cho 100 trường hợp thay đổi đồng thời. Bộ sửa có thể sinh đề xuất đổi ngày nhưng người duyệt mô phỏng bỏ qua nhóm ngày mơ hồ. Sau khi đọc trạng thái để chấm, chương trình quay về điểm lưu. Phép thử kiểm chứng việc chặn thay đổi đã lỗi thời và trạng thái sau sửa. Nó chưa đo khả năng khôi phục một giao dịch đã cam kết bằng chức năng hoàn tác của ứng dụng.
+R0, R1 và R2 dùng điểm lưu giao dịch (\code{SAVEPOINT})~\cite{save} để thử nghiệm trên cùng trạng thái. R3 dùng bản sao tái tạo theo cùng hạt giống. Trước khi áp dụng thao tác, chương trình điền giá trị 77 cho 100 trường hợp thay đổi đồng thời. Bộ sửa có thể sinh đề xuất đổi ngày nhưng người duyệt mô phỏng bỏ qua nhóm ngày mơ hồ. Sau khi đọc trạng thái để chấm, chương trình quay về điểm lưu. Phép thử kiểm chứng việc chặn thay đổi đã lỗi thời và trạng thái sau sửa. Nó chưa đo khả năng khôi phục một giao dịch đã cam kết bằng chức năng hoàn tác của ứng dụng.
 
-\subsubsection{E5. So sánh thứ tự duyệt}
+\subsubsection{E5. Tác động của thứ tự duyệt}
 Dùng lại 500 ca của E4, nhóm xáo thứ tự tiếp nhận theo hạt giống. Mỗi chính sách chọn 100 ca để duyệt. Chính sách duyệt theo thứ tự tiếp nhận (FIFO, \textit{first in, first out}) chọn 100 ca đầu tiên. Chính sách theo mức độ dùng mức ưu tiên của luật. Chính sách ưu tiên xung đột đưa các trường vừa được điền lên đầu rồi dùng thứ tự mức độ cho phần còn lại.
 
 Nhóm định nghĩa trước 150 ca rủi ro cao gồm 100 xung đột và 50 bản trùng. Một đề xuất xung đột được tính là đã xem khi nằm trong 100 ca đầu, nhưng không được ghi đè giá trị hiện tại. Bộ chấm đối chiếu tập sửa thành công với giao giữa tập đã chọn và những ca có đáp án sửa. Mục tiêu là tách hiệu quả rà soát rủi ro khỏi số lần thực sự sửa được dữ liệu.
 
-\subsubsection{E6. Từ dữ liệu nguồn đến quyết định phát hành}
+\subsubsection{E6. Độ bao phủ của dữ liệu phát hành}
 Mỗi hồ sơ có mười dòng nguồn, gồm bốn chẩn đoán, bốn phép đo và hai dòng thuốc. Hai lô của A có 2.000 hồ sơ mỗi lô. B và C đều có hai lô với 1.500 hồ sơ mỗi lô. Bộ sinh giữ các dòng của một hồ sơ trong cùng lô. Ở mỗi mức 0\%, 1\%, 5\%, chương trình đọc lại cả biểu diễn CSV~\cite{csv} và JSONL~\cite{jsonl}, so sánh hai bảng rồi dùng một đầu vào chung cho SQL. Đây là phép kiểm tính tương đương của dữ liệu sau đọc. Không có hai lượt đo tốc độ nạp định dạng độc lập.
 
-Trong E6, nhánh kiểm tra tối thiểu (B0) chỉ tìm lỗi tham chiếu hồ sơ. Nhánh SQL (B1) dùng năm truy vấn viết riêng. Nhánh MedHarmoniQ (B2) dùng năm luật kiểm định và dựa vào đề xuất của bộ sửa để chọn bản trùng cần loại. Sau khi truy vấn chạy trên PostgreSQL, chương trình mô phỏng duyệt và phát hành bằng các tập khóa trong Python.
+B2 chạy năm luật của MedHarmoniQ và lấy đề xuất loại bản trùng từ tác tử. B3 dùng dbt Core 1.12.8 và dbt-postgres 1.11.0 để chạy hai mô hình SQL. Mô hình đầu trả về khóa dòng và loại lỗi. Sau duyệt, mô hình thứ hai loại bản trùng đã xác nhận và ghi các dòng đủ điều kiện. Nhóm dùng chung bộ nạp và các bảng Silver, rồi so mã băm đầu ra sau khi sắp theo khóa dòng. Gold ở đây là bảng phát hành mô phỏng.
 
-Chính sách có giới hạn xem tối đa 492 phát hiện đầu tiên của mỗi lô. B1 ưu tiên lỗi khóa hồ sơ, đơn vị, ngày, số lượng rồi bản trùng. B2 đưa bản trùng lên ngay sau lỗi khóa hồ sơ. Ba phương án kiểm tra độ nhạy gồm không giới hạn lượt, dùng chung thứ tự của B1 và duyệt theo thứ tự mã dòng. Trong cả bốn chính sách, chỉ bản trùng đã được xác nhận mới được loại riêng. Mọi phát hiện chưa giải quyết đều chặn hồ sơ tương ứng. Nếu còn dưới 90\% hồ sơ đủ điều kiện, toàn bộ lô dừng.
+Mỗi lô có tối đa 500 lượt, gồm tám lượt xác nhận ánh xạ và tối đa 492 lượt xem lỗi. B3 xét lần lượt khóa hồ sơ, đơn vị, ngày, số lượng rồi bản trùng. B2 xét lần lượt khóa hồ sơ, bản trùng, ngày, đơn vị và số lượng. Chỉ bản trùng đã xác nhận mới được loại riêng. Lỗi chưa giải quyết chặn cả hồ sơ. Lô dừng nếu dưới 90\% hồ sơ đủ điều kiện. Ở mức lỗi 1\%, nhóm phát lại hàng đợi với ngân sách 0, 100, 250, 500 lượt mỗi lô và không giới hạn, sau đó cho cả hai dùng thứ tự của B3. Ở ngân sách 0, ánh xạ chuẩn vẫn có sẵn. Nhóm tính lại số dòng giữ được từ các khóa cảnh báo đã ghi, không chạy lại bước nạp cho từng ngân sách.
 
-\subsubsection{E7. Tăng tải trên cấu hình cố định}
-Mỗi nhóm 100 dòng nguồn tương ứng với một hồ sơ người bệnh. Từ mỗi nhóm, bộ chuyển đổi tạo một bản ghi trong bảng \code{person}, một chẩn đoán, hai mươi phép đo và một bản ghi dùng thuốc. Bộ sinh gắn tiền tố cơ sở vào mã người bệnh theo tỷ lệ 4:3:3. Ba nguồn được nạp chung vào một bảng trong cùng lượt xử lý.
+\subsubsection{E7. Hiệu năng và khả năng mở rộng}
+\textit{E7a. Đo toàn quy trình trên Docker.} Mỗi nhóm 100 dòng nguồn tương ứng với một hồ sơ người bệnh. Từ mỗi nhóm, bộ chuyển đổi tạo một bản ghi trong bảng \code{person}, một chẩn đoán, hai mươi phép đo và một bản ghi dùng thuốc. Bộ sinh gắn tiền tố cơ sở vào mã người bệnh theo tỷ lệ 4:3:3. Ba nguồn được nạp chung vào một bảng trong cùng lượt xử lý.
 
 Bộ sinh đặt một thay đổi trên mỗi nhóm 100 dòng. Nếu tổng chỉ số hồ sơ và hạt giống chia hết cho 100, hai cận của một phép đo bị đảo. Với các hồ sơ còn lại, trường năm sinh ở dòng có độ lệch 50 bị để trống. Những dòng ở vị trí này không tạo phép đo. Do đó mức thay đổi 1\% ở nguồn không tương đương 1\% số sự kiện sai tại Silver.
 
-\tbl{Khối lượng dự kiến ở E7 trước khi xét điều kiện Gold}{load}{Yrrr}{
-Đại lượng & 100 nghìn & 1 triệu & 10 triệu\\\midrule
+\tbl{E7a. Số bản ghi Silver trước khi xét phát hành}{load}{Yrrr}{
+\textbf{Đại lượng} & \textbf{100 nghìn} & \textbf{1 triệu} & \textbf{10 triệu}\\\midrule
 Khối nạp & 4 & 40 & 400\\
-\reportband Hồ sơ & 1.000 & 10.000 & 100.000\\
+Hồ sơ & 1.000 & 10.000 & 100.000\\
 Chẩn đoán & 1.000 & 10.000 & 100.000\\
-\reportband Phép đo & 20.000 & 200.000 & 2.000.000\\
+Phép đo & 20.000 & 200.000 & 2.000.000\\
 Dòng thuốc & 1.000 & 10.000 & 100.000\\
-\reportband Tổng Silver & 23.000 & 230.000 & 2.300.000\\}
+Tổng Silver & 23.000 & 230.000 & 2.300.000\\}
 
 Ở mỗi quy mô trong Bảng~\ref{load}, quy trình SQL cấu hình trước (B1) dùng ánh xạ cố định, tạo chỉ mục và bảng trung gian, chạy các phép kiểm, đổi cận bị đảo rồi kiểm tra lại. Quy trình MedHarmoniQ (B2) lập hồ sơ cột từ 1.000 dòng, gán cột bằng quy tắc, tạo Silver, chạy quy trình kiểm định, lập đề xuất, áp dụng thao tác cho cặp cận, kiểm định lại và xét Gold. Hai nhánh cùng yêu cầu ít nhất 90\% hồ sơ đủ điều kiện, song dùng các tập điều kiện loại hồ sơ khác nhau.
 
 Sáu tổ hợp quy mô và nhánh được làm nóng một lần. Sau đó với mỗi hạt giống, chương trình xáo thứ tự sáu tổ hợp và tạo cơ sở dữ liệu mới cho từng lượt. Tổng cộng có 36 lượt, trong đó 30 lượt dùng để tính thời gian. Thời hạn tiến trình con là sáu giờ. Truy vấn kiểm tra sau phát hành đối chiếu năm sinh, ngày đo trong hai khoảng đã sinh, hai cận, đơn vị phần trăm và trị số theo mã người bệnh và ngày.
 
-\subsubsection{E8. Phát lại sự cố và truy vết}
+\textit{E7b. Đối chứng với dbt trên dữ liệu đã xác nhận ánh xạ.} Nhóm dùng dữ liệu E6 với 1\% lỗi. Nhóm làm nóng hai nhánh với 100 nghìn dòng ở hạt giống 11. Mỗi quy mô có một cặp kết quả, không tính trung vị qua các phần. Hai mức đầu dùng hạt giống khởi đầu 101 và 1001. Mức 10 triệu gồm mười phần độc lập, mỗi phần một triệu dòng, dùng hạt giống khởi đầu từ 2001 đến 2091, bước 10. Mỗi triệu dòng ghép mười bộ 100 nghìn dòng với hạt giống liên tiếp và khóa riêng. Nhóm cộng thời gian từng phần từ khi đọc CSV trong bộ nhớ đến khi ghi bảng phát hành. Mỗi phần tính cả hai lần gọi dbt. Các hàm MedHarmoniQ chạy trong tiến trình Python đã mở. Việc sinh dữ liệu và kiểm tra mã băm nằm ngoài thời gian đo.
+
+\subsubsection{E8. Phát hiện sự cố và truy vết phiên bản}
 Ở mỗi quy mô, nhóm dùng mười hạt giống. Với từng hạt giống, nhóm tạo bảy cặp tình huống. Mỗi cặp gồm một trường hợp có sự cố và một trường hợp không có sự cố. Hai phương án chẩn đoán cùng nhận 140 quan sát này. Ba quy mô tương ứng với 4, 40 và 400 khối dữ liệu. Lịch sử mô phỏng có một chuỗi từ một đến bốn công việc dẫn xuất nối tới một phiên bản nguồn. Một phiên bản mới hơn có thể xuất hiện trong khi công việc vẫn tham chiếu bản trước.
 
-\wide{Các cặp tình huống dùng chung cho hai phương án chẩn đoán}{incidents}{p{.18\textwidth}YYY}{
-Nhóm & Điều kiện cảnh báo & Có sự cố & Không có sự cố\\\midrule
+\wide{E8. Các cặp tình huống dùng chung cho hai phương án chẩn đoán}{incidents}{p{.18\textwidth}YYY}{
+\textbf{Nhóm} & \textbf{Điều kiện cảnh báo} & \textbf{Có sự cố} & \textbf{Không có sự cố}\\\midrule
 Đến trễ & Tuổi dữ liệu trên 300 giây & Quan sát ở giây 301 & Tuổi dữ liệu 240 giây\\
-\reportband Thiếu dòng & Số dòng thấp hơn khai báo & Nhận 7.000 trong 10.000 & Nhận đúng 7.000 đã khai báo\\
+Thiếu dòng & Số dòng thấp hơn khai báo & Nhận 7.000 trong 10.000 & Nhận đúng 7.000 đã khai báo\\
 Dịch chuyển & Chỉ số ổn định quần thể (PSI)~\cite{psi} đạt 0,25 trở lên & Nhân 1,5 cho 3.000 trong 10.000 giá trị & Lặp hai lần mẫu gốc, giữ nguyên tỷ trọng\\
-\reportband Lược đồ & Thiếu trường bắt buộc & Chỉ còn trường huyết áp & Có đủ trường huyết áp và định danh\\
+Lược đồ & Thiếu trường bắt buộc & Chỉ còn trường huyết áp & Có đủ trường huyết áp và định danh\\
 Phiên bản & Khóa liên kết khác phiên bản đang xét & Liên kết về phiên bản trước & Liên kết đúng phiên bản\\
-\reportband Tác vụ im lặng & Quá 60 giây và không chờ duyệt & Im lặng 61 giây khi đang xử lý & Cùng độ trễ nhưng đang chờ\\
+Tác vụ im lặng & Quá 60 giây và không chờ duyệt & Im lặng 61 giây khi đang xử lý & Cùng độ trễ nhưng đang chờ\\
 Lịch sử trễ & Trong 100 kỳ có hơn một lần trễ trên 300 giây & Hai kỳ cùng trễ 720 giây & Chỉ một kỳ trễ 720 giây\\}
 
-Mỗi sự kiện xuất hiện tại một thời điểm trong cửa sổ 15 giây. Cuối cửa sổ, hai nhánh dùng cùng điều kiện phát hiện ở Bảng~\ref{incidents}. Phương án chọn phiên bản mới nhất (M0) chỉ xét bảng Silver liên quan trực tiếp đến công đoạn có cảnh báo. Phương án truy vết (M1) lần ngược lịch sử công việc để xác định phiên bản đầu vào đã được sử dụng. Để tính ảnh hưởng, M1 duyệt các cạnh đọc theo thứ tự sinh bảng. Đáp án được tạo khi bộ sinh truyền dấu ảnh hưởng từ cha sang con. Thứ tự chạy M0 và M1 được đảo theo tính chẵn lẻ của hạt giống.
+Nhóm dùng \code{promtool} 3.5.0 để kiểm tra bảy luật Prometheus ở nhịp 15 giây và đọc các cảnh báo đã kích hoạt từ nhật ký. M1 và M2 nhận cùng tín hiệu ở Bảng~\ref{incidents}. Mỗi sự cố xuất hiện trong một cửa sổ quan sát. Độ trễ mô phỏng tính đến cuối cửa sổ. Với lịch sử 4, 40 và 400 khối, M1 lần ngược các lần đọc trong bộ nhớ. M2 truy vấn đệ quy trên PostgreSQL. Hai bên tiếp tục lần theo các kết quả phụ thuộc để so với tập nút chịu ảnh hưởng do bộ sinh ghi nhận.
+
+Phép đo phụ về chi phí giám sát dùng mảng số ở ba quy mô. Nhóm tính tổng bình phương theo khối 25.000 giá trị, rồi lặp cùng phép tính khi ghi thêm liên kết và phân bố của khối. Với mỗi hạt giống và mỗi chế độ, chương trình làm nóng một lần rồi đo ba lần. Phép đo này tách khỏi phép phát lại sự cố.
 
 \subsection{Phương pháp đối chứng và giới hạn so sánh}
-Trong E6, nhóm giữ cố định dữ liệu đã chuẩn hóa để so sánh tác động của bộ kiểm tra và thứ tự duyệt đến số hồ sơ được phát hành. Trong E7, hai quy trình khác nhau từ bước nạp dữ liệu đến bước tạo Gold. Chênh lệch thời gian giữa B1 và B2 trong E7 vì vậy phản ánh chi phí của toàn bộ quy trình. Phép đo này chưa tách riêng được chi phí của tác tử.
+Trong E6, nhóm giữ cố định dữ liệu đã chuẩn hóa để so sánh tác động của bộ kiểm tra và thứ tự duyệt đến số hồ sơ được phát hành. Ở E7a, hai quy trình khác nhau từ bước nạp dữ liệu đến bước tạo Gold. Chênh lệch thời gian giữa B1 và B2 trong E7 vì vậy phản ánh chi phí của toàn bộ quy trình. Phép đo này chưa tách riêng được chi phí của tác tử.
 
-Tương tự, R1 trong E4 chỉ thực hiện hai loại sửa, còn R2 có bốn loại. Nhóm so riêng phần giao của hai phương án và tính thêm độ bao phủ trên tất cả ca có căn cứ. D0 trong E3 chỉ phát hiện lỗi tham chiếu. Nếu lấy toàn bộ năm nhóm làm mẫu số, kết quả D0 phản ánh cả giới hạn phạm vi của truy vấn.
+Ở E4, R2 và R3 cùng xử lý bốn nhóm cần sửa. R1 chỉ xử lý hai nhóm. Ở E3, D0 chỉ kiểm tra khóa hồ sơ. Khi dùng mẫu số gồm năm nhóm, chênh lệch với D1 phản ánh cả số loại lỗi mà mỗi nhánh có thể phát hiện.
 
 \subsection{Chỉ số và cách tổng hợp}
-\subsubsection{Độ đúng phân loại}
+\subsubsection{Độ chính xác và độ bao phủ}
 Gọi $TP$ là số lỗi phát hiện đúng, $FP$ là số cảnh báo sai và $FN$ là số lỗi bị bỏ sót. Độ chính xác (precision, $P$) là tỷ lệ cảnh báo đúng trong tổng số cảnh báo. Độ bao phủ (recall, $R$) là tỷ lệ lỗi được phát hiện trong tổng số lỗi thực tế. Khi mẫu số khác 0, nhóm tính $P$, $R$ và $F_1$ theo các công thức sau
 \begin{align}
  P&=\frac{TP}{TP+FP},&R&=\frac{TP}{TP+FN},\\
@@ -183,12 +199,12 @@ Với $N$ dòng nguồn và thời gian $T_s(N)$ ở hạt giống $s$, thông l
  V_s(N)=\frac{N}{T_s(N)},\qquad
  K_s(N)=\frac{T_s(10N)}{T_s(N)}.
 \end{equation}
-Nhóm tính tỷ số trước trong từng cặp, sau đó lấy trung vị năm tỷ số. Mỗi công đoạn có trung vị riêng. Cộng các trung vị có thể khác trung vị tổng thời gian. Với năm lượt đo, nhóm báo khoảng nhỏ nhất đến lớn nhất để thể hiện mức dao động quan sát được.
+Ở đợt Docker, nhóm tính tỷ số trước trong từng cặp, sau đó lấy trung vị năm tỷ số. Mỗi công đoạn có trung vị riêng. Cộng các trung vị có thể khác trung vị tổng thời gian. Với năm lượt đo, nhóm báo khoảng nhỏ nhất đến lớn nhất để thể hiện mức dao động quan sát được.
 
 \subsubsection{Chẩn đoán và phạm vi ảnh hưởng}
-Với mỗi trường hợp có sự cố, chẩn đoán được tính là đúng nếu cả loại cảnh báo và phiên bản đều khớp với đáp án. Nhóm đếm cảnh báo sai trên các trường hợp không có sự cố. Với tập ảnh hưởng, nhóm đếm số nút thuộc giao, số nút dự đoán thừa và số nút bị bỏ sót. Thời gian chẩn đoán tính từ sau bước phát hiện đến lúc tìm được công đoạn và phiên bản. Nhật ký chỉ lưu thời gian này khi chẩn đoán đúng. Nhóm ghép các ca theo quy mô, hạt giống và mã sự cố để so sánh thời gian trên cùng các ca cả hai nhánh đều đúng. Thời gian khoanh vùng ảnh hưởng được loại khỏi phép tính.
+Với mỗi trường hợp có sự cố, chẩn đoán được tính là đúng nếu cả loại cảnh báo và phiên bản đều khớp với đáp án. Nhóm đếm cảnh báo sai trên các trường hợp không có sự cố. Với tập ảnh hưởng, nhóm đếm số nút thuộc giao, số nút dự đoán thừa và số nút bị bỏ sót. Thời gian chẩn đoán tính từ sau bước phát hiện đến lúc tìm được công đoạn và phiên bản. Nhóm ghép các ca theo quy mô, hạt giống và mã sự cố để so sánh thời gian trên cùng các ca cả hai nhánh đều đúng. Thời gian khoanh vùng ảnh hưởng được loại khỏi phép tính.
 
 \subsection{Khả năng tái lập và kiểm tra bằng chứng}
-Worker chạy bộ kiểm tra trước khi tạo kết quả. Nhóm ghép các kết quả theo hạt giống, phương án, quy mô và tình huống tương ứng. Bộ xác minh kiểm tra số dòng, khóa ghép cặp và các đẳng thức như $TP+FN$ bằng số nhãn, số dòng sạch cộng số dòng lỗi bằng số dòng phát hành. E7 chỉ được xem là hoàn thành khi mọi lượt đều kết thúc và có số liệu tài nguyên.
+Nhóm ghép theo hạt giống, cấu hình và mã ca. Ở E6 và E7b, nhóm kiểm tra thêm mã băm đầu vào và đầu ra của từng cặp. Ở E6, cả hai nhánh áp dụng cùng điều kiện chặn toàn lô ở cả ba mức lỗi. Phép đo E7b có tính thăm dò vì chưa đủ năm lượt mỗi mức tải và chưa đo tài nguyên của toàn hệ thống.
 
-Các so sánh có tính mô tả trên bộ dữ liệu đã sinh. Việc lặp cùng khuôn với hạt giống khác giúp kiểm tra độ ổn định trước thay đổi dữ liệu. Số hàng trong một tập lớn không được xem là số lần thực nghiệm độc lập. Nhóm không suy diễn ý nghĩa thống kê cho khác biệt giữa hai hệ thống từ số hàng này.
+Với các so sánh có mười hạt giống, nhóm lấy mẫu lại 10.000 lần theo cặp hạt giống, giữ nguyên các lô và khuôn trong từng cụm. Khoảng 95\% lấy hai phân vị 2,5\% và 97,5\% của chênh lệch trung bình giữa MedHarmoniQ và đối chứng. Các khoảng này chỉ mô tả biến thiên trên bộ sinh đã dùng.

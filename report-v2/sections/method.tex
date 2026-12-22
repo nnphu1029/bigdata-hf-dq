@@ -5,7 +5,7 @@ Nhóm chọn lưu riêng quyết định diễn giải dữ liệu và quyết �
 Cách tách quyết định này cho phép truy tìm nơi phát sinh sai lệch. Nếu một giá trị xét nghiệm thiếu ở Silver, người vận hành có thể kiểm tra ba căn cứ theo thứ tự. Tệp gốc có cột đó hay không, ánh xạ có chọn cột đó hay không và bộ chuyển đổi có đọc được giá trị hay không. Mỗi câu trả lời dẫn tới một thao tác khác nhau.
 
 \subsection{Kiến trúc tổng thể}
-Docker Compose~\cite{compose} khởi tạo hai dịch vụ trong mạng nội bộ. Worker điều phối công việc bằng Python~\cite{python}. PostgreSQL~\cite{pg} lưu bảng tiếp nhận, dữ liệu của lô, kết quả kiểm tra và bảng phát hành. Người vận hành theo dõi trạng thái lô, xem đề xuất và chọn hành động.
+Docker Compose~\cite{compose} khởi tạo hai dịch vụ trên cùng mạng Docker. Worker điều phối công việc bằng Python~\cite{python}. PostgreSQL~\cite{pg} lưu bảng tiếp nhận, dữ liệu của lô, kết quả kiểm tra và bảng phát hành. Người vận hành theo dõi trạng thái lô, xem đề xuất và chọn hành động.
 
 \subsubsection{Phân tách quản lý lô và xử lý dữ liệu}
 Sổ tiếp nhận lưu mã bệnh viện, dữ liệu nguồn và trạng thái xử lý. Mỗi mã lô được gắn với một cơ sở dữ liệu xử lý riêng trong luồng đa bệnh viện. Nhờ đó bước làm mới bảng thô của một lô không thay thế dữ liệu đang kiểm định của lô khác. Khi tạo dữ liệu dùng chung, chương trình phải chuyển khóa cục bộ sang khóa của sổ bộ.
@@ -16,13 +16,13 @@ Tách theo lô làm tăng số cơ sở dữ liệu cần quản lý. Nếu mỗ
 Worker chọn lô đang chờ chuẩn bị hoặc chờ kiểm định. Sau bước chuẩn bị, lô đợi xác nhận ánh xạ. Khi chấp nhận, chương trình đưa lô vào hàng đợi kiểm định. Chỉ lô ở trạng thái chờ xét phát hành mới có thể đi tiếp đến bước phát hành lần đầu. Bảng~\ref{states} tóm tắt những điểm cần đối chiếu khi công việc bị ngắt.
 
 \tbl{Trạng thái lưu trong sổ tiếp nhận}{states}{p{.33\columnwidth}Y}{
-Trạng thái & Quyết định tiếp theo\\\midrule
+\thd{Trạng thái} & \thd{Quyết định tiếp theo}\\\midrule
 Chờ chuẩn bị & Đọc tệp, tạo dữ liệu thô và hồ sơ cột.\\
-\reportband Chờ duyệt ánh xạ & Kiểm tra vai trò cột trước khi chuyển đổi.\\
+Chờ duyệt ánh xạ & Kiểm tra vai trò cột trước khi chuyển đổi.\\
 Chờ kiểm định & Thực hiện phép kiểm định cho lô.\\
-\reportband Chờ xét phát hành & Đối chiếu mã lần chạy, xem phát hiện và xét phát hành.\\
+Chờ xét phát hành & Đối chiếu mã lần chạy, xem phát hiện và xét phát hành.\\
 Lỗi chuẩn bị & Kiểm tra đầu vào trước khi đưa lại về bước chuẩn bị.\\
-\reportband Lỗi kiểm định & Xem lỗi xử lý và đưa lại vào hàng đợi kiểm định.\\
+Lỗi kiểm định & Xem lỗi xử lý và đưa lại vào hàng đợi kiểm định.\\
 Đã phát hành & Trả lại số hồ sơ đã phát hành khi yêu cầu lặp cùng mã lô.\\}
 
 \subsection{Tiếp nhận và lưu trữ dữ liệu}
@@ -63,11 +63,11 @@ Sau khi xác định cột kết quả, bộ chuyển đổi đọc trị số v
 Nhóm dùng SQL~\cite{sql} cho điều kiện có thể phát biểu trên khóa, miền giá trị, khoảng thời gian và nhóm trùng. Truy vấn trả lại khóa dòng và bằng chứng thay vì chỉ một số đếm. Điều này cho phép bộ sửa tiếp tục truy vấn chính xác đối tượng đã bị đánh dấu. Bảng~\ref{rules} nêu các thao tác tiêu biểu.
 
 \wide{Cách định vị vi phạm và giới hạn của bằng chứng}{rules}{p{.16\textwidth}YYY}{
-Điều kiện & Phép xử lý & Bằng chứng cần giữ & Giới hạn khi quyết định sửa\\\midrule
+\thd{Điều kiện} & \thd{Phép xử lý} & \thd{Bằng chứng cần giữ} & \thd{Giới hạn khi quyết định sửa}\\\midrule
 Liên kết hồ sơ & Tìm sự kiện có khóa không tồn tại trong bảng \code{person}. & Khóa sự kiện, mã người bệnh tại nguồn, mã lô. & Thiếu liên kết chưa đủ để xác định hồ sơ cần gắn với sự kiện.\\
-\reportband Số lượng thuốc & Lọc các dòng có số lượng âm. & Trị số và định danh dòng thuốc. & Đổi dấu có thể làm sai ý nghĩa của một điều chỉnh nghiệp vụ.\\
+Số lượng thuốc & Lọc các dòng có số lượng âm. & Trị số và định danh dòng thuốc. & Đổi dấu có thể làm sai ý nghĩa của một điều chỉnh nghiệp vụ.\\
 Đơn vị phép đo & Đối chiếu đơn vị với danh mục của đại lượng. & Tên phép đo, chuỗi đơn vị và trị số. & Đơn vị không nhận diện được chưa đủ căn cứ chọn hệ số.\\
-\reportband Thứ tự ngày & So ngày bắt đầu với ngày kết thúc. & Cặp ngày gốc và loại sự kiện. & Có thể sai một ngày hoặc cả hai.\\
+Thứ tự ngày & So ngày bắt đầu với ngày kết thúc. & Cặp ngày gốc và loại sự kiện. & Có thể sai một ngày hoặc cả hai.\\
 Trùng sự kiện & Gom theo mã người bệnh và các trường nghiệp vụ. & Tập khóa thuộc cùng nhóm. & Chỉ được bỏ bản sao sau khi xác nhận bản cần giữ.\\}
 
 \subsubsection{Phát hiện ngoại lệ}
