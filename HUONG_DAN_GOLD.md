@@ -1,35 +1,45 @@
-# MedHarmoniQ v8 | Sửa dữ liệu và phát hành Gold
+# MedHarmoniQ – Sửa dữ liệu và phát hành Gold
 
 ## Chạy trên Windows
 
-Để các tác vụ hiện tại chạy xong. Sao lưu nếu cần giữ dữ liệu thử. Mã nguồn mới nằm riêng, nhưng lệnh khởi động dùng lại dự án Docker medharmoniq-demo và các vùng lưu hiện có. Không chạy hai phiên bản đồng thời. Không dùng down -v vì sẽ xóa dữ liệu.
+Mở Docker Desktop. Nếu đang cập nhật, chờ các tác vụ cũ hoàn tất và giữ lại tệp `.env.demo` của dự án `medharmoniq-demo`. Tránh chạy đồng thời hai bản trên cùng cổng. Lệnh `down -v` xóa các volume của dự án, bao gồm dữ liệu PostgreSQL.
 
-Tải ZIP vào Downloads, mở Docker Desktop và PowerShell.
+Nếu tải mã nguồn từ GitHub, giải nén trước. Mở thư mục có cả `Start-MedHarmoniQ.ps1` và `docker-compose.cloud.yml`, nhập `pwsh` vào thanh địa chỉ File Explorer rồi nhấn Enter. Cũng có thể mở PowerShell trực tiếp tại thư mục này.
 
 ```powershell
-docker compose ls
-Expand-Archive -LiteralPath "$HOME\Downloads\MedHarmoniQ_Review_v8.zip" -DestinationPath "$HOME\Documents"
-Set-Location "$HOME\Documents\MedHarmoniQ_Review_v8"
-.\Start-GoldDemo.ps1
+.\Start-MedHarmoniQ.ps1
 ```
 
-Lệnh tìm .env.demo trong thư mục hiện tại, rồi các thư mục bản v7, v6, v5, v4, v3, v2, Review, Gold và bigdata-hf-dq trong Documents. Nếu đang dùng tên dự án khác, đối chiếu cấu hình trước khi chạy. Tệp chứa mật khẩu không nên gửi cho người khác. Lệnh thực hiện ba kiểm thử trên cơ sở dữ liệu tạm trước khi thay ứng dụng. Tài khoản PostgreSQL của bản demo cần quyền tạo và xóa cơ sở dữ liệu thử. Khi có lỗi, dừng và đọc thông báo PowerShell. Mở http://localhost:8501, nhấn Ctrl+F5.
+Script ưu tiên `.env.demo` trong thư mục hiện tại. Nếu thiếu, script tìm cấu hình cũ trong các thư mục demo đã biết ở Documents. Trên máy mới chưa có volume, script tạo mật khẩu ngẫu nhiên và mặc định tắt LLM. Khi có volume nhưng thiếu cấu hình phù hợp, hãy khôi phục đúng `.env.demo` đã dùng để tạo database. Không chia sẻ mật khẩu hoặc đưa tệp này lên GitHub.
 
-Với máy mới chưa có cấu hình và chưa có volume, script tạo .env.demo cục bộ với mật khẩu ngẫu nhiên, mặc định chạy offline. Nếu đã có volume nhưng thiếu cấu hình, khôi phục .env.demo cũ. Không gửi tệp này cho người khác hoặc đưa lên Git.
+Script chạy lần lượt `scripts.check_gold_review`, `scripts.check_source_review` và `scripts.check_manual_review` trước khi khởi động ứng dụng. Các kiểm thử cần quyền tạo và xóa cơ sở dữ liệu tạm. Khi hoàn tất, trình duyệt mở địa chỉ ứng dụng, mặc định là <http://localhost:8501>.
 
-## Demo V8 trong năm trang
+### Khi khởi động gặp lỗi
+
+- Nếu PowerShell báo không tìm thấy script, kiểm tra thư mục hiện tại bằng `Get-Location` và `Test-Path .\Start-MedHarmoniQ.ps1`.
+- Nếu Windows chặn tệp tải về, chỉ sau khi kiểm tra nguồn và nội dung script, chạy `Unblock-File -LiteralPath .\Start-MedHarmoniQ.ps1` rồi thử lại.
+- Nếu gặp `No module named scripts.check_...`, kiểm tra thư mục `src/scripts` có đủ ba tệp kiểm thử và tải lại toàn bộ mã nguồn cùng nhánh.
+- Để kiểm tra dịch vụ và xem nhật ký trên máy đã có `.env.demo`, chạy các lệnh dưới đây trong PowerShell.
+
+```powershell
+$env:HF_ENV_FILE = ".env.demo"
+docker compose --env-file .env.demo -p medharmoniq-demo -f docker-compose.cloud.yml ps
+docker compose --env-file .env.demo -p medharmoniq-demo -f docker-compose.cloud.yml logs --tail 100 app worker postgres
+```
+
+## Sử dụng năm trang chức năng
 
 1. **Nạp & Harmonize**. Chọn ＋ Lô mới ở thanh bên, chọn bệnh viện rồi tải tệp hoặc sinh dữ liệu. Để tái hiện thử nghiệm UI, chọn VN hoặc EU SI, 1.000 dòng, seed 42, giữ tỷ lệ lỗi mặc định. Mở Nâng cao để điều chỉnh từng loại hoặc Bỏ chọn tất cả để tạo lô sạch.
 2. Nhấn Tiếp theo, nạp Bronze và chờ worker. Xem Profile, sang Mapping Agent. Worker tạo ánh xạ heuristic ban đầu. Muốn đổi chế độ, chọn rồi bấm Phân tích & Đề xuất Mapping. Dùng heuristic và LLM none để chạy nội bộ. Dịch vụ bên ngoài cần API hợp lệ và có thể nhận mẫu dữ liệu. Chỉ sử dụng nguồn được phép chia sẻ.
 3. Rà soát các cột hoặc dùng khuôn demo với lô giả lập. Xem Dry-run rồi nhập người duyệt và xác nhận nạp. Đổi lô trước khi xác nhận sẽ bỏ bản nháp. Nếu hàng đợi không chuyển, kiểm tra container worker và nhấn Cập nhật trạng thái.
 4. **Dashboard**. Xem dữ liệu của lô đang chọn, biểu đồ, luật, lịch sử và bằng chứng. DQ Score là kết quả tại lúc kiểm định. Tỷ lệ đạt Gold có thể tăng sau xác minh. Khi đang xem lịch sử, quay về lượt hiện tại để xem KPI và đi tới bước duyệt.
-5. **Duyệt & Gold**. Thực hiện quy trình V7 bên dưới. Dùng một nơi duy nhất để sửa, kiểm định lại và phát hành. Dashboard không có lệnh xóa dữ liệu, thay luật hoặc tạo lượt kiểm tra độc lập.
+5. **Duyệt & Gold**. Thực hiện quy trình bên dưới. Dùng một nơi duy nhất để sửa, kiểm định lại và phát hành. Dashboard không có lệnh xóa dữ liệu, thay luật hoặc tạo lượt kiểm tra độc lập.
 6. **Benchmark**. Xem tệp kết quả đã lưu. Đây là trang chỉ đọc độc lập với lô, không chạy lại thực nghiệm.
-7. **Quản lý lô**. Lọc theo bệnh viện, xem trạng thái và danh sách Gold chung. Chọn lô trên thanh bên, truy cập lại đúng bước của lô hoặc xem biên nhận đã khóa. Lô cũ của V7 được đọc từ cùng registry. Dữ liệu từng chạy ở chế độ một nguồn không tự động nhập vào registry.
+7. **Quản lý lô**. Lọc theo bệnh viện, xem trạng thái và danh sách Gold chung. Chọn lô trên thanh bên, truy cập lại đúng bước của lô hoặc xem biên nhận đã khóa. Các lô cũ được đọc từ cùng registry. Dữ liệu từng chạy ở chế độ một nguồn không tự động nhập vào registry.
 
 ### Cấu hình
 
-Dùng HF_REGISTRY_MODE=2 cho giao diện hợp nhất. Chế độ 0 giữ ứng dụng một nguồn. Chế độ 1 giữ màn hình registry V7. Khi HF_SUBMISSION_HOSPITAL được đặt, ứng dụng giới hạn chức năng theo luồng gửi của bệnh viện. Phân quyền thực tế cần triển khai ở lớp truy cập.
+Dùng HF_REGISTRY_MODE=2 cho giao diện hợp nhất. Chế độ 0 giữ ứng dụng một nguồn. Chế độ 1 giữ màn hình registry cũ. Khi HF_SUBMISSION_HOSPITAL được đặt, ứng dụng giới hạn chức năng theo luồng gửi của bệnh viện. Phân quyền thực tế cần triển khai ở lớp truy cập.
 
 ## Ngưỡng và danh sách sửa
 
@@ -39,17 +49,17 @@ Ví dụ với 334 hồ sơ, ngưỡng 90% cần ít nhất 301 hồ sơ, 91% c�
 
 **Sửa thủ công** tự loại phép đo đã khớp cả trị số và đơn vị với bản gốc giả lập trước khi chia trang. Cảnh báo IQR hợp lệ vẫn nằm trong Xác minh thống kê. Khi thiếu chứng cứ hoặc không xác định được dòng nguồn, mục đó không được tự điền và không được tính là đã khớp. Tắt tự tra cứu để kiểm tra bằng chứng từ riêng. Khi hết mục trong một nhóm, chuyển sang nhóm khác. Kiểm định lại sau khi hoàn tất sửa.
 
-## V8 · Bản gốc trong PostgreSQL
+## Bản gốc trong PostgreSQL
 
-**Lô mới.** Mở Nạp & Harmonize → ＋ Lô mới → Sinh nguồn giả lập. Chọn bệnh viện, cấu trúc, số dòng và seed. Bật tiêm lỗi nếu muốn thực hành sửa. Tệp gửi tới Bronze giữ nguyên. V8 lưu bản trước tiêm và các thông số tạo dữ liệu cùng lúc với thao tác gửi lô. Không cần Excel.
+**Lô mới.** Mở Nạp & Harmonize → ＋ Lô mới → Sinh nguồn giả lập. Chọn bệnh viện, cấu trúc, số dòng và seed. Bật tiêm lỗi nếu muốn thực hành sửa. Tệp gửi tới Bronze giữ nguyên. MedHarmoniQ lưu bản trước tiêm và các thông số tạo dữ liệu cùng lúc với thao tác gửi lô. Không cần Excel.
 
-**Lô cũ.** Chọn đúng lô chưa phát hành ở trạng thái Chờ duyệt DQ / Gold, ví dụ lô VN có mã bắt đầu bằng 6b475403. Nhấn Khôi phục bản gốc giả lập một lần. V8 đối chiếu toàn bộ tệp trước khi lưu, không thay đổi lịch sử hoặc kích hoạt DQ. Nếu khác phiên bản bộ sinh hoặc nội dung không khớp, dùng chứng từ riêng. Lô đã phát hành giữ nguyên. Tệp người dùng gửi từ V8 không được tự nhận diện là dữ liệu mô phỏng.
+**Lô cũ.** Chọn đúng lô chưa phát hành ở trạng thái Chờ duyệt DQ / Gold, ví dụ lô VN có mã bắt đầu bằng 6b475403. Nhấn Khôi phục bản gốc giả lập một lần. MedHarmoniQ đối chiếu toàn bộ tệp trước khi lưu, không thay đổi lịch sử hoặc kích hoạt DQ. Nếu khác phiên bản bộ sinh hoặc nội dung không khớp, dùng chứng từ riêng. Lô đã phát hành giữ nguyên. Tệp do người dùng tải lên không được tự nhận diện là dữ liệu mô phỏng.
 
 **Ánh xạ.** Kiểm tra đúng cột ID, ngày, chỉ số và đơn vị. Với tên cột lạ hoặc rút gọn, có thể chọn Dùng khuôn cột và đơn vị của bộ sinh cho lượt demo, sau đó chạy thử và xác nhận. Tùy chọn này dùng cấu trúc đã biết của mẫu. Không bật khi đánh giá khả năng ánh xạ của Agent.
 
 **Đối chiếu.** Sau khi xử lý đề xuất Agent, chọn Sửa thủ công. Công tắc Tự tra cứu bản gốc từ PostgreSQL mặc định bật ở lô đã có bản gốc. Chọn loại lỗi và xem trước từng mục. Kiểm tra và bấm Xác nhận và lưu phép đo. Không có thay đổi nếu chưa bấm. Hết nhóm thì đổi loại lỗi. Chỉ sửa khi giá trị khác bản gốc, không thay đổi giá trị đúng vì bị đánh dấu IQR. Tắt công tắc để nhập tay hoặc dùng CSV riêng.
 
-**Xác minh.** Xem cột Trước tiêm lỗi và So với bản gốc trong bảng xem trước. Nếu có khác biệt, đối chiếu lại và xử lý trước khi xác nhận. Không xác minh hàng loạt các mục chưa đủ căn cứ. V8 không tự xác minh. Sau khi sửa xong, kiểm định lại trước khi xác minh.
+**Xác minh.** Xem cột Trước tiêm lỗi và So với bản gốc trong bảng xem trước. Nếu có khác biệt, đối chiếu lại và xử lý trước khi xác nhận. Không xác minh hàng loạt các mục chưa đủ căn cứ. MedHarmoniQ không tự xác minh. Sau khi sửa xong, kiểm định lại trước khi xác minh.
 
 **Thực nghiệm.** Chứng từ giả lập chỉ dùng để minh họa hoặc kiểm thử có giám sát. Không dùng kết quả dựa trên đáp án gốc làm điểm sửa lỗi độc lập. Không đưa kho demo_reference vào chương trình đo E1–E8.
 
@@ -77,12 +87,12 @@ Chọn lô đã kiểm định. Tên người duyệt dùng cho duyệt đề xu
 8. Xác minh thống kê cho phép chọn cùng quy tắc IQR, tối đa 50 cảnh báo/lượt. Với bất thường theo năm, xem từng hồ sơ. Nếu bảng ghi Đã sửa có chứng từ, cần đọc lại căn cứ trước khi xác nhận. Khi thiếu căn cứ hãy để chờ.
 9. Chỉ phát hành Gold khi đạt ngưỡng và có kết quả hợp lệ. Không hạ ngưỡng để vượt kiểm soát. Sau phát hành, lịch sử vẫn tra cứu được nhưng không sửa trong lô đó nữa.
 
-## V8 · Sử dụng màn hình quản lý lô
+## Sử dụng màn hình quản lý lô
 
 1. Nếu chưa có lô, chọn ＋ Lô mới. Khi có lô, chọn bệnh viện và lô đang làm. Màn hình kiểm tra trạng thái mỗi 4 giây khi đang đợi worker.
 2. Xem trước ánh xạ. Mỗi lần sửa bảng ánh xạ cần xem trước lại. Nhập tên người duyệt ánh xạ và xác nhận nạp.
 3. Nhập tên Người duyệt cho lô. Xử lý các đề xuất có phương án. Nếu chưa có căn cứ thì dừng hoặc từ chối. Không duyệt chỉ để tăng tỷ lệ. Khi không còn phương án chờ, chuyển sang sửa thủ công. Kiểm định lại sau thay đổi. Lượt mới có thể phát sinh nhóm đề xuất mới.
-4. Dùng Chi tiết hồ sơ bị giữ lại để xem số người theo quy tắc. Ưu tiên cột Chỉ còn 1 cảnh báo khi có căn cứ. Tổng số theo nhóm có thể lớn hơn số hồ sơ bị giữ lại. Mốc sau mỗi DQ chỉ có từ khi cài V5.
+4. Dùng Chi tiết hồ sơ bị giữ lại để xem số người theo quy tắc. Ưu tiên cột Chỉ còn 1 cảnh báo khi có căn cứ. Tổng số theo nhóm có thể lớn hơn số hồ sơ bị giữ lại. Các lượt kiểm định cũ có thể thiếu số liệu tại thời điểm kiểm định.
 5. Chỉ xác minh khi không còn sửa dữ liệu. Nếu đã đạt ngưỡng đã chọn, xem lại số được phát hành và giữ lại. Kiểm tra tên người duyệt, đánh dấu xác nhận và phát hành. Lô đã phát hành được khóa. Tải báo cáo JSON ở phần tổng quan để giữ số liệu đã tổng hợp.
 
 ### CSV đối chiếu riêng

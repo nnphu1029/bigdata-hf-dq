@@ -1,18 +1,31 @@
-**Bản V8 cho Windows** · [Cách chạy, nghiệp vụ, ví dụ](HUONG_DAN_GOLD.md) · [Phạm vi kiểm thử](Bao_cao_Gold.md)
-
 # MedHarmoniQ — Registry Data Quality & Harmonization
 
 MedHarmoniQ là prototype kiểm soát chất lượng và hài hòa dữ liệu suy tim theo OMOP CDM 5.4. README này là điểm bắt đầu để tìm mã nguồn, cấu trúc thư mục và tài liệu của dự án. Tên module Python `hf_omop_demo` và tên dịch vụ/volume được giữ để tương thích với dữ liệu hiện có.
 
-## Demo V8 cho cả nhóm
+## Khởi động nhanh trên Windows
 
-Mở Docker Desktop và chạy `./Start-GoldDemo.ps1` trong PowerShell ở thư mục dự án. Chọn **＋ Lô mới** ở thanh bên để bắt đầu. Bản hợp nhất dùng `HF_REGISTRY_MODE=2`, cần cả app, worker và PostgreSQL. Dùng cùng phiên bản trên mọi máy. Mỗi máy chạy Docker riêng sẽ có dữ liệu riêng. Để xem cùng một lô, cả nhóm phải dùng cùng một hệ thống triển khai.
+1. Giải nén toàn bộ mã nguồn hoặc clone repository. Mở Docker Desktop và chờ Docker sẵn sàng.
+2. Mở PowerShell tại thư mục chứa [Start-MedHarmoniQ.ps1](Start-MedHarmoniQ.ps1) và `docker-compose.cloud.yml`.
+3. Chạy lệnh sau.
+
+```powershell
+.\Start-MedHarmoniQ.ps1
+```
+
+Script dùng dự án Docker Compose `medharmoniq-demo` và cấu hình `.env.demo`. Script build ứng dụng, khởi động PostgreSQL, chạy ba kiểm thử tích hợp trên cơ sở dữ liệu tạm rồi khởi động `app` và `worker`. Nếu một bước thất bại, xem thông báo lỗi đầu tiên trong PowerShell.
+
+Khi các dịch vụ đã sẵn sàng, mở <http://localhost:8501> nếu dùng cổng mặc định. Chọn **＋ Lô mới** trên thanh bên. Script bật giao diện hợp nhất với `HF_REGISTRY_MODE=2`. Mỗi máy chạy Docker riêng có dữ liệu riêng. Để xem cùng một lô, cả nhóm cần truy cập cùng một hệ thống.
+
+**Nếu đã có dữ liệu**, giữ lại `.env.demo` và các volume hiện có. Không đưa tệp chứa mật khẩu lên GitHub. Lệnh `docker compose up` dùng cấu hình mặc định của dự án và chỉ khởi động PostgreSQL.
+
+[Hướng dẫn sử dụng và xử lý lỗi](HUONG_DAN_GOLD.md) · [Phạm vi kiểm thử](Bao_cao_Gold.md)
 
 ## Cấu trúc hiện tại
 
 ```text
 bigdata-hf-dq/
 ├── README.md                   # Tổng quan, cấu trúc và mục lục tài liệu
+├── Start-MedHarmoniQ.ps1       # Khởi động hệ thống trên Windows
 ├── Dockerfile                  # Image Python 3.11
 ├── docker-compose.yml          # PostgreSQL local
 ├── docker-compose.cloud.yml    # App + worker + PostgreSQL trên VM
@@ -49,7 +62,7 @@ bigdata-hf-dq/
 <a id="local"></a>
 ### Cài đặt và chạy local
 
-Để dùng V8 khi chạy Python ngoài Docker, sau khi cấu hình PostgreSQL hãy đặt `$env:HF_REGISTRY_MODE = "2"` ở PowerShell chạy Streamlit. Trong cửa sổ PowerShell thứ hai cùng thư mục, chạy `.venv/Scripts/python.exe -m hf_omop_demo.registry_batches` với cùng cấu hình PostgreSQL. Cách chạy Streamlit riêng bên dưới mặc định mở giao diện cũ nếu không đặt biến.
+Để dùng giao diện hợp nhất khi chạy Python ngoài Docker, sau khi cấu hình PostgreSQL hãy đặt `$env:HF_REGISTRY_MODE = "2"` ở PowerShell chạy Streamlit. Trong cửa sổ PowerShell thứ hai cùng thư mục, chạy `.venv/Scripts/python.exe -m hf_omop_demo.registry_batches` với cùng cấu hình PostgreSQL. Cách chạy Streamlit riêng bên dưới mặc định mở giao diện cũ nếu không đặt biến.
 
 Yêu cầu Python 3.10+ và Docker Compose; Dockerfile dùng Python 3.11, PostgreSQL dùng phiên bản 16. Chạy các lệnh sau từ thư mục gốc dự án trên PowerShell:
 
