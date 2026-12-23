@@ -28,7 +28,12 @@ st.set_page_config(
 )
 inject_styles()
 
-if os.getenv("HF_REGISTRY_MODE") == "1":
+if os.getenv("HF_REGISTRY_MODE") == "2" and not os.getenv("HF_SUBMISSION_HOSPITAL"):
+    from apps.views.unified import navigate
+    navigate()
+    st.stop()
+
+if os.getenv("HF_REGISTRY_MODE") == "1" or os.getenv("HF_SUBMISSION_HOSPITAL"):
     from apps.views.registry_batches import render_registry_batches
 
     render_registry_batches()

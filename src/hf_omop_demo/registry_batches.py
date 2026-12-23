@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import time
 from contextlib import contextmanager
@@ -18,7 +19,8 @@ from agent.harmonizer.profiler import profile_bronze_table
 from agent.harmonizer.sql_compiler import dry_run_preview
 from .bronze_etl import normalize_from_mapping
 from .db import SOURCE_ROOT, execute_sql_file, get_engine
-from .gold import assess, lock_demo_source
+from .gold import assess, lock_demo_source, pending_edits, blockers
+from .verification import eligible_sql, has_history
 from .pipeline import run_pipeline
 from .schema_spec import SCHEMA_SPEC
 from .source_loader import RAW_BRONZE_TABLE, RAW_BRONZE_SCHEMA, load_single_source_dataframe, read_uploaded_file
@@ -60,6 +62,22 @@ def initialize(engine) -> None:
         """)
 
 
+        conn.exec_driver_sql("""CREATE TABLE IF NOT EXISTS registry.checkpoint (
+            batch_id varchar(36) REFERENCES registry.batch(batch_id), run_id varchar(36),
+            checked_at timestamptz DEFAULT now(), eligible integer, total integer,
+            PRIMARY KEY(batch_id,run_id))""")
+
+
+        from .synthetic_reference import install
+        install(conn)
+
+
+def checkpoints(engine,batch_id):
+    with engine.connect() as c:
+        return [dict(row) for row in c.execute(text("""SELECT run_id, checked_at, eligible,total
+        FROM registry.checkpoint WHERE batch_id=:id ORDER BY checked_at"""),{"id":batch_id}).mappings()]
+
+
 def submit(engine, hospital: str, filename: str, payload: bytes) -> str:
     if hospital not in HOSPITALS or Path(filename).suffix.lower() not in {".csv", ".jsonl", ".ndjson"}:
         raise ValueError("Chọn bệnh viện và file CSV hoặc JSONL.")
@@ -77,7 +95,7 @@ def submit(engine, hospital: str, filename: str, payload: bytes) -> str:
 def list_batches(engine, hospital: str | None = None) -> list[dict]:
     with engine.connect() as conn:
         batches = [dict(row) for row in conn.execute(text("""
-            SELECT batch_id, hospital, filename, state, mapping_json, run_id, bronze_rows, error, submitted_at
+            SELECT batch_id, hospital, filename, origin, state, mapping_json, run_id, bronze_rows, error, submitted_at
             FROM registry.batch WHERE CAST(:hospital AS text) IS NULL OR hospital = :hospital
             ORDER BY submitted_at DESC, batch_id DESC
         """), {"hospital": hospital}).mappings()]
@@ -148,6 +166,11 @@ def _process_check(conn, batch) -> None:
         outcome = run_demo_check(engine, run_pipeline, report=LOGGER.info)
     if outcome is None:
         raise RuntimeError("Lô đang được kiểm tra. Hãy thử lại.")
+    with batch_engine(batch["batch_id"]) as engine, engine.connect() as source:
+        gate = assess(source, None)  # Snapshot counts only, before a reviewer chooses a threshold.
+        if gate and gate["run_id"] == outcome[0]["run_id"]:
+            conn.execute(text("""INSERT INTO registry.checkpoint(batch_id,run_id,eligible,total)
+                VALUES(:id,:run_id,:eligible,:total) ON CONFLICT DO NOTHING"""),{**gate,"id":batch["batch_id"]})
     conn.execute(text("""
         UPDATE registry.batch SET state = 'review', run_id = :run, error = NULL
         WHERE batch_id = :id
@@ -209,14 +232,15 @@ def approve_mapping(engine, batch_id: str, spec: MappingSpec, reviewer: str) -> 
         """), {"id": batch_id, "mapping": spec.model_dump_json(), "reviewer": reviewer.strip()})
 
 
-def requeue(engine, batch_id: str) -> None:
+def requeue(engine, batch_id: str, *, expected_run=None) -> None:
     with engine.begin() as conn:
         updated = conn.execute(text("""
             UPDATE registry.batch
             SET state = CASE WHEN state = 'failed_prepare' THEN 'queued' ELSE 'dq_queued' END,
                 error = NULL
             WHERE batch_id = :id AND state IN ('failed_prepare', 'failed_dq', 'review')
-        """), {"id": batch_id})
+              AND (CAST(:expected AS text) IS NULL OR run_id=:expected)
+        """), {"id": batch_id, "expected":expected_run})
         if updated.rowcount != 1:
             raise ValueError("Lô không thể chạy lại ở trạng thái hiện tại.")
 
@@ -246,6 +270,11 @@ def _create_gold(dest) -> None:
             released_at timestamptz NOT NULL DEFAULT now()
         )
     """)
+    dest.exec_driver_sql("""ALTER TABLE registry_gold.release
+        ADD COLUMN IF NOT EXISTS released_by text,
+        ADD COLUMN IF NOT EXISTS total_count integer,
+        ADD COLUMN IF NOT EXISTS review_revision integer,
+        ADD COLUMN IF NOT EXISTS remaining jsonb""")
     for table, definition in SCHEMA_SPEC.items():
         pk = definition["primary_key"]
         fields = []
@@ -267,6 +296,7 @@ def _create_gold(dest) -> None:
 
 
 def _copy_gold(source, dest, batch, gate) -> None:
+    members = eligible_sql(has_history(source))
     people: dict[int, int] = {}
     for table, definition in SCHEMA_SPEC.items():
         pk = definition["primary_key"]
@@ -279,11 +309,7 @@ def _copy_gold(source, dest, batch, gate) -> None:
             insert_people = target.insert().returning(target.c.source_row_id, target.c.person_id)
         rows = source.execute(text(f"""
             SELECT source.* FROM cdm.{table} source
-            JOIN cdm.person person USING (person_id)
-            WHERE NOT EXISTS (
-                SELECT 1 FROM analytics.issue_detail d
-                WHERE d.run_id = :run_id AND d.person_id = person.person_id AND d.severity <> 'INFO'
-            )
+            JOIN ({members}) AS eligible USING (person_id)
         """).execution_options(yield_per=1000), {"run_id": gate["run_id"]}).mappings()
         for page in rows.partitions(1000):
             entries = []
@@ -299,10 +325,13 @@ def _copy_gold(source, dest, batch, gate) -> None:
             else:
                 dest.execute(query, entries)
 
+    if len(people) != gate["eligible"]:
+        raise ValueError("Số hồ sơ đã sao chép khác kết quả xét duyệt. Hủy phát hành.")
 
-def release(engine, batch_id: str, threshold: int) -> int:
-    if not 0 <= threshold <= 100:
-        raise ValueError("Ngưỡng Gold phải từ 0 đến 100%.")
+
+def release(engine, batch_id: str, threshold: int, *, reviewer="", confirmed=False, expected_run=None, expected_count=None, expected_revision=None) -> int:
+    if type(threshold) is not int or not 1 <= threshold <= 100:
+        raise ValueError("Ngưỡng Gold phải là số nguyên từ 1 đến 100%.")
     with engine.begin() as dest:
         batch = dest.execute(text("""
             SELECT batch_id, hospital, state, run_id FROM registry.batch WHERE batch_id = :id FOR UPDATE
@@ -311,19 +340,30 @@ def release(engine, batch_id: str, threshold: int) -> int:
             return dest.execute(text("""
                 SELECT person_count FROM registry_gold.release WHERE batch_id = :id
             """), {"id": batch_id}).scalar_one()
+        if not isinstance(reviewer,str) or not reviewer.strip() or confirmed is not True:
+            raise ValueError("Nhập người phát hành và xác nhận bảng tổng kết.")
+        if None in (expected_run,expected_count,expected_revision):
+            raise ValueError("Thiếu thông tin lần kiểm định. Cập nhật lại trang.")
         if batch["state"] != "review":
             raise ValueError("Chỉ phát hành lô đã kiểm tra.")
         with batch_engine(batch_id) as isolated, isolated.begin() as source:
             source.execute(text("SELECT pg_advisory_xact_lock(:lock)"), {"lock": REVIEW_LOCK})
             lock_demo_source(source)
             gate = assess(source, threshold)
-            if not gate or not gate["passed"] or gate["run_id"] != batch["run_id"]:
+            if not gate or gate["published"] or not gate["passed"] or gate["run_id"] != batch["run_id"]:
                 raise ValueError("Chưa đủ điều kiện Gold. Hãy kiểm tra hoặc chạy lại DQ.")
+            if ((expected_revision is not None and expected_revision != gate["review_revision"]) or
+                    (expected_run is not None and expected_run != gate["run_id"]) or
+                    (expected_count is not None and expected_count != gate["eligible"])):
+                raise ValueError("Dữ liệu đã thay đổi. Hãy kiểm tra lại số hồ sơ trước khi phát hành.")
+            if pending_edits(source,gate["run_id"]):
+                raise ValueError("Còn đề xuất có phương án sửa chưa được duyệt hoặc từ chối.")
+            details = json.dumps(blockers(source,gate["run_id"]))
             _create_gold(dest)
             dest.execute(text("""
-                INSERT INTO registry_gold.release (batch_id, run_id, hospital, threshold, person_count)
-                VALUES (:batch_id, :run_id, :hospital, :threshold, :person_count)
-            """), {**batch, "threshold": threshold, "person_count": gate["eligible"]})
+                INSERT INTO registry_gold.release (batch_id, run_id, hospital, threshold, person_count,released_by,total_count,review_revision,remaining)
+                VALUES (:batch_id, :run_id, :hospital, :threshold, :person_count,:who,:total,:rev,CAST(:details AS jsonb))
+            """), {**batch, "threshold": threshold, "person_count": gate["eligible"],"who":reviewer.strip(),"total":gate["total"],"rev":expected_revision,"details":details})
             _copy_gold(source, dest, batch, gate)
             dest.execute(text("UPDATE registry.batch SET state = 'released' WHERE batch_id = :id"),
                          {"id": batch_id})
@@ -336,8 +376,10 @@ def list_releases(engine) -> list[dict]:
         if conn.exec_driver_sql("SELECT to_regclass('registry_gold.release')").scalar_one() is None:
             return []
         return [dict(row) for row in conn.exec_driver_sql("""
-            SELECT batch_id, hospital, run_id, threshold, person_count, released_at
-            FROM registry_gold.release ORDER BY released_at DESC
+            SELECT batch_id, hospital, run_id, threshold, person_count, released_at,
+              to_jsonb(r)->>'released_by' released_by, (to_jsonb(r)->>'total_count')::integer total_count,
+              to_jsonb(r)->'remaining' remaining, to_jsonb(r)->>'review_revision' review_revision
+            FROM registry_gold.release r ORDER BY released_at DESC
         """).mappings()]
 
 

@@ -1,6 +1,7 @@
 """4-step Ingestion & Harmonization Wizard page for OMOP CDM 5.4."""
 from __future__ import annotations
 
+import hashlib
 import html
 import os, random, time
 from typing import Any
@@ -35,7 +36,8 @@ _BRONZE_KEYS = ("cdm_mapping_spec", "cdm_raw_mapping_spec", "cdm_focus", "cdm_fi
 
 def _safe_log(engine: Any, msg: str, *, level: str = "INFO", source: str = "ingest") -> None:
     try:
-        log_event(engine, msg, level=level, source=source)
+        if engine is not None:
+            log_event(engine, msg, level=level, source=source)
     except Exception:
         pass
 
@@ -221,10 +223,11 @@ def _nav_row(back_step: int | None, next_step: int | None, next_label: str = "",
             st.rerun()
 
 
-def _render_step1(engine: Any) -> None:
+def _render_step1(engine: Any, *, registry=False) -> None:
     stretch = st_stretch_kwargs()
     st.subheader("Bước 1: Chọn nguồn dữ liệu")
-    _resume_bronze(engine)
+    if not registry:
+        _resume_bronze(engine)
     cfg = st.session_state.get("cdm_generation_config", {})
     saved_rates = cfg.get("rates", gen.ERROR_RATES)
     for k, _, _ in CDM_ERRORS:
@@ -234,23 +237,23 @@ def _render_step1(engine: Any) -> None:
     tab_up, tab_pre = st.tabs(["Upload file (CSV / JSONL)", "Sinh nguồn giả lập (Preset)"])
     with tab_up:
         up = st.file_uploader("Kéo thả một bảng dữ liệu hoặc chọn tệp để tải lên", label_visibility="collapsed", type=["csv", "jsonl", "ndjson"], key="cdm_uploaded_file")
-        if up is not None and st.session_state.get("cdm_upload_token") != (tok := f"{up.name}:{up.size}"):
+        if up is not None and st.session_state.get("cdm_upload_token") != (tok := (up.name, hashlib.sha256(up.getbuffer()).hexdigest())):
             try:
                 df_up = read_uploaded_file(up.getvalue(), up.name)
             except Exception as exc:
                 _safe_log(engine, f"Lỗi đọc file upload '{up.name}': {exc}", level="ERROR")
                 st.error(f"Không đọc được file {up.name}: {exc}")
             else:
-                st.session_state.update({"cdm_upload_token": tok, "cdm_dataset_pending": True, "cdm_dataset": {"mode": "upload", "source_name": up.name, "preset": "uploaded", "df": df_up, "truth": None, "clean": None, "n": len(df_up), "n_dup": 0, "seed": None, "rates": {}, "seconds": 0.0, "ground_truth_mapping": None}})
+                st.session_state.update({"cdm_upload_token": tok, "cdm_dataset_pending": True, "cdm_dataset": {"mode": "upload", "payload": up.getvalue() if registry else None, "source_name": up.name, "preset": "uploaded", "df": df_up, "truth": None, "clean": None, "n": len(df_up), "n_dup": 0, "seed": None, "rates": {}, "seconds": 0.0, "ground_truth_mapping": None}})
                 _clear_downstream(include_bronze=True)
                 _safe_log(engine, f"Đã đọc file nguồn '{up.name}' ({len(df_up):,} dòng x {len(df_up.columns)} cột).")
                 st.rerun()
 
     with tab_pre:
-        pkeys, dp = list(SCHEMA_PRESETS.keys()), cfg.get("preset", "unseen_vn_abbrev")
+        pkeys, dp = list(SCHEMA_PRESETS.keys()), cfg.get("preset", "vn_hospital" if registry else "unseen_vn_abbrev")
         preset = st.selectbox("Cấu trúc schema bệnh viện giả lập", pkeys, index=pkeys.index(dp) if dp in pkeys else pkeys.index("unseen_vn_abbrev"), format_func=lambda k: SCHEMA_PRESETS[k]["label"], key="cdm_preset_choice")
         c1, c2, c3 = st.columns([2, 2, 3], vertical_alignment="bottom")
-        n = int(c1.number_input("Số bản ghi gốc", min_value=1_000, max_value=200_000, value=int(cfg.get("n", 1_000)), step=1_000, help="Chưa tính các bản ghi trùng lặp được thêm vào."))
+        n = int(c1.number_input("Số bản ghi gốc", min_value=100 if registry else 1_000, max_value=200_000, value=int(cfg.get("n", 1_000)), step=100 if registry else 1_000, help="Chưa tính các bản ghi trùng lặp được thêm vào."))
         rand_seed = c3.checkbox("Dùng seed ngẫu nhiên mỗi lần sinh", value=bool(cfg.get("random_seed", False)))
         seed = int(c2.number_input("Seed", min_value=0, max_value=2**31 - 1, value=int(cfg.get("seed", 42)), step=1, disabled=rand_seed))
 
@@ -307,12 +310,13 @@ def _render_step1(engine: Any) -> None:
     _nav_row(None, 2, "Tiếp theo: Nạp Bronze →")
 
 
-def _render_step2(engine: Any) -> None:
+def _render_step2(engine: Any, *, registry=False) -> None:
     stretch = st_stretch_kwargs()
     st.subheader("Bước 2: Nạp Bronze & Phân tích Profile")
-    _resume_bronze(engine)
+    if not registry:
+        _resume_bronze(engine)
     ds = st.session_state.get("cdm_dataset")
-    if ds is not None:
+    if ds is not None and not registry:
         df_src, src_name = ds["df"], ds.get("source_name", "raw_source.csv")
         if st.session_state.get("cdm_bronze_profile") is None:
             st.info(f"Nguồn đang chờ nạp: **{src_name}** ({len(df_src):,} dòng x {len(df_src.columns)} cột, chế độ: `{ds.get('mode', 'unknown')}`).")
@@ -334,7 +338,7 @@ def _render_step2(engine: Any) -> None:
         st.success(f"Đã nạp `{u['source_name']}` vào `{u['source_table']}` ({u['row_count']:,} dòng x {u['column_count']} cột; mẫu profile: {prof.sample_size:,} dòng)." if u else f"Đã phân tích profile `{prof.source_name}` ({prof.row_count:,} dòng, {len(prof.columns)} cột).")
         prof_df = pd.DataFrame([{"Tên cột": c.name, "Kiểu suy luận": c.inferred_dtype, "Mẫu / Phân bố": _summarize_pattern(c), "Tỷ lệ Null": round(c.null_rate * 100.0, 1), "Giá trị duy nhất": c.unique_count, "Giá trị mẫu": ", ".join((c.top_values or c.sample_values)[:4])} for c in prof.columns])
         st.dataframe(prof_df, hide_index=True, column_config={"Tỷ lệ Null": st.column_config.NumberColumn("Tỷ lệ Null (%)", format="%.1f%%")}, **stretch)
-    _nav_row(1, 3, "Tiếp theo: Mapping Agent →", next_disabled=st.session_state.get("cdm_bronze_profile") is None)
+    _nav_row(None if registry else 1, 3, "Tiếp theo: Mapping Agent →", next_disabled=st.session_state.get("cdm_bronze_profile") is None)
 
 
 def _render_step3(engine: Any) -> None:
@@ -365,6 +369,8 @@ def _render_step3(engine: Any) -> None:
         llm_key_in = k2.text_input("System-2 LLM API Key (tùy chọn)", value="", type="password", placeholder="Đang dùng .env" if llm_env_set else "Chưa đặt trong .env", disabled=(llm_b == "none"), key="cdm_llm_api_key")
         st.caption("API key nhập ở đây chỉ giữ tạm trong phiên trình duyệt (RAM), không ghi ra đĩa hay Git.")
 
+    if st.session_state.get("v8_batch") and (dec_b != "heuristic" or llm_b != "none"):
+        st.caption("Chế độ có API có thể gửi mẫu cột tới dịch vụ đã chọn. Dùng heuristic và tắt LLM để chạy nội bộ.")
     if run_clicked:
         try:
             with st.spinner("Harmonization Agent đang phân tích phân bố cột và suy luận ánh xạ OMOP..."):
@@ -382,6 +388,8 @@ def _render_step3(engine: Any) -> None:
             _safe_log(engine, f"Lỗi Harmonization Agent: {exc}", level="ERROR", source="harmonizer")
             st.error(f"Phân tích mapping thất bại: {exc}")
         else:
+            st.session_state["mapping_version"] = st.session_state.get("mapping_version", 0) + 1
+            st.session_state.pop("v8_template", None)
             st.session_state["cdm_mapping_spec"] = st.session_state["cdm_raw_mapping_spec"] = spec
             for k in ("cdm_focus", "cdm_filter_pending", "cdm_dry_run"):
                 st.session_state.pop(k, None)
@@ -417,7 +425,7 @@ def _render_step3(engine: Any) -> None:
     _nav_row(2, 4, "Tiếp theo: Dry-run & Nạp CDM →", next_disabled=bool(val_err))
 
 
-def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
+def _render_step4(engine: Any, dashboard_page: Any = None, *, registry_batch=None) -> None:
     stretch = st_stretch_kwargs()
     st.subheader("Bước 4: Dry-run & Nạp vào 4 bảng OMOP CDM")
     spec, prof = st.session_state.get("cdm_mapping_spec"), st.session_state.get("cdm_bronze_profile")
@@ -434,6 +442,11 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
     c_hdr, c_btn = st.columns([4, 2], vertical_alignment="center")
     c_hdr.markdown("**Xem trước trên mẫu 200 dòng**")
     c_hdr.caption("Dry-run không ghi dữ liệu vào CDM. Kiểm tra từng bảng trước khi xác nhận.")
+    if registry_batch is not None:
+        stamp = (registry_batch["batch_id"], spec.model_dump_json())
+        if st.session_state.get("v8_preview") != stamp:
+            st.session_state.pop("cdm_dry_run", None)
+            st.session_state["v8_preview"] = stamp
     rerun_dry = c_btn.button("Chạy lại Dry-run", **stretch)
     if rerun_dry or "cdm_dry_run" not in st.session_state:
         st.session_state.pop("cdm_dry_run", None)
@@ -455,11 +468,19 @@ def _render_step4(engine: Any, dashboard_page: Any = None) -> None:
         ptabs[-1].code(dry["compiled_sql"], language="sql")
 
     st.divider()
+    if registry_batch is not None and st.session_state.get("v8_template") == registry_batch["batch_id"]:
+        st.info("Bản xem trước dùng khuôn demo do người duyệt chọn.")
     if pending := [m.source_column for m in spec.mappings if m.needs_review]:
         st.warning(f"Còn {len(pending)} cột chưa xác nhận ({', '.join(pending)}). Nếu tiếp tục, CDM sẽ dùng ánh xạ hiện tại. Quay lại Bước 3 để kiểm tra.")
     rev_col, apply_col = st.columns([2, 3], vertical_alignment="bottom")
     reviewer = rev_col.text_input("Người duyệt mapping", value="steward01", key="cdm_harmonizer_reviewer")
     if apply_col.button("Xác nhận nạp CDM & tự động kiểm tra DQ", type="primary", disabled=(not reviewer.strip() or st.session_state.get("cdm_dry_run") is None), **stretch):
+        if registry_batch is not None:
+            from hf_omop_demo.registry_batches import approve_mapping
+            approve_mapping(database_engine(), registry_batch["batch_id"], spec, reviewer.strip())
+            st.session_state.pop("cdm_dry_run", None)
+            st.switch_page(dashboard_page)
+            return
         ing = st.session_state.setdefault("cdm_ingestion", {})
         try:
             with st.spinner("Đang biên dịch SQL và nạp dữ liệu vào 4 bảng cdm.*..."):

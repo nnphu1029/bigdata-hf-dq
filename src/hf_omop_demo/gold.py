@@ -5,6 +5,9 @@ from uuid import uuid4
 from sqlalchemy import text
 
 from .schema_spec import SCHEMA_SPEC
+from .verification import eligible_sql, has_history
+
+REVIEW_LOCK = 482621
 
 
 CDM_TABLES = ", ".join(f"cdm.{table}" for table in SCHEMA_SPEC)
@@ -48,13 +51,9 @@ def prepare_demo_revision(conn):
 
 
 def _eligible_count(conn, run_id):
-    return conn.execute(text("""
-        SELECT count(*) FROM cdm.person p
-        WHERE NOT EXISTS (
-            SELECT 1 FROM analytics.issue_detail i
-            WHERE i.run_id = :run_id AND i.person_id = p.person_id AND i.severity <> 'INFO'
-        )
-    """), {"run_id": run_id}).scalar_one()
+    query = eligible_sql(has_history(conn))
+    return conn.execute(text(f"SELECT count(*) FROM ({query}) AS eligible"),
+                        {"run_id": run_id}).scalar_one()
 
 
 def assess(conn, threshold):
@@ -98,16 +97,23 @@ def assess(conn, threshold):
         published = conn.execute(text("""
             SELECT EXISTS (SELECT 1 FROM gold.omop_release WHERE run_id = :run_id)
         """), {"run_id": latest["run_id"]}).scalar_one()
+    review_revision = 0
+    if has_history(conn):
+        review_revision = conn.execute(text("""
+            SELECT count(*) FROM analytics.stat_review_event WHERE run_id=:run
+        """), {"run": latest["run_id"]}).scalar_one()
     return {
+        "review_revision": review_revision,
         "run_id": latest["run_id"], "total": total, "eligible": eligible,
         "percent": 100 * eligible / total if total else 0,
-        "passed": eligible > 0 and 100 * eligible >= threshold * total,
+        "passed": threshold is not None and eligible > 0 and 100 * eligible >= threshold * total,
         "published": published,
     }
 
 
 def publish(engine, run_id, threshold):
     with engine.begin() as conn:
+        conn.exec_driver_sql("SELECT pg_advisory_xact_lock(%s)", (REVIEW_LOCK,))
         lock_demo_source(conn)
         gate = assess(conn, threshold)
         if not gate or gate["run_id"] != run_id or not gate["passed"] or gate["published"]:
@@ -128,14 +134,9 @@ def publish(engine, run_id, threshold):
         """), {**gate, "threshold": threshold}).scalar_one_or_none()
         if not inserted:
             raise ValueError("Lần chạy này đã được phát hành.")
-        conn.execute(text("""
-            CREATE TEMP TABLE gold_eligible_people ON COMMIT DROP AS
-            SELECT p.person_id FROM cdm.person p
-            WHERE NOT EXISTS (
-                SELECT 1 FROM analytics.issue_detail i
-                WHERE i.run_id = :run_id AND i.person_id = p.person_id AND i.severity <> 'INFO'
-            )
-        """), {"run_id": run_id})
+        members = eligible_sql(has_history(conn))
+        conn.execute(text(f"CREATE TEMP TABLE gold_eligible_people ON COMMIT DROP AS {members}"),
+                     {"run_id":run_id})
         for table in SCHEMA_SPEC:
             conn.exec_driver_sql(f"""
                 CREATE TABLE IF NOT EXISTS gold.omop_{table} AS
@@ -147,3 +148,26 @@ def publish(engine, run_id, threshold):
                 JOIN gold_eligible_people eligible USING (person_id)
             """), {"run_id": run_id})
         return gate
+
+
+def pending_edits(conn, run):
+    if not conn.exec_driver_sql("SELECT to_regclass('analytics.cdm_proposal')").scalar():
+        return 0
+    return conn.scalar(text("""SELECT count(*) FROM analytics.cdm_proposal p
+        WHERE run_id=:r AND status='pending' AND to_jsonb(p)->>'ops_json' IS NOT NULL"""), {"r":run})
+
+
+def blockers(conn, run):
+    """Match Gold membership exactly, counting individual people and remaining issues."""
+    from .verification import LAST, MATCH, REVIEWABLE
+    cleared = f"""AND NOT COALESCE(({REVIEWABLE} AND EXISTS
+        (SELECT 1 FROM analytics.stat_review_event v WHERE {LAST} AND {MATCH})),false)""" if has_history(conn) else ""
+    return [dict(x) for x in conn.execute(text(f"""
+        WITH remaining AS (
+          SELECT i.rule_id, i.person_id, count(*) OVER (PARTITION BY i.person_id) n
+          FROM analytics.issue_detail i JOIN cdm.person p ON p.person_id=i.person_id
+          WHERE i.run_id=:r AND i.severity <> 'INFO' {cleared})
+        SELECT rule_id, count(*) issues, count(distinct person_id) people,
+               count(*) filter(where n=1) single_issue
+        FROM remaining GROUP BY rule_id ORDER BY single_issue DESC,people DESC,rule_id
+    """),{"r":run}).mappings()]

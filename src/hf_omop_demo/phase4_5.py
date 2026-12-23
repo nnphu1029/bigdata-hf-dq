@@ -70,7 +70,7 @@ def normalize_issues(issues: list[dict], output_dir: Path) -> pd.DataFrame:
     result = pd.DataFrame(normalized, columns=columns)
     # Ensure SQLAlchemy sends typed timestamps/integers rather than text/object
     # values when the result is persisted to PostgreSQL.
-    result["event_timestamp"] = pd.to_datetime(result["event_timestamp"], errors="coerce")
+    result["event_timestamp"] = pd.to_datetime(result["event_timestamp"], format="mixed", errors="coerce")
     result["person_id"] = pd.to_numeric(result["person_id"], errors="coerce").astype("Int64")
     output_dir.mkdir(parents=True, exist_ok=True)
     result.to_parquet(output_dir / "issues_detail.parquet", index=False, engine="pyarrow")

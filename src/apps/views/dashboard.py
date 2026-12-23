@@ -100,7 +100,9 @@ def _build_stepper_stages(overview: dict[str, Any], selected_run: dict[str, Any]
         if p_tot == 0 else
         {"label": "5. Duyệt", "status": "done" if p_pen == 0 else "warning", "metric": f"{p_done}/{p_tot} đã rà soát", "sub": f"{p_pen} chờ duyệt" if p_pen else (f"{p_app} áp dụng · {p_acc} giữ nguyên" if p_acc else "Đã rà soát hết")}
     )
-    if overview.get("has_post_dq_changes"):
+    if overview.get("registry_pending"):
+        s6 = {"label": "6. Gold", "status": "warning", "metric": "Tạm khóa", "sub": "Chờ duyệt phương án"}
+    elif overview.get("has_post_dq_changes"):
         s6 = {"label": "6. Gold", "status": "warning", "metric": "Tạm khóa", "sub": "Cần chạy lại DQ"}
     elif gate:
         pct, elig = float(gate.get("percent", 0.0) or 0.0), int(gate.get("eligible", 0) or 0)
@@ -209,13 +211,15 @@ def _render_kpi_cards(overview: dict[str, Any], selected_run_id: str | None, sel
     err_cnt, warn_cnt = int(sev.get("ERROR", 0) or 0), int(sev.get("WARNING", 0) or 0)
     pending, gate = int((overview.get("proposal_counts") or {}).get("pending", 0) or 0), overview.get("gold_gate")
     g_val = ("Đã phát hành" if gate.get("published") else ("Đạt" if gate.get("passed") else "Chưa đạt")) if gate else ("Tạm khóa" if overview.get("has_post_dq_changes") else "Chưa có")
+    if overview.get("registry_pending"):
+        g_val = "Tạm khóa"
     g_cap = f"{float(gate.get('percent', 0.0) or 0.0):.1f}% / {threshold}%" if gate else f"Ngưỡng {threshold}%"
 
     cols = list(st.columns(3, gap="small")) + list(st.columns(2, gap="small")) if drawer_open else list(st.columns(5, gap="small"))
     cards = [
         ("Tổng bản ghi CDM", f"{cdm_total:,}", f"{int(cdm.get('person', 0)):,} BN · {int(cdm.get('measurement', 0)):,} phép đo"),
         ("DQ Score", dq_str, "BN sạch, bỏ qua INFO"),
-        ("Vấn đề mở", f"{err_cnt + warn_cnt + review_cnt:,}", f"ERROR\u00a0{err_cnt:,} · WARN\u00a0{warn_cnt:,} · REVIEW\u00a0{review_cnt:,}"),
+        ("Phát hiện lúc kiểm định" if overview.get("registry_scope") else "Vấn đề mở", f"{err_cnt + warn_cnt + review_cnt:,}", f"ERROR\u00a0{err_cnt:,} · WARN\u00a0{warn_cnt:,} · REVIEW\u00a0{review_cnt:,}"),
         ("Đề xuất chờ duyệt", f"{pending:,}", None),
         ("Cổng Gold", g_val, g_cap),
     ]
@@ -268,7 +272,8 @@ def _render_charts(engine: Engine, overview: dict[str, Any], selected_run_id: st
             fig_t = go.Figure(go.Scatter(x=x_labels, y=trend["dq_score_pct"], mode="lines+markers", name="DQ Score (%)", line=dict(color="#0d9488", width=3), marker=dict(size=10, color="#0d9488"), customdata=trend[["run_id", "total_issues", "duration_s"]].values, hovertemplate="<b>Run %{customdata[0]}</b><br>DQ Score: %{y:.1f}%<br>Tổng vấn đề: %{customdata[1]:,}<br>Thời gian: %{customdata[2]:.2f}s<extra></extra>"))
             if len(trend) == 1:
                 fig_t.update_traces(mode="markers+text", texttemplate="%{y:.1f}%", textposition="top center", cliponaxis=False)
-            fig_t.add_hline(y=threshold, line_dash="dash", line_color="#d9962e", annotation_text=f"Ngưỡng Gold ({threshold}%)", annotation_position="top left")
+            if not overview.get("registry_scope"):
+                fig_t.add_hline(y=threshold, line_dash="dash", line_color="#d9962e", annotation_text=f"Ngưỡng Gold ({threshold}%)", annotation_position="top left")
             style_chart(
                 fig_t, height=320, margin=dict(l=8, r=16, t=24, b=24),
                 xaxis=dict(type="category", title="Lần chạy", showgrid=False),
