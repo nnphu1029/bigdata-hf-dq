@@ -1,0 +1,36 @@
+[Unit]
+Description=MedHarmoniQ Backend API
+Wants=network-online.target
+After=network-online.target docker.service
+RequiresMountsFor=/data/medharmoniq
+
+[Service]
+Type=simple
+User=ngocphu
+Group=ngocphu
+
+WorkingDirectory=/home/ngocphu/bigdata-hf-dq
+
+Environment=PYTHONPATH=/home/ngocphu/bigdata-hf-dq/src
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=MEDHARMONIQ_ALLOW_REMOTE_AI=0
+
+
+ExecStart=/home/ngocphu/.local/bin/medharmoniq-start-api.sh
+
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=45
+
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=medharmoniq-api
+
+[Install]
+WantedBy=multi-user.target

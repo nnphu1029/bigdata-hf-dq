@@ -6,6 +6,8 @@ from typing import Any
 
 import httpx
 
+from ..privacy import build_remote_state
+
 from ..catalog import ALL_ALLOWED_UNITS, ALL_SLOT_NAMES, DATE_FORMAT_CHOICES
 from ..models import DecisionQuestion, TableProfile
 from .base import DecisionResult
@@ -72,7 +74,7 @@ class KaggleDecisionHTTPBackend:
     def score_table(self, profile: TableProfile, questions: dict[str, DecisionQuestion]) -> DecisionResult:
         if not self.base_url:
             raise ValueError("DECISION_API_URL chưa được cấu hình cho backend kaggle_http.")
-        state = profile.to_compact_state_text()
+        state = build_remote_state(profile)
         payload = {
             "model": self.model,
             "state": state,
@@ -111,7 +113,7 @@ class JevDecisionBackend:
     def score_table(self, profile: TableProfile, questions: dict[str, DecisionQuestion]) -> DecisionResult:
         if not self.api_url or not self.api_key:
             raise ValueError("DECISION_API_URL và DECISION_API_KEY cần thiết cho liquid_api / jev_api.")
-        state = profile.to_compact_state_text()
+        state = build_remote_state(profile)
         headers = {"Content-Type": "application/json", "Authorization": f"Bearer {self.api_key}"}
         q_items = list(questions.items())
         raw_results: dict[str, Any] = {}

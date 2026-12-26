@@ -92,7 +92,11 @@ class HarmonizationOrchestrator:
             in_tok += llm_res.input_tokens
             out_tok += llm_res.output_tokens
             used_llm_cols = len(escalated_cols)
-            mappings = _merge_llm_refinements(mappings, llm_res.decisions)
+            mappings = _merge_llm_refinements(
+                mappings,
+                llm_res.decisions,
+                conf_threshold=self.conf_threshold,
+            )
             mappings = _resolve_unique_collisions(mappings)
 
         total_ms = round((time.perf_counter() - t0) * 1000, 2)
@@ -158,6 +162,8 @@ class HarmonizationOrchestrator:
 def _merge_llm_refinements(
     mappings: list[ColumnMapping],
     decisions: dict[str, dict],
+    *,
+    conf_threshold: float = 0.80,
 ) -> list[ColumnMapping]:
     updated: list[ColumnMapping] = []
     for m in mappings:
@@ -180,7 +186,7 @@ def _merge_llm_refinements(
         gmap = d.get("gender_map") if spec.slot == "gender" else None
         if spec.slot == "gender" and not gmap:
             gmap = m.gender_map or "AUTO"
-        conf = float(d.get("confidence", 0.85))
+        conf = float(d.get("confidence", 0.0))
         updated.append(
             m.model_copy(
                 update={
@@ -191,7 +197,11 @@ def _merge_llm_refinements(
                     "gender_map": gmap,
                     "confidence": round(conf, 4),
                     "decided_by": "system2",
-                    "needs_review": False,
+                    "needs_review": (
+                        conf < conf_threshold
+                        or slot not in SLOT_BY_NAME
+                        or spec.slot == "unmapped_ignore"
+                    ),
                     "conflict": False,
                     "explanation": d.get("explanation") or m.explanation,
                 }
@@ -220,11 +230,17 @@ def _resolve_unique_collisions(mappings: list[ColumnMapping]) -> list[ColumnMapp
             best_by_slot[m.semantic_slot] = idx
             out[prev_idx].semantic_slot = "unmapped_ignore"
             out[prev_idx].target_table = "UNMAPPED"
+            out[prev_idx].unit = None
+            out[prev_idx].date_format = None
+            out[prev_idx].gender_map = None
             out[prev_idx].conflict = True
             out[prev_idx].needs_review = True
         else:
             out[idx].semantic_slot = "unmapped_ignore"
             out[idx].target_table = "UNMAPPED"
+            out[idx].unit = None
+            out[idx].date_format = None
+            out[idx].gender_map = None
             out[idx].conflict = True
             out[idx].needs_review = True
     return out

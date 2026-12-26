@@ -8,6 +8,8 @@ from typing import Any
 
 import httpx
 
+from ..privacy import build_remote_state
+
 from ..catalog import ALL_ALLOWED_UNITS, ALL_SLOT_NAMES, SEMANTIC_SLOTS, normalize_ascii_unit
 from ..models import ColumnMapping, TableProfile
 from .base import LLMRefineResult
@@ -96,7 +98,7 @@ def _build_llm_prompt(
         f"Allowed units for measurement slots: {', '.join(ALL_ALLOWED_UNITS)} (use null for non-measurement slots).\n"
         "Allowed date_format: YYYY-MM-DD | DD/MM/YYYY | MM/DD/YYYY | null.\n"
         "Allowed gender_map: M_F | NAM_NU | NUM_1_2 | NUM_0_1 | null.\n\n"
-        f"Table Profile JSON:\n{profile.to_compact_state_text()}\n\n"
+        f"Table Profile JSON:\n{build_remote_state(profile)}\n\n"
         + (f"Already locked unique slots (avoid reusing unless clearly wrong): {', '.join(locked_summary)}\n\n" if locked_summary else "")
         + (f"System-1 draft candidates for ambiguous columns:\n" + "\n".join(draft_summary) + "\n\n" if draft_summary else "")
         + f"Target columns to map: {json.dumps(target_columns, ensure_ascii=False)}\n\n"

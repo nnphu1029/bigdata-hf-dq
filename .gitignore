@@ -57,3 +57,45 @@ dist/
 /.venv-ansible/
 /deploy/ansible/inventory.ini
 /deploy/ansible/runtime.env
+
+# MedHarmoniQ local runtime artifacts
+
+# Local backups
+.medharmoniq-backup-*/
+*.bak
+*.bak.*
+*.revision-original
+*.dashboard-original
+*.before_revision
+*.unit-backup
+
+# Lakehouse runtime outputs
+/outputs/lakehouse/
+/dq-full-33-rules.log
+/sssssssssssss
+
+# Python runtime
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local credentials
+.env.*
+!.env.example
+!.env.template
+s3.env
+s3.env.*
+airflow.env
+airflow.env.*
+*.pem
+*.key
+
+# Editor temporary files
+*.swp
+*.swo
+*~
+!/deploy/ingestion/config/s3.env.example
+!/deploy/ingestion/config/airflow.env.example

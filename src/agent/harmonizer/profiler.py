@@ -1,4 +1,4 @@
-"""O(1)-bounded column and pairwise table profiler for flat hospital sources."""
+"""Sample-bounded column and pairwise profiler for hospital sources."""
 from __future__ import annotations
 
 import re
@@ -76,18 +76,16 @@ def profile_dataframe(
     if df is None or len(df.columns) == 0:
         raise ValueError("Bảng dữ liệu không có cột để phân tích.")
 
-    sample_df = df.head(sample_rows).copy() if len(df) > sample_rows else df.copy()
+    sample_df = df.head(sample_rows)
     row_count = total_row_count if total_row_count is not None else len(df)
     sample_size = len(sample_df)
 
     col_profiles: list[ColumnProfile] = []
     numeric_cache: dict[str, pd.Series] = {}
     date_cache: dict[str, pd.Series] = {}
-    cleaned_cache: dict[str, pd.Series] = {}
 
     for col_name in sample_df.columns:
         cleaned = _clean_series_text(sample_df[col_name])
-        cleaned_cache[col_name] = cleaned
         non_null = cleaned.dropna()
         non_null_count = int(len(non_null))
         null_rate = round(1.0 - (non_null_count / sample_size), 4) if sample_size else 1.0
@@ -181,7 +179,7 @@ def profile_dataframe(
             )
         )
 
-    pairwise_hints = _compute_pairwise_hints(col_profiles, numeric_cache, date_cache, cleaned_cache)
+    pairwise_hints = _compute_pairwise_hints(col_profiles, numeric_cache, date_cache)
     return TableProfile(
         source_name=source_name,
         row_count=row_count,
@@ -195,60 +193,183 @@ def _compute_pairwise_hints(
     profiles: list[ColumnProfile],
     numeric_cache: dict[str, pd.Series],
     date_cache: dict[str, pd.Series],
-    cleaned_cache: dict[str, pd.Series],
 ) -> dict[str, Any]:
+    """Compute pairwise hints using cached NumPy arrays."""
+
     prof_by_name = {p.name: p for p in profiles}
-    bp_pairs: list[dict[str, Any]] = []
-    range_pairs: list[dict[str, Any]] = []
-    date_pairs: list[dict[str, Any]] = []
 
-    num_cols = list(numeric_cache.keys())
+    bp_pairs = []
+    range_pairs = []
+    date_pairs = []
+
+    # Convert each column only once.
+    numeric = {}
+
+    for name, series in numeric_cache.items():
+        values = series.to_numpy(
+            dtype=np.float64,
+            na_value=np.nan
+        )
+
+        valid = np.isfinite(values)
+
+        if np.count_nonzero(valid) >= 20:
+            numeric[name] = (values, valid)
+
+    num_cols = list(numeric)
+
     for i, col_a in enumerate(num_cols):
-        for col_b in num_cols[i + 1 :]:
-            sa, sb = numeric_cache[col_a], numeric_cache[col_b]
-            valid = sa.notna() & sb.notna() & np.isfinite(sa) & np.isfinite(sb)
-            if int(valid.sum()) < 20:
+        sa, valid_a = numeric[col_a]
+        pa = prof_by_name[col_a]
+
+        for col_b in num_cols[i + 1:]:
+            sb, valid_b = numeric[col_b]
+            pb = prof_by_name[col_b]
+
+            valid = valid_a & valid_b
+            count = int(np.count_nonzero(valid))
+
+            if count < 20:
                 continue
-            va, vb = sa[valid], sb[valid]
-            med_a, med_b = float(va.median()), float(vb.median())
-            # Detect SBP > DBP style blood-pressure pairs.
-            if 50 <= min(med_a, med_b) and max(med_a, med_b) <= 210:
-                a_gt_b = float((va > vb).mean())
-                b_gt_a = float((vb > va).mean())
-                if a_gt_b >= 0.95 and 0.45 <= (med_b / max(1e-6, med_a)) <= 0.85:
-                    bp_pairs.append({"higher": col_a, "lower": col_b, "gt_rate": round(a_gt_b, 3)})
-                elif b_gt_a >= 0.95 and 0.45 <= (med_a / max(1e-6, med_b)) <= 0.85:
-                    bp_pairs.append({"higher": col_b, "lower": col_a, "gt_rate": round(b_gt_a, 3)})
 
-            # Detect constant/low-cardinality reference bound pairs (e.g., range_low < range_high).
-            pa, pb = prof_by_name[col_a], prof_by_name[col_b]
-            if pa.unique_count <= 10 and pb.unique_count <= 10:
-                if float((va < vb).mean()) >= 0.95 and 0 <= min(med_a, med_b) and max(med_a, med_b) <= 120:
-                    range_pairs.append({"low": col_a, "high": col_b})
-                elif float((vb < va).mean()) >= 0.95 and 0 <= min(med_a, med_b) and max(med_a, med_b) <= 120:
-                    range_pairs.append({"low": col_b, "high": col_a})
+            va = sa[valid]
+            vb = sb[valid]
 
-    date_cols = list(date_cache.keys())
+            # Both rules require a strong ordering.
+            a_gt_b = float(
+                np.count_nonzero(va > vb) / count
+            )
+
+            b_gt_a = float(
+                np.count_nonzero(vb > va) / count
+            )
+
+            if max(a_gt_b, b_gt_a) < 0.95:
+                continue
+
+            med_a = float(np.median(va))
+            med_b = float(np.median(vb))
+
+            med_min = min(med_a, med_b)
+            med_max = max(med_a, med_b)
+
+            if 50 <= med_min and med_max <= 210:
+
+                if (
+                    a_gt_b >= 0.95
+                    and 0.45 <= (
+                        med_b / max(1e-6, med_a)
+                    ) <= 0.85
+                ):
+                    bp_pairs.append({
+                        "higher": col_a,
+                        "lower": col_b,
+                        "gt_rate": round(a_gt_b, 3)
+                    })
+
+                elif (
+                    b_gt_a >= 0.95
+                    and 0.45 <= (
+                        med_a / max(1e-6, med_b)
+                    ) <= 0.85
+                ):
+                    bp_pairs.append({
+                        "higher": col_b,
+                        "lower": col_a,
+                        "gt_rate": round(b_gt_a, 3)
+                    })
+
+            if (
+                pa.unique_count <= 10
+                and pb.unique_count <= 10
+                and 0 <= med_min
+                and med_max <= 120
+            ):
+                if b_gt_a >= 0.95:
+                    range_pairs.append({
+                        "low": col_a,
+                        "high": col_b
+                    })
+
+                elif a_gt_b >= 0.95:
+                    range_pairs.append({
+                        "low": col_b,
+                        "high": col_a
+                    })
+
+    # Cache date arrays and validity masks.
+    dates = {}
+
+    for name, series in date_cache.items():
+        values = series.to_numpy(
+            dtype="datetime64[ns]"
+        )
+
+        valid = ~np.isnat(values)
+
+        if np.count_nonzero(valid) >= 10:
+            dates[name] = (values, valid)
+
+    date_cols = list(dates)
+
     for i, col_a in enumerate(date_cols):
-        for col_b in date_cols[i + 1 :]:
-            da, db = date_cache[col_a], date_cache[col_b]
-            valid = da.notna() & db.notna()
-            if int(valid.sum()) < 10:
-                continue
-            va, vb = da[valid], db[valid]
-            le_rate = float((va <= vb).mean())
-            ge_rate = float((vb <= va).mean())
-            eq_rate = float((va == vb).mean())
-            if eq_rate >= 0.95:
-                date_pairs.append({"col_a": col_a, "col_b": col_b, "relation": "identical", "rate": round(eq_rate, 3)})
-            elif le_rate >= 0.90:
-                date_pairs.append({"earlier": col_a, "later": col_b, "relation": "ordered", "rate": round(le_rate, 3)})
-            elif ge_rate >= 0.90:
-                date_pairs.append({"earlier": col_b, "later": col_a, "relation": "ordered", "rate": round(ge_rate, 3)})
+        da, valid_a = dates[col_a]
 
-    # Also detect identical non-null string ratios for duplicated date formats.
-    _ = cleaned_cache
-    return {"bp_pairs": bp_pairs, "range_pairs": range_pairs, "date_pairs": date_pairs}
+        for col_b in date_cols[i + 1:]:
+            db, valid_b = dates[col_b]
+
+            valid = valid_a & valid_b
+            count = int(np.count_nonzero(valid))
+
+            if count < 10:
+                continue
+
+            va = da[valid]
+            vb = db[valid]
+
+            eq_rate = float(
+                np.count_nonzero(va == vb) / count
+            )
+
+            if eq_rate >= 0.95:
+                date_pairs.append({
+                    "col_a": col_a,
+                    "col_b": col_b,
+                    "relation": "identical",
+                    "rate": round(eq_rate, 3)
+                })
+                continue
+
+            le_rate = float(
+                np.count_nonzero(va <= vb) / count
+            )
+
+            if le_rate >= 0.90:
+                date_pairs.append({
+                    "earlier": col_a,
+                    "later": col_b,
+                    "relation": "ordered",
+                    "rate": round(le_rate, 3)
+                })
+                continue
+
+            ge_rate = float(
+                np.count_nonzero(vb <= va) / count
+            )
+
+            if ge_rate >= 0.90:
+                date_pairs.append({
+                    "earlier": col_b,
+                    "later": col_a,
+                    "relation": "ordered",
+                    "rate": round(ge_rate, 3)
+                })
+
+    return {
+        "bp_pairs": bp_pairs,
+        "range_pairs": range_pairs,
+        "date_pairs": date_pairs,
+    }
 
 
 def profile_bronze_table(

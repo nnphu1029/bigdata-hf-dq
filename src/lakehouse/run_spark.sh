@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+
+set -eo pipefail
+
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+
+JOB="${1:?Specify Python job}"
+shift
+
+source "$HOME/.config/medharmoniq/s3.env"
+
+DEPENDENCIES=/data/spark/dependencies
+
+SUDO_FLAGS=()
+
+if [[ "${MEDHARMONIQ_NONINTERACTIVE:-0}" == "1" ]]; then
+    SUDO_FLAGS+=(-n)
+fi
+
+if [[ ! -d "$DEPENDENCIES" ]]; then
+    echo "ERROR: Spark dependencies not found" >&2
+    exit 1
+fi
+
+JARS=(
+    com.amazonaws_aws-java-sdk-bundle-1.12.262.jar
+    org.apache.hadoop_hadoop-aws-3.3.4.jar
+    io.delta_delta-spark_2.12-3.3.2.jar
+    io.delta_delta-storage-3.3.2.jar
+    org.wildfly.openssl_wildfly-openssl-1.0.7.Final.jar
+)
+
+CLASSPATH=""
+
+for jar in "${JARS[@]}"; do
+    if [[ ! -r "$DEPENDENCIES/$jar" ]]; then
+        echo "ERROR: Missing dependency $jar" >&2
+        exit 1
+    fi
+
+    CLASSPATH="${CLASSPATH:+$CLASSPATH:}/spark-dependencies/$jar"
+done
+
+sudo "${SUDO_FLAGS[@]}" \
+  --preserve-env=AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,S3_ENDPOINT_URL \
+docker run --rm \
+  --network host \
+  -e SPARK_LOCAL_IP=192.168.1.186 \
+  -e AWS_ACCESS_KEY_ID \
+  -e AWS_SECRET_ACCESS_KEY \
+  -e S3_ENDPOINT_URL \
+  -v "$ROOT/src/lakehouse:/jobs:ro" \
+  -v "$DEPENDENCIES:/spark-dependencies:ro" \
+  --entrypoint /opt/spark/bin/spark-submit \
+  apache/spark:3.5.10-python3 \
+  --master spark://192.168.1.186:7077 \
+  --deploy-mode client \
+  --driver-memory 2g \
+  --executor-memory "${SPARK_EXECUTOR_MEMORY:-2g}" \
+  --executor-cores 2 \
+  --total-executor-cores 6 \
+  --driver-class-path "$CLASSPATH" \
+  --conf "spark.executor.extraClassPath=$CLASSPATH" \
+  --conf spark.driver.host=192.168.1.186 \
+  --conf spark.driver.bindAddress=192.168.1.186 \
+  "/jobs/$JOB" "$@"

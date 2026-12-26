@@ -1,0 +1,232 @@
+from dataclasses import dataclass
+
+from pydantic import ValidationError
+
+from api.schemas import IngestionRequest
+
+from api.services.airflow_client import (
+    get_airflow_client,
+    validate_identifier,
+)
+
+from api.services.airflow_errors import (
+    AirflowResponseError,
+)
+
+from api.services.ingestion_service import (
+    DAG_ID,
+    resolve_identity,
+)
+
+
+TASK_ORDER = (
+    "prepare_landing",
+    "bronze_ingestion",
+    "propose_mapping",
+)
+
+REQUIRED_TASKS = {
+    "all": frozenset(TASK_ORDER),
+    "bronze": frozenset({
+        "prepare_landing",
+        "bronze_ingestion",
+    }),
+    "mapping": frozenset({
+        "propose_mapping",
+    }),
+}
+
+CONF_FIELDS = frozenset({
+    "uploaded",
+    "phase",
+    "mode",
+    "source",
+    "batch_id",
+    "preset",
+    "n",
+    "seed",
+})
+
+
+class UnsupportedPipelineError(RuntimeError):
+    pass
+
+
+@dataclass(frozen=True, slots=True)
+class PipelineSnapshot:
+    dag_id: str
+    run_id: str
+
+    request: IngestionRequest
+
+    source: str
+    batch_id: str
+    proposal_id: str | None
+
+    run: dict
+    tasks: dict[str, dict]
+
+
+def validate_pipeline(
+    dag_id: str,
+    run_id: str,
+) -> None:
+    if dag_id != DAG_ID:
+        raise UnsupportedPipelineError(
+            "Unsupported pipeline"
+        )
+
+    validate_identifier(run_id)
+
+
+def restore_request(conf: dict) -> IngestionRequest:
+    if not isinstance(conf, dict):
+        raise AirflowResponseError(
+            "Invalid pipeline configuration"
+        )
+
+    # Only extract fields understood by this API.
+    data = {
+        key: value
+        for key, value in conf.items()
+        if key in CONF_FIELDS
+    }
+
+    data.setdefault("uploaded", False)
+    data.setdefault("phase", "all")
+    data.setdefault("mode", "heuristic")
+
+    # Mapping-only always uses an existing batch.
+    if data["phase"] == "mapping":
+        data["uploaded"] = True
+
+    # Match the current DAG's handling of parameters.
+    if data["uploaded"] is True:
+        for key in ("preset", "n", "seed"):
+            data.pop(key, None)
+
+    elif data["uploaded"] is False:
+        data.pop("source", None)
+        data.pop("batch_id", None)
+
+    try:
+        return IngestionRequest.model_validate(data)
+
+    except ValidationError:
+        raise AirflowResponseError(
+            "Unsupported pipeline configuration"
+        ) from None
+
+
+def fetch_task_instances(
+    client,
+    dag_id: str,
+    run_id: str,
+) -> dict[str, dict]:
+    result = client.get_authenticated(
+        f"/api/v2/dags/{dag_id}/dagRuns/"
+        f"{run_id}/taskInstances",
+        params={"limit": 100},
+    )
+
+    items = result.get("task_instances")
+    total = result.get("total_entries")
+
+    if not isinstance(items, list):
+        raise AirflowResponseError(
+            "Invalid task instance response"
+        )
+
+    if (
+        type(total) is not int
+        or total != len(items)
+        or result.get("next_cursor")
+    ):
+        raise AirflowResponseError(
+            "Incomplete task instance response"
+        )
+
+    if len(items) > len(TASK_ORDER):
+        raise AirflowResponseError(
+            "Unexpected pipeline task count"
+        )
+
+    tasks = {}
+
+    for task in items:
+        if not isinstance(task, dict):
+            raise AirflowResponseError(
+                "Invalid task instance"
+            )
+
+        task_id = task.get("task_id")
+
+        if (
+            not isinstance(task_id, str)
+            or task_id not in TASK_ORDER
+            or task_id in tasks
+        ):
+            raise AirflowResponseError(
+                "Unexpected or duplicate task"
+            )
+
+        if (
+            task.get("dag_id") != dag_id
+            or task.get("dag_run_id") != run_id
+            or task.get("map_index") != -1
+        ):
+            raise AirflowResponseError(
+                "Task identity mismatch"
+            )
+
+        tasks[task_id] = task
+
+    return tasks
+
+
+def fetch_pipeline_snapshot(
+    dag_id: str,
+    run_id: str,
+) -> PipelineSnapshot:
+    validate_pipeline(dag_id, run_id)
+
+    client = get_airflow_client()
+
+    run = client.get_dag_run(
+        dag_id,
+        run_id,
+    )
+
+    if (
+        run.get("dag_id") != dag_id
+        or run.get("dag_run_id") != run_id
+    ):
+        raise AirflowResponseError(
+            "Pipeline identity mismatch"
+        )
+
+    request = restore_request(
+        run.get("conf")
+    )
+
+    identity = resolve_identity(
+        request,
+        run_id,
+    )
+
+    tasks = fetch_task_instances(
+        client,
+        dag_id,
+        run_id,
+    )
+
+    return PipelineSnapshot(
+        dag_id=dag_id,
+        run_id=run_id,
+        request=request,
+        source=identity["source"],
+        batch_id=identity["batch_id"],
+        proposal_id=identity["proposal_id"],
+        run=run,
+        tasks=tasks,
+    )

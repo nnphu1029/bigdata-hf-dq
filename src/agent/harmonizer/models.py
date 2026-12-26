@@ -20,6 +20,16 @@ class ColumnProfile(BaseModel):
     top_values: list[str] = Field(default_factory=list)
     sample_values: list[str] = Field(default_factory=list)
 
+    # Full-dataset statistics from Bronze Inspection.
+    full_non_null_count: int | None = None
+    full_null_rate: float | None = None
+
+
+    # Full-dataset statistics from Bronze Inspection.
+    full_non_null_count: int | None = None
+    full_null_rate: float | None = None
+
+
 
 class TableProfile(BaseModel):
     source_name: str
@@ -27,6 +37,24 @@ class TableProfile(BaseModel):
     sample_size: int
     columns: list[ColumnProfile]
     pairwise_hints: dict[str, Any] = Field(default_factory=dict)
+
+    # Profiling provenance.
+    profile_version: int = 2
+    statistics_scope: Literal["sample"] = "sample"
+    sampling_strategy: str = "unspecified"
+    dataset_id: str | None = None
+    source_format: str | None = None
+    manifest_sha256: str | None = None
+
+
+    # Profiling provenance.
+    profile_version: int = 2
+    statistics_scope: Literal["sample"] = "sample"
+    sampling_strategy: str = "unspecified"
+    dataset_id: str | None = None
+    source_format: str | None = None
+    manifest_sha256: str | None = None
+
 
     def to_compact_state_text(self) -> str:
         """Render a compact JSON-like summary suitable for System-1/System-2 prompts."""

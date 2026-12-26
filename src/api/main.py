@@ -1,0 +1,63 @@
+import logging
+
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from starlette.concurrency import run_in_threadpool
+
+from api.routers import (
+    batches,
+    pipelines,
+    upload,
+)
+
+from api.services.airflow_client import (
+    close_airflow_client,
+)
+
+
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    logger.info("MedHarmoniQ API started")
+
+    try:
+        yield
+
+    finally:
+        await run_in_threadpool(
+            close_airflow_client
+        )
+
+        logger.info(
+            "MedHarmoniQ API resources released"
+        )
+
+
+app = FastAPI(
+    title="MedHarmoniQ API",
+    description="Data Quality and Harmonization Backend",
+    version="0.1.0",
+    lifespan=lifespan,
+)
+
+
+@app.get("/health", tags=["System"])
+def health_check():
+    return {
+        "status": "healthy",
+        "service": "medharmoniq-api",
+        "version": "0.1.0",
+    }
+
+
+app.include_router(upload.router)
+app.include_router(batches.router)
+app.include_router(pipelines.router)
+
+
+from api.routers import mapping_proposals
+
+app.include_router(mapping_proposals.router)
