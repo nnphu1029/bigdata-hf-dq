@@ -3,6 +3,10 @@
 import argparse
 import json
 
+from validate_staging_integrity_v4 import (
+    validate_integrity,
+)
+
 
 from spark_session import (
     create_spark_session,
@@ -136,6 +140,34 @@ def execute(spark, contract):
         "tables": results,
     }
 
+    integrity = validate_integrity(
+        frames,
+        contract,
+    )
+
+    summary["integrity"] = integrity
+
+    if integrity["status"] != "PASS":
+
+        print(
+            json.dumps(
+                summary,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+        raise RuntimeError(
+            "OMOP integrity validation failed"
+        )
+
+    summary["status"] = (
+        "STAGING_INTEGRITY_VERIFIED"
+    )
+
+    summary["omop_data_scan_completed"] = True
+
     return frames, summary
 
 
@@ -194,7 +226,7 @@ def main():
         )
 
         print(
-            "===== SPARK SCHEMA VALIDATION PASSED =====",
+            "===== SPARK SCHEMA AND INTEGRITY VALIDATION PASSED =====",
             flush=True,
         )
 
