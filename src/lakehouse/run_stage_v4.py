@@ -14,6 +14,7 @@ from lakehouse.bronze_reader import get_s3_client
 from lakehouse.compile_mapping_plan_v3 import compile_batch
 from lakehouse.execution_guard import verify_execution_plan
 from lakehouse.mapping_storage import encode_json
+from lakehouse.staging_reader_v4 import read_verified_staging
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -185,6 +186,27 @@ def run(source, batch_id, approval_id, allow_partial):
         )
 
         print("[PASS] Staging marker committed")
+
+        verified = read_verified_staging(
+            s3,
+            source,
+            batch_id,
+            approval_id,
+            attempt_id,
+            allow_partial=allow_partial,
+        )
+
+        if verified["marker"] != marker:
+            raise RuntimeError(
+                "Committed staging marker mismatch"
+            )
+
+        if verified["report"] != report:
+            raise RuntimeError(
+                "Committed staging report mismatch"
+            )
+
+        print("[PASS] Post-commit staging verification")
 
         print(json.dumps({
             "attempt_id": attempt_id,
