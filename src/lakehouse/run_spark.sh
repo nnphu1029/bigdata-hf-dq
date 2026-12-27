@@ -52,6 +52,35 @@ JARS=(
     org.wildfly.openssl_wildfly-openssl-1.0.7.Final.jar
 )
 
+ML_PACKAGES=()
+ML_PYTHON_MOUNT=()
+
+if [[ "${MEDHARMONIQ_ENABLE_IF:-0}" == "1" ]]; then
+    ML_PACKAGES=(
+        --packages
+        com.linkedin.isolation-forest:isolation-forest_3.5.0_2.12:3.0.6
+        --repositories
+        https://repo.maven.apache.org/maven2
+        --conf
+        spark.jars.ivy=/ivy-cache
+    )
+
+    PY_DEPS="$DEPENDENCIES/python-ml"
+
+    if [[ ! -d "$PY_DEPS/numpy" ]]; then
+        echo "ERROR: NumPy dependency missing" >&2
+        exit 1
+    fi
+
+    ML_PYTHON_MOUNT=(
+        -v "$PY_DEPS:/python-deps:ro"
+        -v "$DEPENDENCIES/ivy:/ivy-cache"
+        -e PYTHONPATH=/python-deps
+    )
+
+    echo "[PASS] Distributed Isolation Forest enabled"
+fi
+
 CLASSPATH=""
 
 for jar in "${JARS[@]}"; do
@@ -73,6 +102,7 @@ docker run --rm \
   -e S3_ENDPOINT_URL \
   -v "$ROOT/src/lakehouse:/jobs:ro" \
   -v "$DEPENDENCIES:/spark-dependencies:ro" \
+  "${ML_PYTHON_MOUNT[@]}" \
   "${PLAN_MOUNT[@]}" \
   --entrypoint /opt/spark/bin/spark-submit \
   apache/spark:3.5.10-python3 \
@@ -86,4 +116,5 @@ docker run --rm \
   --conf "spark.executor.extraClassPath=$CLASSPATH" \
   --conf spark.driver.host=192.168.1.186 \
   --conf spark.driver.bindAddress=192.168.1.186 \
+  "${ML_PACKAGES[@]}" \
   "/jobs/$JOB" "$@"
