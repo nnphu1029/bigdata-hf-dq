@@ -13,6 +13,28 @@ DEPENDENCIES=/data/spark/dependencies
 
 SUDO_FLAGS=()
 
+PLAN_MOUNT=()
+
+if [[ -n "${MEDHARMONIQ_PLAN_FILE:-}" ]]; then
+
+    if [[ ! "$MEDHARMONIQ_PLAN_FILE" =~ ^/tmp/medharmoniq-plan\.[A-Za-z0-9_]+/plan\.json$ ]]; then
+        echo "ERROR: Invalid execution plan path" >&2
+        exit 1
+    fi
+
+    if [[ ! -f "$MEDHARMONIQ_PLAN_FILE" || -L "$MEDHARMONIQ_PLAN_FILE" ]]; then
+        echo "ERROR: Missing or unsafe execution plan file" >&2
+        exit 1
+    fi
+
+    echo "[PASS] Execution plan mount validated"
+
+    PLAN_MOUNT=(
+        -v "$MEDHARMONIQ_PLAN_FILE:/execution-plan.json:ro"
+    )
+fi
+
+
 if [[ "${MEDHARMONIQ_NONINTERACTIVE:-0}" == "1" ]]; then
     SUDO_FLAGS+=(-n)
 fi
@@ -51,6 +73,7 @@ docker run --rm \
   -e S3_ENDPOINT_URL \
   -v "$ROOT/src/lakehouse:/jobs:ro" \
   -v "$DEPENDENCIES:/spark-dependencies:ro" \
+  "${PLAN_MOUNT[@]}" \
   --entrypoint /opt/spark/bin/spark-submit \
   apache/spark:3.5.10-python3 \
   --master spark://192.168.1.186:7077 \

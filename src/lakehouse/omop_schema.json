@@ -1,0 +1,422 @@
+{
+  "person": {
+    "primary_key": "person_id",
+    "columns": {
+      "person_id": [
+        "integer",
+        null,
+        false
+      ],
+      "gender_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "year_of_birth": [
+        "integer",
+        null,
+        false
+      ],
+      "month_of_birth": [
+        "integer",
+        null,
+        true
+      ],
+      "day_of_birth": [
+        "integer",
+        null,
+        true
+      ],
+      "birth_datetime": [
+        "timestamp without time zone",
+        null,
+        true
+      ],
+      "race_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "ethnicity_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "location_id": [
+        "integer",
+        null,
+        true
+      ],
+      "provider_id": [
+        "integer",
+        null,
+        true
+      ],
+      "care_site_id": [
+        "integer",
+        null,
+        true
+      ],
+      "person_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "gender_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "gender_source_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "race_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "race_source_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "ethnicity_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "ethnicity_source_concept_id": [
+        "integer",
+        null,
+        true
+      ]
+    }
+  },
+  "condition_occurrence": {
+    "primary_key": "condition_occurrence_id",
+    "columns": {
+      "condition_occurrence_id": [
+        "integer",
+        null,
+        false
+      ],
+      "person_id": [
+        "integer",
+        null,
+        false
+      ],
+      "condition_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "condition_start_date": [
+        "date",
+        null,
+        false
+      ],
+      "condition_start_datetime": [
+        "timestamp without time zone",
+        null,
+        true
+      ],
+      "condition_end_date": [
+        "date",
+        null,
+        true
+      ],
+      "condition_end_datetime": [
+        "timestamp without time zone",
+        null,
+        true
+      ],
+      "condition_type_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "condition_status_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "stop_reason": [
+        "character varying",
+        20,
+        true
+      ],
+      "provider_id": [
+        "integer",
+        null,
+        true
+      ],
+      "visit_occurrence_id": [
+        "integer",
+        null,
+        true
+      ],
+      "visit_detail_id": [
+        "integer",
+        null,
+        true
+      ],
+      "condition_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "condition_source_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "condition_status_source_value": [
+        "character varying",
+        50,
+        true
+      ]
+    }
+  },
+  "measurement": {
+    "primary_key": "measurement_id",
+    "columns": {
+      "measurement_id": [
+        "integer",
+        null,
+        false
+      ],
+      "person_id": [
+        "integer",
+        null,
+        false
+      ],
+      "measurement_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "measurement_date": [
+        "date",
+        null,
+        false
+      ],
+      "measurement_datetime": [
+        "timestamp without time zone",
+        null,
+        true
+      ],
+      "measurement_time": [
+        "character varying",
+        10,
+        true
+      ],
+      "measurement_type_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "operator_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "value_as_number": [
+        "double precision",
+        null,
+        true
+      ],
+      "value_as_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "unit_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "range_low": [
+        "double precision",
+        null,
+        true
+      ],
+      "range_high": [
+        "double precision",
+        null,
+        true
+      ],
+      "provider_id": [
+        "integer",
+        null,
+        true
+      ],
+      "visit_occurrence_id": [
+        "integer",
+        null,
+        true
+      ],
+      "visit_detail_id": [
+        "integer",
+        null,
+        true
+      ],
+      "measurement_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "measurement_source_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "unit_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "unit_source_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "value_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "measurement_event_id": [
+        "integer",
+        null,
+        true
+      ],
+      "meas_event_field_concept_id": [
+        "integer",
+        null,
+        true
+      ]
+    }
+  },
+  "drug_exposure": {
+    "primary_key": "drug_exposure_id",
+    "columns": {
+      "drug_exposure_id": [
+        "integer",
+        null,
+        false
+      ],
+      "person_id": [
+        "integer",
+        null,
+        false
+      ],
+      "drug_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "drug_exposure_start_date": [
+        "date",
+        null,
+        false
+      ],
+      "drug_exposure_start_datetime": [
+        "timestamp without time zone",
+        null,
+        true
+      ],
+      "drug_exposure_end_date": [
+        "date",
+        null,
+        false
+      ],
+      "drug_exposure_end_datetime": [
+        "timestamp without time zone",
+        null,
+        true
+      ],
+      "verbatim_end_date": [
+        "date",
+        null,
+        true
+      ],
+      "drug_type_concept_id": [
+        "integer",
+        null,
+        false
+      ],
+      "stop_reason": [
+        "character varying",
+        20,
+        true
+      ],
+      "refills": [
+        "integer",
+        null,
+        true
+      ],
+      "quantity": [
+        "double precision",
+        null,
+        true
+      ],
+      "days_supply": [
+        "integer",
+        null,
+        true
+      ],
+      "sig": [
+        "character varying",
+        1000,
+        true
+      ],
+      "route_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "lot_number": [
+        "character varying",
+        50,
+        true
+      ],
+      "provider_id": [
+        "integer",
+        null,
+        true
+      ],
+      "visit_occurrence_id": [
+        "integer",
+        null,
+        true
+      ],
+      "visit_detail_id": [
+        "integer",
+        null,
+        true
+      ],
+      "drug_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "drug_source_concept_id": [
+        "integer",
+        null,
+        true
+      ],
+      "route_source_value": [
+        "character varying",
+        50,
+        true
+      ],
+      "dose_unit_source_value": [
+        "character varying",
+        50,
+        true
+      ]
+    }
+  }
+}
