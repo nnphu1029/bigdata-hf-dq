@@ -1,0 +1,206 @@
+"""Read-only Delta snapshot and OMOP schema validation."""
+
+import argparse
+import json
+
+
+from spark_session import (
+    create_spark_session,
+    finish_spark_session,
+)
+
+from validation_contract_v4 import (
+    compare_schema,
+    expected_schema,
+    load_contract,
+    validate_contract,
+)
+
+
+def open_snapshots(spark, contract):
+
+    validate_contract(contract)
+
+    base = contract["staging_path"]
+    version = contract["snapshot_version"]
+
+    frames = {}
+
+    for name in contract["artifacts"]:
+
+        path = f"{base}/{name}"
+
+        frame = (
+            spark.read.format("delta")
+            .option("versionAsOf", version)
+            .load(path)
+        )
+
+        # Force schema resolution without collecting rows.
+        _ = frame.schema
+
+        frames[name] = frame
+
+        print(
+            f"[PASS] Delta snapshot: {name} "
+            f"(version={version})",
+            flush=True,
+        )
+
+    return frames
+
+
+def validate_schema(frames, contract):
+
+    results = {}
+    failed = []
+
+    for table in sorted(contract["tables"]):
+
+        fields = [
+            (
+                field.name,
+                field.dataType.simpleString(),
+            )
+            for field in frames[table].schema.fields
+        ]
+
+        expected = expected_schema(table)
+
+        issues = compare_schema(
+            fields,
+            expected,
+        )
+
+        passed = not any(issues.values())
+
+        results[table] = {
+            "status": "PASS" if passed else "FAIL",
+            "expected_columns": len(expected),
+            "actual_columns": len(fields),
+            **issues,
+        }
+
+        if not passed:
+            failed.append(table)
+
+        print(
+            f"[{'PASS' if passed else 'FAIL'}] "
+            f"OMOP schema: {table} "
+            f"({len(fields)}/{len(expected)} columns)",
+            flush=True,
+        )
+
+    if failed:
+
+        print(
+            json.dumps(
+                results,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+        raise RuntimeError(
+            "OMOP schema validation failed: "
+            + ", ".join(failed)
+        )
+
+    return results
+
+
+def execute(spark, contract):
+
+    frames = open_snapshots(
+        spark, contract
+    )
+
+    results = validate_schema(
+        frames, contract
+    )
+
+    summary = {
+        "status": "STAGING_SCHEMA_VERIFIED",
+        "publication_ready": False,
+        "physical_data_verified": False,
+        "attempt_id": contract["attempt_id"],
+        "snapshot_version": contract["snapshot_version"],
+        "contract_sha256": contract["contract_sha256"],
+        "artifacts_opened": len(frames),
+        "tables_verified": len(results),
+        "columns_verified": sum(
+            item["actual_columns"]
+            for item in results.values()
+        ),
+        "tables": results,
+    }
+
+    return frames, summary
+
+
+def main():
+
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--contract",
+        required=True,
+    )
+
+    args = parser.parse_args()
+
+    contract = load_contract(args.contract)
+
+    spark = create_spark_session(
+        "MedHarmoniQ-Staging-Validation-V4"
+    )
+
+    spark.sparkContext.setLogLevel("WARN")
+
+    spark.conf.set(
+        "spark.sql.files.ignoreMissingFiles",
+        "false",
+    )
+
+    spark.conf.set(
+        "spark.sql.files.ignoreCorruptFiles",
+        "false",
+    )
+
+    spark.conf.set(
+        "spark.sql.session.timeZone",
+        "UTC",
+    )
+
+    spark.conf.set(
+        "spark.sql.adaptive.enabled",
+        "true",
+    )
+
+    try:
+
+        _, summary = execute(
+            spark, contract
+        )
+
+        print(
+            json.dumps(
+                summary,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+        print(
+            "===== SPARK SCHEMA VALIDATION PASSED =====",
+            flush=True,
+        )
+
+    finally:
+        finish_spark_session(spark)
+
+
+if __name__ == "__main__":
+    main()
