@@ -104,7 +104,6 @@ PYCODE
 
         # Remote AI is disabled unless explicitly enabled
         # by the server administrator.
-        export MEDHARMONIQ_ALLOW_REMOTE_AI="${MEDHARMONIQ_ALLOW_REMOTE_AI:-0}"
 
         export PYTHONPATH="$ROOT/src"
 

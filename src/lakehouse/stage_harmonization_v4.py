@@ -5,6 +5,7 @@ import json
 import re
 
 from pyspark.sql import functions as F
+from vocabulary_resolver import VocabularyResolver
 
 from spark_session import (
     create_spark_session,
@@ -139,6 +140,12 @@ def execute(spark, plan, attempt_id, source_cache):
     )
     persons = build_person(spark, candidates)
 
+    resolver = VocabularyResolver(spark)
+
+    persons["person"] = resolver.resolve(
+        "person", persons["person"]
+    )
+
     source_rows = candidates.count()
 
     person_rows = verify_cdm(
@@ -181,6 +188,11 @@ def execute(spark, plan, attempt_id, source_cache):
         persons["person_map"],
         source_cache=source_cache,
     )
+
+    for table, result in results.items():
+        result["cdm"] = resolver.resolve(
+            table, result["cdm"]
+        )
 
     # Person and event candidates have been materialized.
     source_cache.close()

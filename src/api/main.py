@@ -61,3 +61,11 @@ app.include_router(pipelines.router)
 from api.routers import mapping_proposals
 
 app.include_router(mapping_proposals.router)
+
+
+from api.routers import harmonization
+app.include_router(harmonization.router)
+
+
+from api.routers import mapping_review
+app.include_router(mapping_review.router)

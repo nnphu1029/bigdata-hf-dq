@@ -5,6 +5,9 @@ import json
 
 from validate_staging_integrity_v4 import (
     validate_integrity,
+    validate_lineage,
+    validate_quarantine,
+    validate_concepts,
 )
 
 
@@ -166,6 +169,50 @@ def execute(spark, contract):
         "STAGING_INTEGRITY_VERIFIED"
     )
 
+    concepts = validate_concepts(
+        spark, frames, contract
+    )
+
+    summary["concept_validation"] = concepts
+
+    if concepts["status"] != "PASS":
+
+        print(
+            json.dumps(
+                summary,
+                indent=2,
+                ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+        raise RuntimeError(
+            "OMOP concept validation failed"
+        )
+
+    summary["concept_validation_completed"] = True
+
+    lineage = validate_lineage(frames, contract)
+    quarantine = validate_quarantine(frames, contract)
+
+    summary["lineage_validation"] = lineage
+    summary["quarantine_validation"] = quarantine
+
+    if (
+        lineage["status"] != "PASS"
+        or quarantine["status"] != "PASS"
+    ):
+        print(
+            json.dumps(summary, indent=2, ensure_ascii=False),
+            flush=True,
+        )
+        raise RuntimeError(
+            "Lineage or quarantine validation failed"
+        )
+
+    summary["lineage_validation_completed"] = True
+    summary["quarantine_validation_completed"] = True
+
     summary["omop_data_scan_completed"] = True
 
     return frames, summary
@@ -221,6 +268,18 @@ def main():
                 summary,
                 indent=2,
                 ensure_ascii=False,
+            ),
+            flush=True,
+        )
+
+        print(
+            "VALIDATION_RESULT_JSON="
+            + json.dumps(
+                summary,
+                ensure_ascii=False,
+                sort_keys=True,
+                separators=(",", ":"),
+                allow_nan=False,
             ),
             flush=True,
         )

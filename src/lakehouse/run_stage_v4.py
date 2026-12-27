@@ -219,6 +219,8 @@ def run(source, batch_id, approval_id, allow_partial):
 
         print("===== STAGING V4 ACCEPTANCE PASSED =====")
 
+        return attempt_id
+
     finally:
         s3.close()
 

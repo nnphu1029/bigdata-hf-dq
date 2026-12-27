@@ -4,6 +4,7 @@ from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from validation_contract_v4 import SCHEMA
+from vocabulary_resolver import DEFAULT_PATH
 
 
 def count_if(condition):
@@ -209,4 +210,471 @@ def validate_integrity(frames, contract):
         ),
         "failed_tables": failures,
         "tables": results,
+    }
+
+
+# Standard concept fields and their expected OMOP domains.
+CONCEPT_DOMAINS = {
+    "person": {
+        "gender_concept_id": "Gender",
+        "race_concept_id": "Race",
+        "ethnicity_concept_id": "Ethnicity",
+    },
+    "condition_occurrence": {
+        "condition_concept_id": "Condition",
+        "condition_type_concept_id": "Type Concept",
+        "condition_status_concept_id": "Condition Status",
+    },
+    "measurement": {
+        "measurement_concept_id": "Measurement",
+        "measurement_type_concept_id": "Type Concept",
+        "unit_concept_id": "Unit",
+        "operator_concept_id": "Meas Value Operator",
+    },
+    "drug_exposure": {
+        "drug_concept_id": "Drug",
+        "drug_type_concept_id": "Type Concept",
+        "route_concept_id": "Route",
+        "dose_unit_concept_id": "Unit",
+    },
+}
+
+
+def validate_concepts(spark, frames, contract):
+
+    from functools import reduce
+
+    profiles = []
+    expected_fields = {}
+
+    for table in sorted(contract["tables"]):
+
+        frame = frames[table]
+
+        fields = [
+            name for name in frame.columns
+            if name.endswith("_concept_id")
+        ]
+
+        expected_fields[table] = fields
+
+        entries = []
+
+        for name in fields:
+
+            domain = CONCEPT_DOMAINS.get(
+                table, {}
+            ).get(name)
+
+            source = name.endswith(
+                "_source_concept_id"
+            )
+
+            entries.append(
+                F.struct(
+                    F.lit(name).alias("field"),
+                    F.col(name).cast("int").alias("id"),
+                    F.lit(domain).cast("string").alias("domain"),
+                    F.lit(source).alias("source"),
+                )
+            )
+
+        if not entries:
+            continue
+
+        profile = (
+            frame.select(
+                F.explode(F.array(*entries)).alias("c")
+            )
+            .select("c.*")
+            .groupBy(
+                "field", "id", "domain", "source"
+            )
+            .count()
+            .withColumn("table", F.lit(table))
+        )
+
+        profiles.append(profile)
+
+    if not profiles:
+        raise RuntimeError("No concept fields to validate")
+
+    usage = reduce(
+        lambda a, b: a.unionByName(b),
+        profiles,
+    )
+
+    vocabulary = (
+        spark.read.format("delta")
+        .option("versionAsOf", 0)
+        .load(f"{DEFAULT_PATH}/concept")
+        .select(
+            F.col("concept_id").alias("_vocab_id"),
+            F.col("domain_id").alias("_vocab_domain"),
+            "standard_concept",
+            "invalid_reason",
+            "valid_start_date",
+            "valid_end_date",
+        )
+    )
+
+    joined = usage.join(
+        vocabulary,
+        usage["id"] == vocabulary["_vocab_id"],
+        "left",
+    )
+
+    active = (
+        F.col("invalid_reason").isNull()
+        & (F.col("valid_start_date") <= F.current_date())
+        & (F.col("valid_end_date") >= F.current_date())
+    )
+
+    correct_domain = (
+        F.col("domain").isNull()
+        | (
+            F.col("domain")
+            == F.col("_vocab_domain")
+        )
+    )
+
+    valid_standard = (
+        active
+        & (F.col("standard_concept") == "S")
+        & correct_domain
+    )
+
+    classified = joined.withColumn(
+        "classification",
+        F.when(F.col("id").isNull(), "null")
+        .when(F.col("id") == 0, "unmapped")
+        .when(F.col("id") < 0, "negative")
+        .when(
+            F.col("_vocab_id").isNull(),
+            "not_found",
+        )
+        .when(F.col("source"), "valid")
+        .when(valid_standard, "valid")
+        .otherwise("invalid_standard"),
+    )
+
+    counts = (
+        classified
+        .groupBy("table", "field", "classification")
+        .agg(F.sum("count").alias("rows"))
+        .collect()
+    )
+
+    categories = (
+        "null",
+        "unmapped",
+        "valid",
+        "negative",
+        "not_found",
+        "invalid_standard",
+    )
+
+    results = {
+        table: {
+            name: {
+                category: 0
+                for category in categories
+            }
+            for name in fields
+        }
+        for table, fields in expected_fields.items()
+    }
+
+    for row in counts:
+        results[row["table"]][row["field"]][
+            row["classification"]
+        ] = row["rows"]
+
+    invalid_total = 0
+
+    for table, fields in results.items():
+
+        for name, stats in fields.items():
+
+            total = sum(stats.values())
+
+            if total != contract["tables"][table]:
+                raise RuntimeError(
+                    f"Concept reconciliation failed: "
+                    f"{table}.{name}"
+                )
+
+            invalid = (
+                stats["negative"]
+                + stats["not_found"]
+                + stats["invalid_standard"]
+            )
+
+            populated = total - stats["null"]
+
+            stats["total_rows"] = total
+            stats["invalid_rows"] = invalid
+
+            stats["mapped_pct"] = (
+                round(100 * stats["valid"] / populated, 2)
+                if populated else None
+            )
+
+            stats["status"] = (
+                "FAIL" if invalid else "PASS"
+            )
+
+            invalid_total += invalid
+
+            print(
+                f"[{stats['status']}] Concept: "
+                f"{table}.{name}, "
+                f"valid={stats['valid']}, "
+                f"unmapped={stats['unmapped']}, "
+                f"null={stats['null']}, "
+                f"invalid={invalid}, "
+                f"mapped_pct={stats['mapped_pct']}",
+                flush=True,
+            )
+
+    return {
+        "status": "FAIL" if invalid_total else "PASS",
+        "vocabulary_path": DEFAULT_PATH,
+        "vocabulary_snapshot_version": 0,
+        "invalid_concept_occurrences": invalid_total,
+        "tables": results,
+    }
+
+
+
+def validate_lineage(frames, contract):
+
+    results = {}
+
+    def missing(left, right, keys):
+        return left.join(
+            right.select(*keys).distinct(),
+            keys,
+            "left_anti",
+        ).count()
+
+    def duplicate_rows(frame, keys):
+        return (
+            frame.groupBy(*keys)
+            .count()
+            .filter(F.col("count") > 1)
+            .agg(
+                F.coalesce(
+                    F.sum(F.col("count") - 1),
+                    F.lit(0),
+                ).alias("duplicates")
+            )
+            .first()["duplicates"]
+        )
+
+    def missing_keys(frame, keys):
+        from functools import reduce
+
+        condition = reduce(
+            lambda a, b: a | b,
+            [
+                F.col(key).isNull()
+                | (F.trim(F.col(key).cast("string")) == "")
+                for key in keys
+            ],
+        )
+
+        return frame.filter(condition).count()
+
+    def record(name, checks, rows):
+
+        passed = all(value == 0 for value in checks.values())
+
+        results[name] = {
+            "status": "PASS" if passed else "FAIL",
+            "rows": rows,
+            "violations": checks,
+        }
+
+        print(
+            f"[{results[name]['status']}] "
+            f"Lineage: {name}, rows={rows}, "
+            f"violations={checks}",
+            flush=True,
+        )
+
+    person = frames["person"].select(
+        "person_id",
+        F.col("person_source_value").alias("_person_key"),
+    )
+
+    person_map = frames["_person_key_map"]
+
+    pair = ["person_id", "_person_key"]
+
+    record(
+        "_person_key_map",
+        {
+            "missing_keys": missing_keys(person_map, pair),
+            "duplicate_person_ids": duplicate_rows(
+                person_map, ["person_id"]
+            ),
+            "duplicate_source_keys": duplicate_rows(
+                person_map, ["_person_key"]
+            ),
+            "orphan_mappings": missing(
+                person_map, person, pair
+            ),
+            "missing_mappings": missing(
+                person, person_map, pair
+            ),
+        },
+        person_map.count(),
+    )
+
+    lineage = frames["_person_lineage"]
+
+    record(
+        "_person_lineage",
+        {
+            "missing_keys": missing_keys(
+                lineage,
+                ["dataset_id", "_person_key", "person_id"],
+            ),
+            "invalid_person_mapping": missing(
+                lineage, person_map, pair
+            ),
+            "persons_without_lineage": missing(
+                person, lineage, ["person_id"]
+            ),
+        },
+        lineage.count(),
+    )
+
+    for table in sorted(contract["tables"]):
+
+        if table == "person":
+            continue
+
+        pk = SCHEMA[table]["primary_key"]
+
+        name = f"_{table}_lineage"
+        lineage = frames[name]
+        target = frames[table].select(pk)
+
+        identity = [
+            "_dataset_id",
+            "_record_key",
+            "_slot",
+        ]
+
+        record(
+            name,
+            {
+                "missing_keys": missing_keys(
+                    lineage, identity + [pk]
+                ),
+                "duplicate_source_identity": duplicate_rows(
+                    lineage, identity
+                ),
+                "duplicate_target_ids": duplicate_rows(
+                    lineage, [pk]
+                ),
+                "orphan_lineage": missing(
+                    lineage, target, [pk]
+                ),
+                "targets_without_lineage": missing(
+                    target, lineage, [pk]
+                ),
+            },
+            lineage.count(),
+        )
+
+    failed = [
+        name for name, result in results.items()
+        if result["status"] != "PASS"
+    ]
+
+    return {
+        "status": "FAIL" if failed else "PASS",
+        "failed_artifacts": failed,
+        "artifacts": results,
+    }
+
+
+def validate_quarantine(frames, contract):
+
+    frame = frames["_quarantine"]
+
+    valid_tables = sorted(SCHEMA.keys())
+
+    stats = frame.agg(
+        F.count(F.lit(1)).alias("rows"),
+
+        count_if(
+            F.col("dataset_id").isNull()
+            | (F.trim(F.col("dataset_id")) == "")
+        ).alias("missing_dataset_id"),
+
+        count_if(
+            F.col("target_table").isNull()
+            | ~F.col("target_table").isin(valid_tables)
+        ).alias("invalid_target_table"),
+
+        count_if(
+            F.col("reason_code").isNull()
+            | (F.trim(F.col("reason_code")) == "")
+        ).alias("missing_reason_code"),
+
+        count_if(
+            F.col("semantic_slot").isNull()
+            | (F.trim(F.col("semantic_slot")) == "")
+        ).alias("missing_semantic_slot"),
+
+        count_if(
+            F.col("source_record_id").isNull()
+            | (F.trim(F.col("source_record_id")) == "")
+        ).alias("missing_source_record_id"),
+
+    ).first().asDict()
+
+    groups = [
+        row.asDict()
+        for row in (
+            frame.groupBy("target_table", "reason_code")
+            .count()
+            .orderBy("target_table", "reason_code")
+            .collect()
+        )
+    ]
+
+    expected = contract["record_quarantine_count"]
+
+    checks = {
+        "row_count": stats["rows"] == expected,
+        "dataset_id": stats["missing_dataset_id"] == 0,
+        "target_table": stats["invalid_target_table"] == 0,
+        "reason_code": stats["missing_reason_code"] == 0,
+        "semantic_slot": stats["missing_semantic_slot"] == 0,
+        "group_reconciliation": (
+            sum(row["count"] for row in groups)
+            == expected
+        ),
+    }
+
+    status = "PASS" if all(checks.values()) else "FAIL"
+
+    print(
+        f"[{status}] Quarantine: "
+        f"expected={expected}, actual={stats['rows']}, "
+        f"checks={checks}",
+        flush=True,
+    )
+
+    return {
+        "status": status,
+        "expected_rows": expected,
+        "statistics": stats,
+        "checks": checks,
+        "groups": groups,
     }
