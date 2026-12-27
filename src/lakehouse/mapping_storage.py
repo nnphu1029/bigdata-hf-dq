@@ -118,6 +118,17 @@ def read_verified_json(s3, receipt):
         if response["ContentLength"] != expected_size:
             raise RuntimeError("Artifact size mismatch")
 
+        if response.get("ETag") != receipt["etag"]:
+            raise RuntimeError("Artifact ETag mismatch")
+
+        expected_version = receipt.get("version_id")
+
+        if (
+            expected_version is not None
+            and response.get("VersionId") != expected_version
+        ):
+            raise RuntimeError("Artifact version mismatch")
+
         payload = body.read(expected_size + 1)
 
     finally:
@@ -135,11 +146,42 @@ def read_verified_json(s3, receipt):
 
 
 def write_immutable_json(s3, key, value):
+    """Write an immutable mapping proposal object."""
 
     if not key.startswith(PREFIX + "/"):
         raise ValueError("Invalid storage prefix")
 
+    return _write_immutable_json(
+        s3,
+        key,
+        value,
+    )
+
+
+def _write_immutable_json(
+    s3,
+    key,
+    value,
+    *,
+    max_bytes=MAX_ARTIFACT_BYTES,
+):
+    """Internal shared writer for validated storage keys."""
+
+    if not key.startswith((
+        PREFIX + "/",
+        "mapping_approvals/",
+    )):
+        raise ValueError("Invalid storage prefix")
+
+    if type(max_bytes) is not int or not (
+        0 < max_bytes <= MAX_ARTIFACT_BYTES
+    ):
+        raise ValueError("Invalid artifact size limit")
+
     payload = encode_json(value)
+
+    if len(payload) > max_bytes:
+        raise ValueError("Artifact exceeds size limit")
 
     digest = hashlib.sha256(payload).hexdigest()
 
@@ -161,10 +203,9 @@ def write_immutable_json(s3, key, value):
         "size_bytes": len(payload),
     }
 
-    verified = read_verified_json(s3, receipt)
-
-    if encode_json(verified) != payload:
-        raise RuntimeError("Artifact read-back mismatch")
+    # Size, ETag, version and SHA256 are verified
+    # against the original serialized payload.
+    read_verified_json(s3, receipt)
 
     return receipt
 
