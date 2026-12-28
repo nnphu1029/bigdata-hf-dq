@@ -83,3 +83,7 @@ app.include_router(correction_review.router)
 
 from api.routers import correction_lifecycle
 app.include_router(correction_lifecycle.router)
+
+from api.routers import gold
+
+app.include_router(gold.router)
