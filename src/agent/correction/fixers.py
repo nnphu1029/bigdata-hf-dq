@@ -45,6 +45,9 @@ def fetch_rows(conn, table: str, ids: list[int], columns: list[str]) -> dict[int
         column_type(table, c)                    # raises on anything outside SCHEMA_SPEC
     if not ids:
         return {}
+    reader = getattr(conn, "read_rows", None)
+    if callable(reader):
+        return reader(table, ids, columns)
     cols = ", ".join(f"{c}::text AS {c}" for c in columns)
     sql = f"SELECT {PK[table]} AS _id, {cols} FROM cdm.{table} WHERE {PK[table]} = ANY(:ids)"
     return {int(r["_id"]): {c: r[c] for c in columns} for r in conn.execute(text(sql), {"ids": ids}).mappings()}
@@ -329,9 +332,13 @@ def fix_duplicates(ctx: Ctx) -> FixResult:
     ids = sorted(set().union(*groups)) if groups else []
     if not ids:
         return FixResult([], "MANUAL", 0.0, "high", "Thiếu danh sách bản ghi nghi trùng.", "Đối chiếu nguồn trước khi xóa.", len(ctx.findings))
-    rows = {int(r["_id"]): r["snapshot"] for r in ctx.conn.execute(
-        text(f"SELECT {pk} AS _id, to_jsonb(t) AS snapshot FROM cdm.{table} t WHERE {pk} = ANY(:ids)"),
-        {"ids": ids}).mappings()}
+    reader = getattr(ctx.conn, "read_snapshots", None)
+    if callable(reader):
+        rows = reader(table, ids)
+    else:
+        rows = {int(r["_id"]): r["snapshot"] for r in ctx.conn.execute(
+            text(f"SELECT {pk} AS _id, to_jsonb(t) AS snapshot FROM cdm.{table} t WHERE {pk} = ANY(:ids)"),
+            {"ids": ids}).mappings()}
 
     keep_delete: dict[int, int] = {}
     for group in groups:

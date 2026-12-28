@@ -1,13 +1,43 @@
-"""Correction agent: proposes structured fixes for DQ issue groups and applies them after human approval.
+"""Correction agent with lazy exports for execution components."""
 
-Detection is NOT part of this package (rules/ML own it). The agent only
-  1. turns issue evidence into reviewable ``FixOp`` lists (deterministic fixers, optional LLM),
-  2. explains each proposal in Vietnamese with a before/after preview,
-  3. applies approved proposals to ``cdm.*`` inside one guarded transaction with a
-     before/after ledger (``analytics.cdm_correction``) that supports rollback.
-"""
+from importlib import import_module
+
 from .models import FixOp, Proposal
-from .engine import build_proposals
-from .executor import apply_proposal, ensure_correction_tables, rollback_proposal
 
-__all__ = ["FixOp", "Proposal", "build_proposals", "apply_proposal", "rollback_proposal", "ensure_correction_tables"]
+
+__all__ = [
+    "FixOp",
+    "Proposal",
+    "build_proposals",
+    "apply_proposal",
+    "rollback_proposal",
+    "ensure_correction_tables",
+]
+
+
+_LAZY_EXPORTS = {
+    "build_proposals": ".engine",
+    "apply_proposal": ".executor",
+    "rollback_proposal": ".executor",
+    "ensure_correction_tables": ".executor",
+}
+
+
+def __getattr__(name):
+    module_name = _LAZY_EXPORTS.get(name)
+
+    if module_name is None:
+        raise AttributeError(
+            f"module {__name__!r} has no attribute {name!r}"
+        )
+
+    module = import_module(module_name, __name__)
+    value = getattr(module, name)
+
+    globals()[name] = value
+
+    return value
+
+
+def __dir__():
+    return sorted(set(globals()) | set(__all__))

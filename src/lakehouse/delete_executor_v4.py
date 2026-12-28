@@ -1,0 +1,331 @@
+"""Copy-on-write DELETE execution on an isolated Silver revision."""
+
+import hashlib
+import json
+
+from pyspark import StorageLevel
+from pyspark.sql import functions as F
+
+from validation_contract_v4 import digest
+
+from delete_preflight_v4 import (
+    require,
+    latest_version,
+    open_delta,
+    verify_base_versions,
+    validate_delete,
+    build_lineage_v4,
+    RULES,
+)
+
+from spark_session import (
+    create_spark_session,
+    finish_spark_session,
+)
+
+
+def assert_equal(left, right, message):
+
+    require(
+        left.dtypes == right.dtypes
+        and left.exceptAll(right).limit(1).count() == 0
+        and right.exceptAll(left).limit(1).count() == 0,
+        message,
+    )
+
+
+def main():
+
+    with open(
+        "/execution-plan.json",
+        encoding="utf-8",
+    ) as handle:
+        envelope = json.load(handle)
+
+    spark = create_spark_session(
+        "MedHarmoniQ-DeleteExecutor-V4",
+        profile="dq",
+    )
+
+    spark.sparkContext.setLogLevel("WARN")
+
+    cached = []
+
+    def persist(df):
+        df = df.persist(StorageLevel.MEMORY_AND_DISK)
+        cached.append(df)
+        return df
+
+    def write_verified(df, path):
+
+        df.write.format("delta").mode(
+            "errorifexists"
+        ).save(path)
+
+        require(
+            latest_version(spark, path) == 0,
+            "Invalid revision version",
+        )
+
+        saved = open_delta(
+            spark,
+            {"path": path, "version": 0},
+        )
+
+        assert_equal(
+            df, saved,
+            "Revision persistence mismatch",
+        )
+
+        return saved
+
+    try:
+
+        require(
+            envelope["mode"] == "REGISTERED_EXECUTION",
+            "Registered execution required",
+        )
+
+        rows = spark.read.text(
+            "s3a://silver/" + envelope["plan_key"]
+        ).take(2)
+
+        require(
+            len(rows) == 1,
+            "Invalid registered execution plan",
+        )
+
+        payload = rows[0]["value"]
+
+        require(
+            hashlib.sha256(
+                payload.encode("utf-8")
+            ).hexdigest() == envelope["plan_sha256"],
+            "Execution plan checksum mismatch",
+        )
+
+        plan = json.loads(payload)
+
+        require(
+            plan["execution_id"] == envelope["execution_id"]
+            and plan["status"] == "PLANNED"
+            and plan["operation"] == "delete"
+            and plan["execution_mode"]
+            == "NEW_SNAPSHOT_REVISION"
+            and plan["base_mutations_allowed"] is False,
+            "Unsafe execution plan",
+        )
+
+        require(
+            digest(plan["ops"])
+            == plan["operations_sha256"]
+            and len(plan["ops"])
+            == plan["operation_count"],
+            "Approved operations changed",
+        )
+
+        table = plan["table"]
+        pk = table + "_id"
+
+        require(
+            RULES.get(plan["rule_id"]) == table,
+            "Unsupported DELETE rule",
+        )
+
+        contract = plan["contract"]
+
+        verify_base_versions(
+            spark, contract
+        )
+
+        artifact = contract[
+            "silver_artifacts"
+        ][table]
+
+        require(
+            artifact == plan["base_snapshot"],
+            "Base snapshot identity mismatch",
+        )
+
+        base = persist(
+            open_delta(spark, artifact)
+        )
+
+        source_count = base.count()
+
+        require(
+            source_count == contract["tables"][table]
+            and base.select(pk)
+            .distinct().count() == source_count
+            and base.filter(
+                F.col(pk).isNull()
+            ).count() == 0,
+            "Invalid base table identity",
+        )
+
+        deleted, keepers, pairs = validate_delete(
+            spark,
+            plan,
+            {"ops": plan["ops"]},
+            base,
+        )
+
+        targets = spark.createDataFrame(
+            [(rid,) for rid in sorted(deleted)],
+            f"{pk} INT",
+        )
+
+        expected = persist(
+            base.join(
+                targets, pk, "left_anti"
+            )
+        )
+
+        require(
+            expected.count()
+            == source_count - len(deleted),
+            "Unexpected revision row count",
+        )
+
+        redirects = persist(
+            build_lineage_v4(
+                spark, plan, pairs
+            ).withColumn(
+                "execution_id",
+                F.lit(plan["execution_id"]),
+            ).withColumn(
+                "correction_run_id",
+                F.lit(plan["correction_run_id"]),
+            ).withColumn(
+                "table_name",
+                F.lit(table),
+            )
+        )
+
+        lineage_name = f"_{table}_lineage"
+
+        original_lineage = open_delta(
+            spark,
+            contract["silver_artifacts"][lineage_name],
+        )
+
+        active_lineage = persist(
+            original_lineage.join(
+                targets,
+                pk,
+                "left_anti",
+            )
+        )
+
+        require(
+            active_lineage.count()
+            == original_lineage.count() - len(deleted),
+            "Incorrect active lineage count",
+        )
+
+        prefix = plan["revision_prefix"]
+
+        require(
+            prefix.startswith(
+                "silver_correction_revision_v4/"
+            )
+            and prefix.endswith(
+                "/execution_id=" + plan["execution_id"]
+            ),
+            "Invalid revision namespace",
+        )
+
+        root = "s3a://silver/" + prefix
+
+        table_path = root + "/tables/" + table
+        lineage_path = root + "/lineage/" + lineage_name
+        redirect_path = root + "/delete_lineage"
+
+        result = write_verified(
+            expected, table_path
+        )
+
+        saved_lineage = write_verified(
+            active_lineage, lineage_path
+        )
+
+        saved_redirects = write_verified(
+            redirects, redirect_path
+        )
+
+        keeper_df = spark.createDataFrame(
+            [(rid,) for rid in sorted(keepers)],
+            f"{pk} INT",
+        )
+
+        require(
+            result.join(
+                targets, pk, "inner"
+            ).count() == 0,
+            "Deleted targets still present",
+        )
+
+        require(
+            result.join(
+                keeper_df, pk, "inner"
+            ).count() == len(keepers),
+            "Keeper preservation failure",
+        )
+
+        verify_base_versions(
+            spark, contract
+        )
+
+        receipt = {
+            "execution_id": plan["execution_id"],
+            "plan_sha256": envelope["plan_sha256"],
+            "table": table,
+
+            "source_rows": source_count,
+            "result_rows": result.count(),
+
+            "deleted_records": len(deleted),
+            "preserved_keepers": len(keepers),
+
+            "active_lineage_rows":
+                saved_lineage.count(),
+
+            "redirect_rows":
+                saved_redirects.count(),
+
+            "base_mutations": 0,
+            "result_version": 0,
+        }
+
+        spark.createDataFrame(
+            [receipt]
+        ).coalesce(1).write.mode(
+            "errorifexists"
+        ).json(root + "/receipt")
+
+        print("[PASS] Revision table persisted")
+        print("[PASS] Active lineage persisted")
+        print("[PASS] Correction redirects persisted")
+        print("[PASS] Exact result verification")
+        print("[PASS] Original Silver preserved")
+
+        print("\n========== DELETE EXECUTOR V4 ==========")
+        print("SOURCE RECORDS:", source_count)
+        print("DELETED RECORDS:", len(deleted))
+        print("PRESERVED KEEPERS:", len(keepers))
+        print("REVISION RECORDS:", receipt["result_rows"])
+        print("CORRECTION REDIRECTS:", receipt["redirect_rows"])
+        print("ORIGINAL SILVER MUTATIONS: 0")
+        print("RESULT: PASS")
+        print("========================================")
+
+    finally:
+
+        for df in reversed(cached):
+            df.unpersist()
+
+        finish_spark_session(spark)
+
+
+if __name__ == "__main__":
+    main()

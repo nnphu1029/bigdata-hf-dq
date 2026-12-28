@@ -5,7 +5,7 @@ from hf_omop_demo.gold import lock_demo_source, prepare_demo_revision
 from agent.correction import build_proposals, ensure_correction_tables
 
 
-REVIEW_LOCK = 482621
+from agent.review_lock import REVIEW_LOCK
 
 
 def run_demo_check(engine, run_pipeline, *, report):

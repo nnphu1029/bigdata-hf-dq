@@ -4,7 +4,10 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
-import pandas as pd
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pandas as pd
 from dotenv import load_dotenv
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import Engine, URL
@@ -140,5 +143,7 @@ def execute_sql_file(engine: Engine, path: Path) -> None:
 
 def read_sql(engine: Engine, query: str, params: dict | None = None) -> pd.DataFrame:
     """Read a parameterized query into a DataFrame."""
+    import pandas as pd
+
     with engine.connect() as connection:
         return pd.read_sql_query(text(query), connection, params=params or {})

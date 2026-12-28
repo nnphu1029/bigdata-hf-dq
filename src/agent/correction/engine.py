@@ -72,7 +72,15 @@ def _to_proposal(group: dict[str, Any], table: str, res: FixResult) -> Proposal:
 def build_proposal(conn, group: dict[str, Any], llm: CorrectionLLM | None = None) -> Proposal:
     rule_id, table = group["rule_id"], str(group.get("table_name") or "").lower()
     findings = group.get("findings") or []
-    if group.get("engine") != "CUSTOM_SQL" or table not in CDM_TABLES or not findings:
+    supported_engine = (
+        group.get("engine") == "CUSTOM_SQL"
+        or (
+            group.get("engine") == "SPARK_SQL"
+            and callable(getattr(conn, "read_rows", None))
+            and callable(getattr(conn, "read_snapshots", None))
+        )
+    )
+    if not supported_engine or table not in CDM_TABLES or not findings:
         return _manual(group)
     fixer = FIXERS.get(rule_id)
     if fixer:

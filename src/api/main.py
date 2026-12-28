@@ -72,3 +72,14 @@ app.include_router(mapping_review.router)
 
 from api.routers import data_quality
 app.include_router(data_quality.router)
+
+
+from api.routers import correction
+app.include_router(correction.router)
+
+
+from api.routers import correction_review
+app.include_router(correction_review.router)
+
+from api.routers import correction_lifecycle
+app.include_router(correction_lifecycle.router)

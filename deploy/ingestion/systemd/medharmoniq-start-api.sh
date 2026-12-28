@@ -10,7 +10,17 @@ if [[ ! -r "$ENV_FILE" ]]; then
     exit 1
 fi
 
+METADATA_ENV_FILE="$HOME/.config/medharmoniq/metadata.env"
+
+if [[ ! -r "$METADATA_ENV_FILE" ]]; then
+    echo "Metadata environment file unavailable" >&2
+    exit 1
+fi
+
+set -a
 source "$ENV_FILE"
+source "$METADATA_ENV_FILE"
+set +a
 
 : "${AWS_ACCESS_KEY_ID:?Missing S3 access key}"
 : "${AWS_SECRET_ACCESS_KEY:?Missing S3 secret key}"
