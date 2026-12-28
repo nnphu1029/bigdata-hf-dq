@@ -1,3 +1,4 @@
+import { useActiveBatch } from '../shared/hooks/use-active-batch'
 import { NavLink } from 'react-router-dom'
 import { HeartPulse, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { navigation } from '../shared/constants/navigation'
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function Sidebar({ collapsed, onToggle }: Props) {
+  const { batchPath } = useActiveBatch()
   return (
     <aside
       className="flex h-full shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200"
@@ -41,7 +43,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
             {group.items.map(item => (
               <NavLink
                 key={item.path}
-                to={item.path}
+                to={batchPath(item.path)}
                 end={item.path === '/'}
                 title={item.label}
                 className={({ isActive }) =>

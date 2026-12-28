@@ -1,11 +1,13 @@
-import { useState } from 'react'
+import { useWorkspaceStore } from '../stores/workspace'
 import { Activity, ChevronUp, ChevronDown } from 'lucide-react'
 
 const tabs = ['Activity Timeline', 'Technical Logs', 'Jobs', 'Resources']
 
 export function ActivityPanel() {
-  const [expanded, setExpanded] = useState(false)
-  const [activeTab, setActiveTab] = useState(tabs[0])
+  const expanded = useWorkspaceStore(s => s.activityExpanded)
+  const activeTab = useWorkspaceStore(s => s.activityTab)
+  const toggleActivity = useWorkspaceStore(s => s.toggleActivity)
+  const setActiveTab = useWorkspaceStore(s => s.setActivityTab)
 
   return (
     <section
@@ -16,7 +18,7 @@ export function ActivityPanel() {
       <button
         type="button"
         aria-expanded={expanded}
-        onClick={() => setExpanded(value => !value)}
+        onClick={toggleActivity}
         className="flex h-9 shrink-0 items-center justify-between px-4 text-xs"
       >
         <span className="flex items-center gap-2 font-medium">

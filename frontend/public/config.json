@@ -1,0 +1,5 @@
+{
+  "environment": "distributed",
+  "apiBaseUrl": "/api/v1",
+  "defaultTheme": "system"
+}

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useWorkspaceStore } from '../stores/workspace'
 import { Outlet, useLocation } from 'react-router-dom'
 import { Sidebar } from './Sidebar'
 import { Header } from './Header'
@@ -6,7 +6,8 @@ import { ActivityPanel } from './ActivityPanel'
 import { navigation } from '../shared/constants/navigation'
 
 export function AppShell() {
-  const [collapsed, setCollapsed] = useState(false)
+  const collapsed = useWorkspaceStore(s => s.sidebarCollapsed)
+  const toggleSidebar = useWorkspaceStore(s => s.toggleSidebar)
   const { pathname } = useLocation()
 
   const title = navigation
@@ -17,7 +18,7 @@ export function AppShell() {
     <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
       <Sidebar
         collapsed={collapsed}
-        onToggle={() => setCollapsed(value => !value)}
+        onToggle={toggleSidebar}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">

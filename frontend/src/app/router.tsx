@@ -1,3 +1,4 @@
+/* oxlint-disable react/only-export-components */
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, Link } from 'react-router-dom'
 import { AppShell } from '../layouts/AppShell'
