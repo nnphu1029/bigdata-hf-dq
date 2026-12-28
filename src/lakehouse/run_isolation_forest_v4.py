@@ -34,6 +34,7 @@ CLINICAL_FEATURES = [
 
 SEED = 20261207
 NUM_TREES = 300
+DEFAULT_TRAINING_PARTITIONS = 6
 
 
 def main():
@@ -61,7 +62,16 @@ def main():
         default="2026-12-31",
     )
 
+    parser.add_argument(
+        "--training-partitions",
+        type=int,
+        default=DEFAULT_TRAINING_PARTITIONS,
+    )
+
     args = parser.parse_args()
+
+    if args.training_partitions < 1:
+        raise ValueError("Invalid training partitions")
 
     if not 0 < args.contamination <= 0.5:
         raise ValueError("Invalid contamination")
@@ -101,7 +111,7 @@ def main():
 
         spark.conf.set(
             "spark.sql.adaptive.coalescePartitions.enabled",
-            "true",
+            "false",
         )
 
         # 1. Read verified patient-year snapshot
@@ -141,6 +151,15 @@ def main():
             "analysis_period",
         ]
 
+        def stable_partition(df):
+            return (
+                df.repartition(
+                    args.training_partitions,
+                    *[F.col(c) for c in keys],
+                )
+                .sortWithinPartitions(*keys)
+            )
+
         # Convert non-finite values to null for imputation.
 
         def clean(name):
@@ -160,12 +179,20 @@ def main():
             )
         )
 
-        reference = features.filter(
-            F.col("analysis_period") == "reference"
+        reference = persist(
+            stable_partition(
+                features.filter(
+                    F.col("analysis_period") == "reference"
+                )
+            )
         )
 
-        current = features.filter(
-            F.col("analysis_period") == "current"
+        current = persist(
+            stable_partition(
+                features.filter(
+                    F.col("analysis_period") == "current"
+                )
+            )
         )
 
         # 2. Validate sample sizes and usable features
@@ -229,9 +256,17 @@ def main():
         preprocessing_model = preprocessing.fit(reference)
 
         train = persist(
-            preprocessing_model.transform(reference)
-            .select(*keys, "features")
+            stable_partition(
+                preprocessing_model.transform(reference)
+                .select(*keys, "features")
+            )
         )
+
+        if train.count() != reference_n:
+            raise RuntimeError("Training row count mismatch")
+
+        if train.rdd.getNumPartitions() != args.training_partitions:
+            raise RuntimeError("Training partition count mismatch")
 
         predict = (
             preprocessing_model.transform(current)
@@ -400,6 +435,9 @@ def main():
             "max_samples": min(256, reference_n),
             "contamination": args.contamination,
             "random_seed": SEED,
+            "training_partitions": args.training_partitions,
+            "training_order": "PATIENT_YEAR_KEY_ASC",
+            "adaptive_coalescing": False,
             "implementation": "LINKEDIN_IF_3.0.6",
             "score_direction": "HIGHER_IS_MORE_ANOMALOUS",
             "status": "COMPLETED",
@@ -410,6 +448,8 @@ def main():
         ).save(f"{root}/if_summary")
 
         print("MODEL FEATURES:", model_features)
+        print("TRAINING PARTITIONS:", args.training_partitions)
+        print("TRAINING ORDER: PATIENT_YEAR_KEY_ASC")
         print("REFERENCE ROWS:", reference_n)
         print("CURRENT ROWS:", current_n)
         print("SCORED ROWS:", metrics["scored"])

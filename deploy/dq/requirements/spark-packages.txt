@@ -1,0 +1,1 @@
+com.linkedin.isolation-forest:isolation-forest_3.5.0_2.12:3.0.6
