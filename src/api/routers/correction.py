@@ -312,6 +312,7 @@ def published(
         "batch_id": snapshot["batch_id"],
         "dq_run_id": snapshot["dq_run_id"],
         "status": row["status"],
+        "allow_partial": snapshot["identity"]["allow_partial"],
         "manifest_sha256": snapshot["manifest_sha256"],
         "proposals_sha256": snapshot["proposals_sha256"],
         "total_proposals": len(proposals),
@@ -356,4 +357,63 @@ def proposal_detail(
             proposal_id
         ]["proposal_sha256"],
         "proposal": proposal,
+    }
+
+
+@router.get("/history/{source}/{batch_id}")
+def correction_history(
+    source: Source,
+    batch_id: HexID,
+    response: Response,
+):
+    from api.services.correction_history_service import (
+        list_proposal_runs,
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    def query(conn):
+        rows = conn.execute(text(f"""
+            SELECT
+                correction_run_id,
+                source,
+                batch_id,
+                dq_run_id,
+                status,
+                manifest_sha256,
+                created_at
+            FROM {RUN}
+            WHERE source = :source
+              AND batch_id = :batch_id
+            ORDER BY created_at DESC, correction_run_id
+        """), {
+            "source": source,
+            "batch_id": batch_id,
+        }).mappings().all()
+
+        return [dict(row) for row in rows]
+
+    history = airflow_call(
+        list_proposal_runs,
+        get_airflow_client(),
+        source,
+        batch_id,
+    )
+
+    registered = database_call(query)
+
+    active_registered = [
+        item for item in registered
+        if item["status"] != "CLOSED"
+    ]
+
+    return {
+        "source": source,
+        "batch_id": batch_id,
+        "registered": registered,
+        "active_registered": active_registered,
+        "executions": history["executions"],
+        "active_executions": history["active"],
+        "total_registered": len(registered),
+        "total_executions": history["total"],
     }

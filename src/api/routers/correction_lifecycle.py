@@ -392,3 +392,125 @@ def execution_status(
             conn, execution_id
         )
     )
+
+
+@router.get("/correction-runs/{run_id}")
+def correction_run_execution(run_id: HexID, response: Response):
+
+    from api.services.correction_lifecycle_history_service import (
+        list_execution_attempts,
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    def query(conn):
+
+        row = conn.execute(text(f"""
+            SELECT correction_run_id, source, batch_id,
+                   dq_run_id, status
+            FROM {RUN}
+            WHERE correction_run_id = :id
+        """), {"id": run_id}).mappings().first()
+
+        require(
+            row is not None,
+            "Correction run not found",
+            404,
+        )
+
+        approved = conn.execute(text(f"""
+            SELECT COUNT(*)
+            FROM {DECISION}
+            WHERE correction_run_id = :id
+              AND decision = 'approved_pending_apply'
+        """), {"id": run_id}).scalar_one()
+
+        details = {
+            "execution": None,
+            "recheck": None,
+            "rollback": None,
+        }
+
+        if table_exists(conn, EXECUTION):
+
+            execution_id = conn.execute(text(f"""
+                SELECT execution_id
+                FROM {EXECUTION}
+                WHERE correction_run_id = :id
+            """), {"id": run_id}).scalar_one_or_none()
+
+            if execution_id:
+
+                details = execution_details(
+                    conn,
+                    execution_id,
+                )
+
+        return {
+            "correction_run": dict(row),
+            "approved_count": approved,
+            **details,
+        }
+
+    result = database_call(query)
+
+    execution = result["execution"]
+
+    attempts = airflow_call(
+        list_execution_attempts,
+        get_airflow_client(),
+        run_id,
+        execution["execution_id"] if execution else None,
+    )
+
+    return {
+        **result,
+        **attempts,
+    }
+
+
+@router.get("/executions/{execution_id}/comparison")
+def correction_comparison(
+    execution_id: HexID,
+    response: Response,
+):
+
+    from api.routers.data_quality import storage_call
+    from lakehouse.recheck_results_v4 import read_verified_recheck
+
+    response.headers["Cache-Control"] = "no-store"
+
+    def query(conn):
+
+        details = execution_details(conn, execution_id)
+
+        require(
+            details["recheck"] is not None,
+            "Verified DQ recheck required",
+        )
+
+        return storage_call(
+            lambda s3: read_verified_recheck(
+                conn,
+                s3,
+                execution_id,
+            )
+        )
+
+    result = database_call(query)
+
+    return {
+        "status": "VERIFIED",
+        "execution_id": result["execution_id"],
+        "dq_run_id": result["dq_run_id"],
+        "manifest_sha256": result["manifest_sha256"],
+        "comparison_sha256": result["comparison_sha256"],
+        "before_dq_run_id": result["before"]["dq_run_id"],
+        "before": result["before"]["summary"],
+        "after": result["after"]["summary"],
+        "before_detector_counts": result["before"]["detector_counts"],
+        "after_detector_counts": result["after"]["detector_counts"],
+        "target_rule": result["comparison"]["target_rule"],
+        "regressed_rules": result["comparison"]["regressed_rules"],
+        "rules": result["comparison"]["rules"],
+    }

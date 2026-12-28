@@ -3,21 +3,44 @@
 set -euo pipefail
 umask 077
 
-[[ $# -eq 6 ]]
+MODE=initial
+EXECUTION_ID=""
 
-SOURCE="$1"
-BATCH="$2"
-APPROVAL="$3"
-ATTEMPT="$4"
-DQ_RUN="$5"
-PARTIAL="$6"
+if [[ $# -eq 3 && (
+    "$1" == "--execution-id" ||
+    "$1" == "--rollback-execution-id"
+) ]]; then
+    MODE=recheck
+    if [[ "$1" == "--rollback-execution-id" ]]; then
+        MODE=rollback
+    fi
+    EXECUTION_ID="$2"
+    PARTIAL="$3"
 
-[[ "$SOURCE" =~ ^[A-Za-z0-9_-]{1,128}$ ]]
-[[ "$BATCH" =~ ^[a-f0-9]{32}$ ]]
-[[ "$APPROVAL" =~ ^[a-f0-9]{32}$ ]]
-[[ "$ATTEMPT" =~ ^[a-f0-9]{32}$ ]]
-[[ "$DQ_RUN" =~ ^[a-f0-9]{32}$ ]]
-[[ "$PARTIAL" =~ ^(yes|no)$ ]]
+    [[ "$EXECUTION_ID" =~ ^[a-f0-9]{32}$ ]]
+    [[ "$PARTIAL" =~ ^(yes|no)$ ]]
+
+    LOG_ID="$EXECUTION_ID"
+else
+    [[ $# -eq 6 ]]
+
+    SOURCE="$1"
+    BATCH="$2"
+    APPROVAL="$3"
+    ATTEMPT="$4"
+    DQ_RUN="$5"
+    PARTIAL="$6"
+
+    [[ "$SOURCE" =~ ^[A-Za-z0-9_-]{1,128}$ ]]
+    [[ "$BATCH" =~ ^[a-f0-9]{32}$ ]]
+    [[ "$APPROVAL" =~ ^[a-f0-9]{32}$ ]]
+    [[ "$ATTEMPT" =~ ^[a-f0-9]{32}$ ]]
+    [[ "$DQ_RUN" =~ ^[a-f0-9]{32}$ ]]
+    [[ "$PARTIAL" =~ ^(yes|no)$ ]]
+    LOG_ID="$DQ_RUN"
+fi
+
+export MODE EXECUTION_ID
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
@@ -42,11 +65,12 @@ LOG_DIR="$HOME/medharmoniq-logs"
 mkdir -p "$LOG_DIR"
 chmod 700 "$LOG_DIR"
 
-LOG="$(mktemp "$LOG_DIR/dq-serving-${DQ_RUN}.XXXXXXXX.log")"
+LOG="$(mktemp "$LOG_DIR/dq-serving-${LOG_ID}.XXXXXXXX.log")"
 
 # Serialize DQ and Serving execution on Compute CI.
 exec 9>"$HOME/.medharmoniq-dq.lock"
 
+echo "Waiting for DQ execution lock..."
 flock -w 300 9 || {
     echo "ERROR: DQ execution lock unavailable" >&2
     exit 1
@@ -69,40 +93,83 @@ from lakehouse.bronze_reader import get_s3_client
 from lakehouse.dq_results_reader_v4 import DQResultsReader
 from hf_omop_demo.db import get_engine
 
-identity = {
-    "source": os.environ["SOURCE"],
-    "batch_id": os.environ["BATCH"],
-    "approval_id": os.environ["APPROVAL"],
-    "attempt_id": os.environ["ATTEMPT"],
-    "dq_run_id": os.environ["DQ_RUN"],
-    "allow_partial": os.environ["PARTIAL"] == "yes",
-}
-
-s3 = get_s3_client()
-
-try:
-    reader = DQResultsReader(s3=s3, **identity)
-    manifest = reader.manifest
-
-    assert manifest["status"] == "PUBLISHED"
-
-    for key in (
-        "source",
-        "batch_id",
-        "approval_id",
-        "attempt_id",
-        "dq_run_id",
-    ):
-        assert manifest[key] == identity[key], key
-
-    print("DQ manifest verification: PASS")
-
-finally:
-    s3.close()
-
 engine = get_engine()
 
 try:
+    s3 = get_s3_client()
+
+    try:
+        allow_partial = os.environ["PARTIAL"] == "yes"
+
+        if os.environ["MODE"] == "recheck":
+            from lakehouse.recheck_results_v4 import read_verified_recheck
+
+            execution_id = os.environ["EXECUTION_ID"]
+
+            with engine.connect() as conn:
+                result = read_verified_recheck(
+                    conn, s3, execution_id
+                )
+
+            manifest = result["after"]
+
+            if (
+                manifest["execution_id"] != execution_id
+                or manifest["dq_run_id"] != result["dq_run_id"]
+            ):
+                raise RuntimeError("Recheck identity mismatch")
+
+        elif os.environ["MODE"] == "rollback":
+            from lakehouse.recheck_results_v4 import (
+                read_verified_rollback,
+            )
+
+            with engine.connect() as conn:
+                result = read_verified_rollback(
+                    conn, s3, os.environ["EXECUTION_ID"]
+                )
+
+            manifest = result["after"]
+
+            if (
+                manifest["rollback_id"] != result["rollback_id"]
+                or manifest["dq_run_id"] != result["dq_run_id"]
+            ):
+                raise RuntimeError("Rollback identity mismatch")
+
+        else:
+            identity = {
+                "source": os.environ["SOURCE"],
+                "batch_id": os.environ["BATCH"],
+                "approval_id": os.environ["APPROVAL"],
+                "attempt_id": os.environ["ATTEMPT"],
+                "dq_run_id": os.environ["DQ_RUN"],
+            }
+
+            reader = DQResultsReader(
+                s3=s3,
+                allow_partial=allow_partial,
+                **identity,
+            )
+
+            manifest = reader.manifest
+
+            for key, value in identity.items():
+                if manifest[key] != value:
+                    raise RuntimeError("DQ identity mismatch: " + key)
+
+        if manifest["status"] != "PUBLISHED":
+            raise RuntimeError("Unverified DQ publication")
+
+        if manifest["partial"] and not allow_partial:
+            raise RuntimeError("Partial publication not allowed")
+
+        print("DQ manifest verification: PASS")
+        print("DQ RUN:", manifest["dq_run_id"])
+
+    finally:
+        s3.close()
+
     url = engine.url
 
     if url.host != "127.0.0.1":
