@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import {
   Plus, Search, RefreshCw, Database,
@@ -23,6 +24,7 @@ const buttonClass =
   'inline-flex items-center justify-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted disabled:opacity-40'
 
 export default function Page() {
+  const { t } = useTranslation()
   const query = useBatches()
   const {
     activeBatch, selectBatch, clearBatch, batchPath,
@@ -91,8 +93,8 @@ export default function Page() {
   return (
     <section className="space-y-6">
       <PageHeader
-        title="Data Batches"
-        description="Manage source datasets and select a processing workspace."
+        title={t("Data Batches")}
+        description={t("Manage source datasets and select a processing workspace.")}
         actions={
           <>
             <button
@@ -104,7 +106,7 @@ export default function Page() {
                 size={15}
                 className={query.isFetching ? 'animate-spin' : ''}
               />
-              Refresh
+              {t("Refresh")}
             </button>
 
             <Link
@@ -112,7 +114,7 @@ export default function Page() {
               className="flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
             >
               <Plus size={16} />
-              New batch
+              {t("New batch")}
             </Link>
           </>
         }
@@ -129,7 +131,7 @@ export default function Page() {
         <>
           {query.isError && (
             <div role="alert" className="rounded-lg border p-3 text-sm text-warning">
-              Refresh failed. Showing previously loaded data.
+              {t("Refresh failed. Showing previously loaded data.")}
             </div>
           )}
 
@@ -139,9 +141,9 @@ export default function Page() {
               ['Data sources', sources.length],
               ['Matching batches', filtered.length],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg border bg-card p-5">
+              <div key={t(String(label))} className="rounded-lg border bg-card p-5">
                 <p className="text-sm text-muted-foreground">
-                  {label}
+                  {t(String(label))}
                 </p>
                 <p className="mt-2 text-3xl font-semibold tabular-nums">
                   {formatNumber(Number(value))}
@@ -158,7 +160,7 @@ export default function Page() {
                     <Database size={22} />
                   </div>
                   <div>
-                    <p className="font-semibold">Active batch</p>
+                    <p className="font-semibold">{t("Active batch")}</p>
                     <p className="break-all font-mono text-xs text-muted-foreground">
                       {selected.batch_id}
                     </p>
@@ -170,7 +172,7 @@ export default function Page() {
                   onClick={clearBatch}
                 >
                   <X size={15} />
-                  Clear selection
+                  {t("Clear selection")}
                 </button>
               </div>
 
@@ -183,9 +185,9 @@ export default function Page() {
                   ['Size', formatBytes(selected.size_bytes)],
                   ['Created', formatDate(selected.created_at)],
                 ].map(([label, value]) => (
-                  <div key={label}>
+                  <div key={t(String(label))}>
                     <p className="text-xs text-muted-foreground">
-                      {label}
+                      {t(String(label))}
                     </p>
                     <p className="mt-1 text-sm font-medium">
                       {value}
@@ -195,7 +197,7 @@ export default function Page() {
 
                 <div>
                   <p className="mb-1 text-xs text-muted-foreground">
-                    Landing status
+                    {t("Landing status")}
                   </p>
                   <StatusBadge status={selected.status} />
                 </div>
@@ -214,7 +216,7 @@ export default function Page() {
                     to={batchPath(path)}
                     className={buttonClass}
                   >
-                    {label}
+                    {t(String(label))}
                     <ArrowRight size={13} />
                   </Link>
                 ))}
@@ -225,10 +227,10 @@ export default function Page() {
           {activeBatch && !selected && (
             <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
               <p className="text-sm text-warning">
-                Selected batch is not available in the current landing list.
+                {t("Selected batch is not available in the current landing list.")}
               </p>
               <button className={buttonClass} onClick={clearBatch}>
-                Clear selection
+                {t("Clear selection")}
               </button>
             </div>
           )}
@@ -241,8 +243,8 @@ export default function Page() {
                   className="absolute left-3 top-2.5 text-muted-foreground"
                 />
                 <input
-                  aria-label="Search batches"
-                  placeholder="Search batch ID or source..."
+                  aria-label={t("Search batches")}
+                  placeholder={t("Search batch ID or source...")}
                   value={search}
                   onChange={event => {
                     setSearch(event.target.value)
@@ -253,7 +255,7 @@ export default function Page() {
               </div>
 
               <select
-                aria-label="Filter by source"
+                aria-label={t("Filter by source")}
                 value={source}
                 className={inputClass}
                 onChange={event => {
@@ -261,7 +263,7 @@ export default function Page() {
                   setPage(0)
                 }}
               >
-                <option value="">All sources</option>
+                <option value="">{t("All sources")}</option>
                 {sources.map(value => (
                   <option key={value} value={value}>
                     {value}
@@ -270,7 +272,7 @@ export default function Page() {
               </select>
 
               <select
-                aria-label="Sort batches"
+                aria-label={t("Sort batches")}
                 value={sort}
                 className={inputClass}
                 onChange={event => {
@@ -278,17 +280,17 @@ export default function Page() {
                   setPage(0)
                 }}
               >
-                <option value="newest">Newest first</option>
-                <option value="oldest">Oldest first</option>
-                <option value="records">Most records</option>
-                <option value="size">Largest size</option>
+                <option value="newest">{t("Newest first")}</option>
+                <option value="oldest">{t("Oldest first")}</option>
+                <option value="records">{t("Most records")}</option>
+                <option value="size">{t("Largest size")}</option>
               </select>
             </div>
 
             {visible.length === 0 ? (
               <QueryState
                 state="empty"
-                message="No batches match the current filters."
+                message={t("No batches match the current filters.")}
               />
             ) : (
               <div className="overflow-x-auto">
@@ -300,8 +302,8 @@ export default function Page() {
                         'Records', 'Files', 'Size',
                         'Created', 'Status', 'Action',
                       ].map(label => (
-                        <th key={label} className="px-4 py-3 font-medium">
-                          {label}
+                        <th key={t(String(label))} className="px-4 py-3 font-medium">
+                          {t(String(label))}
                         </th>
                       ))}
                     </tr>
@@ -354,7 +356,7 @@ export default function Page() {
                               disabled={isActive}
                               onClick={() => choose(batch)}
                             >
-                              {isActive ? 'Selected' : 'Select'}
+                              {isActive ? t('Selected') : t('Select')}
                             </button>
                           </td>
                         </tr>
@@ -367,16 +369,25 @@ export default function Page() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 border-t p-4">
               <p className="text-xs text-muted-foreground">
-                {filtered.length === 0 ? 0 : currentPage * PAGE_SIZE + 1}
-                {' – '}
-                {Math.min((currentPage + 1) * PAGE_SIZE, filtered.length)}
-                {' of '}
-                {formatNumber(filtered.length)} batches
+                {t('{{start}} – {{end}} of {{total}} batches', {
+                  start: formatNumber(
+                    filtered.length === 0
+                      ? 0
+                      : currentPage * PAGE_SIZE + 1,
+                  ),
+                  end: formatNumber(
+                    Math.min(
+                      (currentPage + 1) * PAGE_SIZE,
+                      filtered.length,
+                    ),
+                  ),
+                  total: formatNumber(filtered.length),
+                })}
               </p>
 
               <div className="flex items-center gap-2">
                 <button
-                  aria-label="Previous page"
+                  aria-label={t("Previous page")}
                   className={buttonClass}
                   disabled={currentPage === 0}
                   onClick={() => setPage(currentPage - 1)}
@@ -387,7 +398,7 @@ export default function Page() {
                   {currentPage + 1} / {pageCount}
                 </span>
                 <button
-                  aria-label="Next page"
+                  aria-label={t("Next page")}
                   className={buttonClass}
                   disabled={currentPage + 1 >= pageCount}
                   onClick={() => setPage(currentPage + 1)}

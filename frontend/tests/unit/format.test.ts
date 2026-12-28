@@ -1,13 +1,39 @@
-import { describe, expect, it } from 'vitest'
+import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import i18n, { i18nReady } from '../../src/app/i18n'
 import {
   formatNumber,
   formatBytes,
   formatDate,
 } from '../../src/shared/utils/format'
 
-describe('Display formatting', () => {
+beforeAll(async () => {
+  await i18nReady
+})
+
+describe.each([
+  {
+    lang: 'vi',
+    locale: 'vi-VN',
+    number: '1.000.000',
+    kib: '2,0 KiB',
+    mib: '1,0 MiB',
+    unknown: 'Chưa xác định',
+  },
+  {
+    lang: 'en',
+    locale: 'en-GB',
+    number: '1,000,000',
+    kib: '2.0 KiB',
+    mib: '1.0 MiB',
+    unknown: 'Unknown',
+  },
+])('Display formatting ($lang)', config => {
+  beforeEach(async () => {
+    await i18n.changeLanguage(config.lang)
+  })
+
   it('formats large record counts', () => {
-    expect(formatNumber(1000000)).toBe('1,000,000')
+    expect(formatNumber(1000000)).toBe(config.number)
   })
 
   it('formats empty storage', () => {
@@ -15,15 +41,36 @@ describe('Display formatting', () => {
   })
 
   it('formats binary storage units', () => {
-    expect(formatBytes(2048)).toBe('2.0 KiB')
-    expect(formatBytes(1048576)).toBe('1.0 MiB')
+    expect(formatBytes(2048)).toBe(config.kib)
+    expect(formatBytes(1048576)).toBe(config.mib)
   })
 
   it('handles invalid dates', () => {
-    expect(formatDate('invalid')).toBe('Unknown')
+    expect(formatDate('invalid')).toBe(config.unknown)
+  })
+
+  it('formats unknown record counts', () => {
+    expect(formatNumber(null)).toBe(config.unknown)
+  })
+
+  it('formats valid dates', () => {
+    const value = '2026-12-28T12:00:00Z'
+    const expected = new Intl.DateTimeFormat(config.locale, {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    }).format(new Date(value))
+
+    expect(formatDate(value)).toBe(expected)
   })
 })
 
-it('formats unknown record counts', () => {
-  expect(formatNumber(null)).toBe('Unknown')
+it('updates formatting when switching languages', async () => {
+  await i18n.changeLanguage('vi')
+  expect(formatNumber(1000000)).toBe('1.000.000')
+
+  await i18n.changeLanguage('en')
+  expect(formatNumber(1000000)).toBe('1,000,000')
+
+  await i18n.changeLanguage('vi')
+  expect(formatNumber(1000000)).toBe('1.000.000')
 })

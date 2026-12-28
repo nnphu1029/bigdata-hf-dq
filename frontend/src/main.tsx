@@ -4,11 +4,12 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
+import i18n, { i18nReady } from './app/i18n'
 import { loadRuntimeConfig } from './app/runtime-config'
 
 const root = createRoot(document.getElementById('root')!)
 
-loadRuntimeConfig()
+Promise.all([loadRuntimeConfig(), i18nReady])
   .then(() => {
     root.render(
       <StrictMode>
@@ -20,11 +21,11 @@ loadRuntimeConfig()
     root.render(
       <main className="p-8">
         <h1 className="text-xl font-semibold">
-          Configuration error
+          {i18n.t('Configuration error')}
         </h1>
-        <p>Unable to initialize MedHarmoniQ.</p>
+        <p>{i18n.t('Unable to initialize MedHarmoniQ.')}</p>
         <button onClick={() => window.location.reload()}>
-          Retry
+          {i18n.t('Retry')}
         </button>
       </main>,
     )

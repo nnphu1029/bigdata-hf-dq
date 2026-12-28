@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { Database } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useActiveBatch } from '../hooks/use-active-batch'
 import { useBatchDetail } from '../../api/hooks/use-batches'
 
 export function ActiveBatchStatus() {
+  const { t } = useTranslation()
   const { activeBatch, batchPath } = useActiveBatch()
 
   const query = useBatchDetail(
@@ -12,11 +14,11 @@ export function ActiveBatchStatus() {
   )
 
   const status = !activeBatch
-    ? 'No active batch'
+    ? t('No active batch')
     : query.isError
-      ? 'Batch unavailable'
+      ? t('Batch unavailable')
       : query.isPending
-        ? 'Verifying batch...'
+        ? t('Verifying batch...')
         : `${activeBatch.source} / ${activeBatch.batchId.slice(0, 8)}`
 
   return (

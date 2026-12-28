@@ -1,4 +1,5 @@
-import { CircleUserRound } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { Languages, CircleUserRound } from 'lucide-react'
 import { ActiveBatchStatus } from '../shared/components/ActiveBatchStatus'
 import { useHealth } from '../api/hooks/use-health'
 import { getRuntimeConfig } from '../app/runtime-config'
@@ -8,6 +9,7 @@ interface Props {
 }
 
 export function Header({ title }: Props) {
+  const { t, i18n } = useTranslation()
   const health = useHealth()
   const { environment } = getRuntimeConfig()
 
@@ -15,10 +17,10 @@ export function Header({ title }: Props) {
     <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-card px-6">
       <div className="flex items-center gap-3">
         <span className="text-xs text-muted-foreground">
-          Workspace
+          {t('Workspace')}
         </span>
         <span className="text-muted-foreground">/</span>
-        <span className="font-medium">{title}</span>
+        <span className="font-medium">{t(title)}</span>
       </div>
 
       <div className="flex items-center gap-4">
@@ -33,20 +35,33 @@ export function Header({ title }: Props) {
         }`}>
           <span className="size-2 rounded-full bg-current" />
           {health.isError
-            ? 'API unavailable'
+            ? t('API unavailable')
             : health.isSuccess
-              ? 'API connected'
-              : 'Connecting'}
+              ? t('API connected')
+              : t('Connecting')}
         </span>
 
         <span className="rounded-md bg-muted px-2 py-1 text-xs capitalize text-muted-foreground">
-          {environment}
+          {t(environment)}
         </span>
+
+        <div className="flex items-center gap-2 rounded-md border px-2 py-1.5">
+          <Languages size={15} className="text-muted-foreground" />
+          <select
+            aria-label={t('Language')}
+            value={i18n.resolvedLanguage ?? 'vi'}
+            onChange={e => void i18n.changeLanguage(e.target.value)}
+            className="bg-transparent text-xs font-medium"
+          >
+            <option value="vi">VI</option>
+            <option value="en">EN</option>
+          </select>
+        </div>
 
         <CircleUserRound
           size={22}
           className="text-muted-foreground"
-          aria-label="Account not connected"
+          aria-label={t('Account not connected')}
         />
       </div>
     </header>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useRef, useState } from 'react'
 import { ShieldCheck } from 'lucide-react'
 import {
@@ -35,6 +36,7 @@ export function BatchApprovalPanel({
   proposal,
   onApproved,
 }: Props) {
+  const { t } = useTranslation()
   const [datasetId, setDatasetId] = useState(
     proposal.datasets[0]?.dataset_id ?? '',
   )
@@ -157,7 +159,7 @@ export function BatchApprovalPanel({
       setError(
         err instanceof Error
           ? err.message
-          : 'Approval failed.',
+          : t("Approval failed."),
       )
     } finally {
       lock.current = false
@@ -169,21 +171,21 @@ export function BatchApprovalPanel({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">
-            Human review & approval
+            {t("Human review & approval")}
           </h2>
 
           <p className="mt-1 text-sm text-muted-foreground">
-            Review every dataset before publishing an approval.
+            {t("Review every dataset before publishing an approval.")}
           </p>
         </div>
 
         <span className="text-sm font-medium text-primary">
-          {completed}/{proposal.datasets.length} datasets ready
+          {t('{{done}}/{{total}} datasets ready', { done: completed, total: proposal.datasets.length })}
         </span>
       </div>
 
       <progress
-        aria-label="Dataset review progress"
+        aria-label={t("Dataset review progress")}
         className="h-2 w-full accent-primary"
         max={proposal.datasets.length}
         value={completed}
@@ -209,7 +211,7 @@ export function BatchApprovalPanel({
             >
               {item.dataset_id}
               {ready && (
-                <span className="ml-2 text-success">Ready</span>
+                <span className="ml-2 text-success">{t("Ready")}</span>
               )}
             </button>
           )
@@ -221,20 +223,20 @@ export function BatchApprovalPanel({
       {review.isError && (
         <QueryState
           state="error"
-          message="Unable to load review snapshot."
+          message={t("Unable to load review snapshot.")}
           onRetry={() => void review.refetch()}
         />
       )}
 
       {review.isSuccess && !snapshot && (
         <p role="alert" className="text-sm text-error">
-          Invalid review snapshot. Approval is unavailable.
+          {t("Invalid review snapshot. Approval is unavailable.")}
         </p>
       )}
 
       {stale && (
         <div className="rounded-md border p-4 text-sm text-warning">
-          Review snapshot has changed.
+          {t("Review snapshot has changed.")}
 
           <button
             disabled={disabled}
@@ -248,7 +250,7 @@ export function BatchApprovalPanel({
               setConfirmed(false)
             }}
           >
-            Discard stale draft
+            {t("Discard stale draft")}
           </button>
         </div>
       )}
@@ -271,25 +273,25 @@ export function BatchApprovalPanel({
             onClick={() => saveDraft(columns)}
             className="rounded-md border px-4 py-2 text-sm disabled:opacity-50"
           >
-            Save dataset review
+            {t("Save dataset review")}
           </button>
         </>
       )}
 
       <div className="space-y-4 border-t pt-5">
-        <h3 className="font-semibold">Batch approval</h3>
+        <h3 className="font-semibold">{t("Batch approval")}</h3>
 
         <fieldset
           disabled={disabled}
           className="grid gap-4 sm:grid-cols-2"
         >
           <label className="grid gap-2 text-sm">
-            Reviewer
+            {t("Reviewer")}
             <input
               className={fieldClass}
               value={reviewer}
               maxLength={128}
-              placeholder="Reviewer name"
+              placeholder={t("Reviewer name")}
               onChange={e => {
                 setReviewer(e.target.value)
                 setConfirmed(false)
@@ -298,7 +300,7 @@ export function BatchApprovalPanel({
           </label>
 
           <label className="grid gap-2 text-sm">
-            Reason code
+            {t("Reason code")}
             <select
               className={fieldClass}
               value={reason}
@@ -308,13 +310,13 @@ export function BatchApprovalPanel({
               }}
             >
               <option value="MAPPING_CONFIRMED">
-                Mapping confirmed
+                {t("Mapping confirmed")}
               </option>
               <option value="MAPPING_CORRECTED">
-                Mapping corrected
+                {t("Mapping corrected")}
               </option>
               <option value="REVIEW_RESOLVED">
-                Review resolved
+                {t("Review resolved")}
               </option>
             </select>
           </label>
@@ -326,8 +328,7 @@ export function BatchApprovalPanel({
               onChange={e => setConfirmed(e.target.checked)}
               className="mt-1 accent-primary"
             />
-            I have reviewed the dataset mappings and authorize
-            publication of this approval.
+            {t("I have reviewed the dataset mappings and authorize publication of this approval.")}
           </label>
         </fieldset>
 
@@ -341,28 +342,28 @@ export function BatchApprovalPanel({
         >
           <ShieldCheck size={16} />
           {approval.isPending
-            ? 'Publishing approval...'
+            ? t("Publishing approval...")
             : receipt
-              ? 'Batch approved'
-              : 'Approve batch mapping'}
+              ? t("Batch approved")
+              : t("Approve batch mapping")}
         </button>
 
         {error && (
           <div role="alert" className="whitespace-pre-wrap text-sm text-error">
-            {error}
+            {t(error)}
           </div>
         )}
 
         {receipt && (
           <div className="rounded-md border bg-success/5 p-4">
             <p className="font-medium text-success">
-              Mapping approval published
+              {t("Mapping approval published")}
             </p>
             <p className="mt-2 break-all font-mono text-xs">
               {receipt.approval_id}
             </p>
             <p className="mt-2 text-sm text-muted-foreground">
-              {receipt.dataset_count} approved datasets
+              {t('{{count}} approved datasets', { count: receipt.dataset_count })}
             </p>
           </div>
         )}

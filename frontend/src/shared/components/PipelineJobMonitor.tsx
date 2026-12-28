@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   CheckCircle2, Circle, LoaderCircle,
   AlertCircle, SkipForward, Clock,
@@ -43,6 +44,7 @@ function duration(value?: number | null) {
 }
 
 export function PipelineJobMonitor({ status }: Props) {
+  const { t } = useTranslation()
   const progress = status.progress
 
   return (
@@ -54,8 +56,8 @@ export function PipelineJobMonitor({ status }: Props) {
           ['Unexpected skips', progress.unexpected_skipped_tasks ?? 0],
           ['Execution time', duration(status.duration_seconds)],
         ].map(([label, value]) => (
-          <div key={label} className="rounded-md border bg-muted/20 p-4">
-            <p className="text-xs text-muted-foreground">{label}</p>
+          <div key={t(String(label))} className="rounded-md border bg-muted/20 p-4">
+            <p className="text-xs text-muted-foreground">{t(String(label))}</p>
             <p className="mt-2 text-xl font-semibold tabular-nums">
               {value}
             </p>
@@ -64,7 +66,7 @@ export function PipelineJobMonitor({ status }: Props) {
       </div>
 
       <div>
-        <h3 className="mb-3 font-semibold">Execution timeline</h3>
+        <h3 className="mb-3 font-semibold">{t("Execution timeline")}</h3>
 
         <div className="divide-y rounded-lg border">
           {status.tasks.map(task => (
@@ -73,26 +75,26 @@ export function PipelineJobMonitor({ status }: Props) {
               className="flex flex-wrap items-center gap-4 p-4"
             >
               <StateIcon
-                state={task.state}
+                state={t(task.state)}
                 expectedSkip={task.expected_skip}
               />
 
               <div className="min-w-0 flex-1">
                 <p className="break-all font-medium">
-                  {task.task_id.replaceAll('_', ' ')}
+                  {t(task.task_id, { defaultValue: task.task_id.replaceAll('_', ' ') })}
                 </p>
 
                 <p className="mt-1 text-xs text-muted-foreground">
-                  {task.required ? 'Required task' : 'Optional task'}
-                  {task.expected_skip ? ' · Expected skip' : ''}
+                  {task.required ? t("Required task") : t("Optional task")}
+                  {task.expected_skip ? ' · ' + t('Expected skip') : ''}
                   {task.try_number != null
-                    ? ` · Attempt ${task.try_number}`
+                    ? ' · ' + t('Attempt {{count}}', { count: task.try_number })
                     : ''}
                 </p>
               </div>
 
               <span className="text-xs capitalize">
-                {task.state}
+                {t(task.state)}
               </span>
 
               <span className="w-20 text-right font-mono text-xs text-muted-foreground">
@@ -106,11 +108,11 @@ export function PipelineJobMonitor({ status }: Props) {
       <div className="flex flex-wrap items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-2">
           <Clock size={14} />
-          Queue time: {duration(status.queue_duration_seconds)}
+          {t("Queue time:")} {duration(status.queue_duration_seconds)}
         </span>
 
         <span>
-          Last observed: {formatDate(status.observed_at)}
+          {t("Last observed:")} {formatDate(status.observed_at)}
         </span>
       </div>
 
@@ -124,8 +126,8 @@ export function PipelineJobMonitor({ status }: Props) {
           }`}
         >
           {status.state === 'success'
-            ? 'Pipeline completed successfully.'
-            : `Pipeline ended with state: ${status.state}.`}
+            ? t("Pipeline completed successfully.")
+            : t('Pipeline ended with state: {{state}}.', { state: t(status.state) })}
         </div>
       )}
     </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useState } from 'react'
 import { AlertTriangle, CheckCircle2 } from 'lucide-react'
 import {
@@ -27,6 +28,7 @@ export function MappingReviewEditor({
   onChange,
   disabled = false,
 }: Props) {
+  const { t } = useTranslation()
   const [reviewOnly, setReviewOnly] = useState(false)
 
   const errors = validateReview(snapshot, columns)
@@ -48,9 +50,9 @@ export function MappingReviewEditor({
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="font-semibold">Mapping review</h3>
+          <h3 className="font-semibold">{t("Mapping review")}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {confirmed}/{columns.length} columns explicitly confirmed
+            {t('{{done}}/{{total}} columns explicitly confirmed', { done: confirmed, total: columns.length })}
           </p>
         </div>
 
@@ -61,8 +63,8 @@ export function MappingReviewEditor({
             ? <AlertTriangle size={16} />
             : <CheckCircle2 size={16} />}
           {errors.length
-            ? `${errors.length} validation issues`
-            : 'Local validation passed'}
+            ? t('{{count}} validation issues', { count: errors.length })
+            : t("Local validation passed")}
         </span>
       </div>
 
@@ -72,7 +74,7 @@ export function MappingReviewEditor({
           checked={reviewOnly}
           onChange={e => setReviewOnly(e.target.checked)}
         />
-        Show columns flagged by the original proposal
+        {t("Show columns flagged by the original proposal")}
       </label>
 
       <fieldset disabled={disabled} className="min-w-0">
@@ -87,8 +89,8 @@ export function MappingReviewEditor({
                   'Proposal evidence',
                   'Confirm',
                 ].map(label => (
-                  <th key={label} className="p-3 font-medium">
-                    {label}
+                  <th key={t(String(label))} className="p-3 font-medium">
+                    {t(String(label))}
                   </th>
                 ))}
               </tr>
@@ -119,18 +121,18 @@ export function MappingReviewEditor({
 
                       {original.conflict ? (
                         <p className="mt-2 text-xs text-error">
-                          Original conflict
+                          {t("Original conflict")}
                         </p>
                       ) : original.needs_review ? (
                         <p className="mt-2 text-xs text-warning">
-                          Needs review
+                          {t("Needs review")}
                         </p>
                       ) : null}
                     </td>
 
                     <td className="min-w-56 p-3 align-top">
                       <select
-                        aria-label={`Slot for ${column.source_column}`}
+                        aria-label={t('Slot for {{column}}', { column: column.source_column })}
                         className={fieldClass}
                         value={column.semantic_slot}
                         onChange={e => update(
@@ -157,7 +159,7 @@ export function MappingReviewEditor({
                     <td className="min-w-40 p-3 align-top">
                       {slot?.isMeasurement ? (
                         <select
-                          aria-label={`Unit for ${column.source_column}`}
+                          aria-label={t('Unit for {{column}}', { column: column.source_column })}
                           className={fieldClass}
                           value={column.unit ?? ''}
                           onChange={e => update(index, {
@@ -165,14 +167,14 @@ export function MappingReviewEditor({
                             confirmed: false,
                           })}
                         >
-                          <option value="">Select unit</option>
+                          <option value="">{t("Select unit")}</option>
                           {slot.allowedUnits.map(unit => (
                             <option key={unit}>{unit}</option>
                           ))}
                         </select>
                       ) : slot?.isDate ? (
                         <select
-                          aria-label={`Date format for ${column.source_column}`}
+                          aria-label={t('Date format for {{column}}', { column: column.source_column })}
                           className={fieldClass}
                           value={column.date_format ?? ''}
                           onChange={e => update(index, {
@@ -180,14 +182,14 @@ export function MappingReviewEditor({
                             confirmed: false,
                           })}
                         >
-                          <option value="">Select format</option>
+                          <option value="">{t("Select format")}</option>
                           {dateFormats.map(format => (
                             <option key={format}>{format}</option>
                           ))}
                         </select>
                       ) : column.semantic_slot === 'gender' ? (
                         <select
-                          aria-label={`Gender encoding for ${column.source_column}`}
+                          aria-label={t('Gender encoding for {{column}}', { column: column.source_column })}
                           className={fieldClass}
                           value={column.gender_map ?? ''}
                           onChange={e => update(index, {
@@ -195,25 +197,25 @@ export function MappingReviewEditor({
                             confirmed: false,
                           })}
                         >
-                          <option value="">Select encoding</option>
+                          <option value="">{t("Select encoding")}</option>
                           {genderMaps.map(map => (
                             <option key={map}>{map}</option>
                           ))}
                         </select>
                       ) : (
                         <span className="text-xs text-muted-foreground">
-                          Not applicable
+                          {t("Not applicable")}
                         </span>
                       )}
                     </td>
 
                     <td className="min-w-48 space-y-2 p-3 align-top">
                       <p className="text-xs">
-                        Confidence: {(original.confidence * 100).toFixed(1)}%
+                        {t("Confidence:")} {(original.confidence * 100).toFixed(1)}%
                       </p>
 
                       <progress
-                        aria-label={`Original confidence for ${column.source_column}`}
+                        aria-label={t('Original confidence for {{column}}', { column: column.source_column })}
                         className="h-2 w-full accent-primary"
                         max={1}
                         value={original.confidence}
@@ -241,7 +243,7 @@ export function MappingReviewEditor({
                     <td className="p-3 text-center align-top">
                       <input
                         type="checkbox"
-                        aria-label={`Confirm ${column.source_column}`}
+                        aria-label={t('Confirm {{column}}', { column: column.source_column })}
                         checked={column.confirmed}
                         onChange={e => update(index, {
                           confirmed: e.target.checked,
@@ -260,12 +262,12 @@ export function MappingReviewEditor({
       {errors.length > 0 && (
         <div className="rounded-md border bg-warning/5 p-4">
           <h4 className="text-sm font-medium text-warning">
-            Validation issues
+            {t("Validation issues")}
           </h4>
 
           <ul className="mt-2 max-h-40 space-y-1 overflow-y-auto text-xs">
             {errors.map((error, index) => (
-              <li key={index}>{error}</li>
+              <li key={index}>{t(error)}</li>
             ))}
           </ul>
         </div>

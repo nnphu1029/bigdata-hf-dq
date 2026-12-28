@@ -1,9 +1,11 @@
+import { useTranslation } from 'react-i18next'
 import { useWorkspaceStore } from '../stores/workspace'
 import { Activity, ChevronUp, ChevronDown } from 'lucide-react'
 
 const tabs = ['Activity Timeline', 'Technical Logs', 'Jobs', 'Resources']
 
 export function ActivityPanel() {
+  const { t } = useTranslation()
   const expanded = useWorkspaceStore(s => s.activityExpanded)
   const activeTab = useWorkspaceStore(s => s.activityTab)
   const toggleActivity = useWorkspaceStore(s => s.toggleActivity)
@@ -13,7 +15,7 @@ export function ActivityPanel() {
     <section
       className="flex shrink-0 flex-col border-t bg-card"
       style={{ height: expanded ? 220 : 36 }}
-      aria-label="System activity"
+      aria-label={t('System activity')}
     >
       <button
         type="button"
@@ -23,20 +25,20 @@ export function ActivityPanel() {
       >
         <span className="flex items-center gap-2 font-medium">
           <Activity size={15} className="text-primary" />
-          System Activity
+          {t('System Activity')}
         </span>
         <span className="flex items-center gap-3 text-muted-foreground">
-          Activity feed not connected
+          {t('Activity feed not connected')}
           {expanded ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
         </span>
       </button>
 
       {expanded && (
         <>
-          <div className="flex gap-4 border-y px-4" role="group" aria-label="Activity views">
+          <div className="flex gap-4 border-y px-4" role="group" aria-label={t('Activity views')}>
             {tabs.map(tab => (
               <button
-                key={tab}
+                key={t(tab)}
                 type="button"
                 aria-pressed={activeTab === tab}
                 onClick={() => setActiveTab(tab)}
@@ -46,12 +48,12 @@ export function ActivityPanel() {
                     : 'border-transparent text-muted-foreground'
                 }`}
               >
-                {tab}
+                {t(tab)}
               </button>
             ))}
           </div>
           <div className="flex flex-1 items-center justify-center text-xs text-muted-foreground">
-            {activeTab} — awaiting backend integration
+            {t(activeTab)} — {t('awaiting backend integration')}
           </div>
         </>
       )}

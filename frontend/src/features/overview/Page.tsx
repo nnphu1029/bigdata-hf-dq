@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import {
   Layers, Database, HardDrive, Files,
   RefreshCw, ArrowRight, Activity,
@@ -23,6 +24,7 @@ const quickActions = [
 ]
 
 export default function Page() {
+  const { t } = useTranslation()
   const batches = useBatches()
   const health = useHealth()
   const { batchPath } = useActiveBatch()
@@ -54,8 +56,8 @@ export default function Page() {
   return (
     <section className="space-y-6">
       <PageHeader
-        title="Overview"
-        description="Monitor registry ingestion and data processing."
+        title={t("Overview")}
+        description={t("Monitor registry ingestion and data processing.")}
         actions={
           <button
             onClick={() => {
@@ -69,7 +71,7 @@ export default function Page() {
               size={15}
               className={batches.isFetching ? 'animate-spin' : ''}
             />
-            Refresh
+            {t("Refresh")}
           </button>
         }
       />
@@ -80,9 +82,9 @@ export default function Page() {
             <Activity size={22} />
           </div>
           <div>
-            <p className="font-medium">Backend connectivity</p>
+            <p className="font-medium">{t("Backend connectivity")}</p>
             <p className="text-xs text-muted-foreground">
-              FastAPI connectivity check
+              {t("FastAPI connectivity check")}
             </p>
           </div>
         </div>
@@ -95,10 +97,10 @@ export default function Page() {
         }`}>
           <span className="size-2 rounded-full bg-current" />
           {health.isError
-            ? 'Unavailable'
+            ? t('Unavailable')
             : health.isSuccess
-              ? 'Connected'
-              : 'Checking'}
+              ? t('Connected')
+              : t('Checking')}
         </span>
       </div>
 
@@ -107,57 +109,63 @@ export default function Page() {
       ) : batches.isError && !batches.data ? (
         <QueryState
           state="error"
-          message="Unable to retrieve landing batch metadata."
+          message={t("Unable to retrieve landing batch metadata.")}
           onRetry={() => void batches.refetch()}
         />
       ) : (
         <>
           {batches.isError && (
             <div role="alert" className="rounded-lg border p-3 text-sm text-warning">
-              Refresh failed. Showing previously loaded data.
+              {t("Refresh failed. Showing previously loaded data.")}
             </div>
           )}
 
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
-              label="Landing batches"
+              label={t("Landing batches")}
               value={formatNumber(batches.data?.total ?? 0)}
-              description="Available source batches"
+              description={t("Available source batches")}
               icon={Layers}
             />
             <MetricCard
-              label="Source records"
+              label={t("Source records")}
               value={knownRecordBatches > 0
                 ? formatNumber(totals.records)
-                : 'Unknown'}
-              description={`Known records · ${knownRecordBatches}/${rows.length} batches reported`}
+                : t('Unknown')}
+              description={t(
+                'Known records · {{known}}/{{total}} batches reported',
+                {
+                  known: formatNumber(knownRecordBatches),
+                  total: formatNumber(rows.length),
+                },
+              )}
               icon={Database}
             />
             <MetricCard
-              label="Source files"
+              label={t("Source files")}
               value={formatNumber(totals.files)}
-              description="Files registered in Landing"
+              description={t("Files registered in Landing")}
               icon={Files}
             />
             <MetricCard
-              label="Source data size"
+              label={t("Source data size")}
               value={formatBytes(totals.bytes)}
-              description="Landing file sizes"
+              description={t("Landing file sizes")}
               icon={HardDrive}
             />
           </div>
 
           <div className="grid gap-4 xl:grid-cols-3">
             <div className="rounded-lg border bg-card p-5 xl:col-span-2">
-              <h2 className="text-lg font-semibold">Batch distribution</h2>
+              <h2 className="text-lg font-semibold">{t("Batch distribution")}</h2>
               <p className="mt-1 text-xs text-muted-foreground">
-                Number of landing batches by source
+                {t("Number of landing batches by source")}
               </p>
 
               <div className="mt-6 space-y-5">
                 {sourceRows.length === 0 && (
                   <p className="text-sm text-muted-foreground">
-                    No source batches available.
+                    {t("No source batches available.")}
                   </p>
                 )}
 
@@ -183,7 +191,7 @@ export default function Page() {
             </div>
 
             <div className="rounded-lg border bg-card p-5">
-              <h2 className="text-lg font-semibold">Quick actions</h2>
+              <h2 className="text-lg font-semibold">{t("Quick actions")}</h2>
               <div className="mt-4 space-y-2">
                 {quickActions.map(({ label, path, icon: Icon }) => (
                   <Link
@@ -192,7 +200,7 @@ export default function Page() {
                     className="flex items-center gap-3 rounded-md border px-3 py-3 text-sm hover:bg-muted"
                   >
                     <Icon size={17} className="text-primary" />
-                    <span className="flex-1">{label}</span>
+                    <span className="flex-1">{t(String(label))}</span>
                     <ArrowRight size={14} className="text-muted-foreground" />
                   </Link>
                 ))}
@@ -203,16 +211,16 @@ export default function Page() {
           <div className="overflow-hidden rounded-lg border bg-card">
             <div className="flex items-center justify-between gap-3 p-5">
               <div>
-                <h2 className="text-lg font-semibold">Recent batches</h2>
+                <h2 className="text-lg font-semibold">{t("Recent batches")}</h2>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Latest available landing datasets
+                  {t("Latest available landing datasets")}
                 </p>
               </div>
               <Link
                 to={batchPath('/batches')}
                 className="flex items-center gap-2 text-sm font-medium text-primary"
               >
-                View all <ArrowRight size={15} />
+                {t("View all")} <ArrowRight size={15} />
               </Link>
             </div>
 
@@ -224,8 +232,8 @@ export default function Page() {
                   <thead className="border-y bg-muted/40 text-xs text-muted-foreground">
                     <tr>
                       {['Batch ID', 'Source', 'Records', 'Created', 'Status'].map(label => (
-                        <th key={label} className="px-5 py-3 font-medium">
-                          {label}
+                        <th key={t(String(label))} className="px-5 py-3 font-medium">
+                          {t(String(label))}
                         </th>
                       ))}
                     </tr>
@@ -269,10 +277,9 @@ export default function Page() {
       )}
 
       <div className="rounded-lg border border-dashed bg-card p-5">
-        <h2 className="font-semibold">Registry quality & publication</h2>
+        <h2 className="font-semibold">{t("Registry quality & publication")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Quality scores, correction metrics and Gold eligibility
-          will be available after pipeline summary integration.
+          {t("Quality scores, correction metrics and Gold eligibility will be available after pipeline summary integration.")}
         </p>
       </div>
     </section>

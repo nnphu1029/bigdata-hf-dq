@@ -1,8 +1,11 @@
+import { useTranslation } from 'react-i18next'
+
 interface Props {
   status: string
 }
 
 export function StatusBadge({ status }: Props) {
+  const { t } = useTranslation()
   const ready = status === 'ready'
 
   return (
@@ -12,7 +15,7 @@ export function StatusBadge({ status }: Props) {
         : 'bg-muted text-muted-foreground'
     }`}>
       <span className="size-1.5 rounded-full bg-current" />
-      {ready ? 'Landing ready' : status}
+      {ready ? t('Landing ready') : t(status)}
     </span>
   )
 }

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -32,6 +33,7 @@ export function PipelineWorkspace({
   requiresBatch = true,
   actions,
 }: Props) {
+  const { t } = useTranslation()
   const { pathname } = useLocation()
   const { activeBatch, batchPath } = useActiveBatch()
 
@@ -43,13 +45,13 @@ export function PipelineWorkspace({
   return (
     <section className="space-y-6">
       <PageHeader
-        title={title}
-        description={description}
+        title={t(title)}
+        description={t(description)}
         actions={actions}
       />
 
       <nav
-        aria-label="Data pipeline stages"
+        aria-label={t('Data pipeline stages')}
         className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-5"
       >
         {stages.map(({ id, label, path, icon: Icon }) => {
@@ -69,7 +71,7 @@ export function PipelineWorkspace({
               <Icon size={20} className="shrink-0" />
               <div className="min-w-0">
                 <p className="text-xs text-muted-foreground">{id}</p>
-                <p className="truncate text-sm font-medium">{label}</p>
+                <p className="truncate text-sm font-medium">{t(label)}</p>
               </div>
             </Link>
           )
@@ -81,7 +83,7 @@ export function PipelineWorkspace({
           <div className="flex items-center gap-3">
             <Database size={20} className="text-primary" />
             <div>
-              <p className="text-xs text-muted-foreground">Active batch</p>
+              <p className="text-xs text-muted-foreground">{t('Active batch')}</p>
               <p className="text-sm font-medium">{activeBatch.source}</p>
               <p className="break-all font-mono text-xs text-muted-foreground">
                 {activeBatch.batchId}
@@ -93,7 +95,7 @@ export function PipelineWorkspace({
             to={batchPath('/batches')}
             className="flex items-center gap-2 text-sm text-primary"
           >
-            Change batch <ArrowRight size={15} />
+            {t('Change batch')} <ArrowRight size={15} />
           </Link>
         </div>
       )}
@@ -104,15 +106,15 @@ export function PipelineWorkspace({
             size={36}
             className="mx-auto mb-4 text-muted-foreground"
           />
-          <h2 className="text-lg font-semibold">Select a batch</h2>
+          <h2 className="text-lg font-semibold">{t('Select a batch')}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Choose a source batch before accessing this workspace.
+            {t('Choose a source batch before accessing this workspace.')}
           </p>
           <Link
             to="/batches"
             className="mt-5 inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground"
           >
-            Browse batches <ArrowRight size={15} />
+            {t('Browse batches')} <ArrowRight size={15} />
           </Link>
         </div>
       ) : requiresBatch && detail.isPending ? (

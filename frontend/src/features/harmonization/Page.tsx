@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { SilverExecutionPanel } from './SilverExecutionPanel'
 import { useApprovalHistory } from '../../api/hooks/use-harmonization-history'
 import { BatchApprovalPanel } from './BatchApprovalPanel'
@@ -36,6 +37,7 @@ function MappingWorkspace({
   source: string
   batchId: string
 }) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
   const submit = useSubmitIngestion()
 
@@ -124,7 +126,7 @@ function MappingWorkspace({
       setRun(result)
       submission.current = null
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Submission failed')
+      setError(err instanceof Error ? err.message : t("Submission failed"))
     } finally {
       lock.current = false
     }
@@ -133,24 +135,23 @@ function MappingWorkspace({
   return (
     <div className="space-y-5">
       <div className="rounded-lg border bg-card p-5">
-        <h2 className="text-lg font-semibold">Generate mapping proposals</h2>
+        <h2 className="text-lg font-semibold">{t("Generate mapping proposals")}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Analyze Bronze metadata and propose semantic mappings.
-          Existing Bronze data will be reused.
+          {t("Analyze Bronze metadata and propose semantic mappings. Existing Bronze data will be reused.")}
         </p>
 
         <div className="mt-4 flex flex-wrap items-center gap-3">
           <select
-            aria-label="Mapping mode"
+            aria-label={t("Mapping mode")}
             className={fieldClass}
             value={mode}
             disabled={running || submit.isPending}
             onChange={e => setMode(e.target.value as Mode)}
           >
-            <option value="heuristic">Heuristic</option>
-            <option value="hybrid">Hybrid</option>
-            <option value="decision_only">Decision only</option>
-            <option value="llm_only">LLM only</option>
+            <option value="heuristic">{t("Heuristic")}</option>
+            <option value="hybrid">{t("Hybrid")}</option>
+            <option value="decision_only">{t("Decision only")}</option>
+            <option value="llm_only">{t("LLM only")}</option>
           </select>
 
           <button
@@ -159,18 +160,18 @@ function MappingWorkspace({
             className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
           >
             <GitMerge size={16} />
-            {running ? 'Mapping in progress' : submit.isPending
-              ? 'Submitting...' : 'Generate proposals'}
+            {running ? t("Mapping in progress") : submit.isPending
+              ? t("Submitting...") : t("Generate proposals")}
           </button>
         </div>
 
-        {error && <p role="alert" className="mt-3 text-sm text-error">{error}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-error">{t(error)}</p>}
 
         {run && (
           <div className="mt-4 rounded-md border p-4">
             <p className="break-all font-mono text-xs">{run.run_id}</p>
             <p className="mt-2 text-sm">
-              State: {status.data?.state ?? run.state}
+              {t("State:")} {t(status.data?.state ?? run.state)}
             </p>
 
             {status.data && <PipelineJobMonitor status={status.data} />}
@@ -180,7 +181,7 @@ function MappingWorkspace({
                 className="mt-3 text-sm text-warning underline"
                 onClick={() => void status.refetch()}
               >
-                Status unavailable — retry
+                {t("Status unavailable — retry")}
               </button>
             )}
 
@@ -192,7 +193,7 @@ function MappingWorkspace({
                   setDatasetId('')
                 }}
               >
-                Open generated proposal
+                {t("Open generated proposal")}
               </button>
             )}
           </div>
@@ -200,22 +201,22 @@ function MappingWorkspace({
       </div>
 
       <div className="rounded-lg border bg-card p-5">
-        <h2 className="text-lg font-semibold">Published proposals</h2>
+        <h2 className="text-lg font-semibold">{t("Published proposals")}</h2>
 
         {proposals.isPending ? (
           <QueryState state="loading" />
         ) : proposals.isError ? (
           <QueryState
             state="error"
-            message="Unable to load mapping proposals."
+            message={t("Unable to load mapping proposals.")}
             onRetry={() => void proposals.refetch()}
           />
         ) : !proposals.data.proposals.length ? (
-          <QueryState state="empty" message="No published proposals yet." />
+          <QueryState state="empty" message={t("No published proposals yet.")} />
         ) : (
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <select
-              aria-label="Select proposal"
+              aria-label={t("Select proposal")}
               className={fieldClass + ' max-w-full'}
               value={selectedProposal}
               onChange={e => {
@@ -225,7 +226,7 @@ function MappingWorkspace({
             >
               {proposals.data.proposals.map(item => (
                 <option key={item.proposal_id} value={item.proposal_id}>
-                  {item.proposal_id.slice(0, 12)} · {item.mode} · {formatDate(item.published_at)}
+                  {item.proposal_id.slice(0, 12)} · {t(item.mode)} · {formatDate(item.published_at)}
                 </option>
               ))}
               {selectedProposal &&
@@ -245,7 +246,7 @@ function MappingWorkspace({
                   setDatasetId('')
                 }}
               >
-                First page
+                {t("First page")}
               </button>
             )}
 
@@ -258,7 +259,7 @@ function MappingWorkspace({
                   setDatasetId('')
                 }}
               >
-                Next page
+                {t("Next page")}
               </button>
             )}
           </div>
@@ -270,7 +271,7 @@ function MappingWorkspace({
       {proposal.isError && (
         <QueryState
           state="error"
-          message="Unable to load proposal details."
+          message={t("Unable to load proposal details.")}
           onRetry={() => void proposal.refetch()}
         />
       )}
@@ -279,25 +280,25 @@ function MappingWorkspace({
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard
-              label="Datasets"
+              label={t("Datasets")}
               value={formatNumber(proposal.data.dataset_count)}
               description="Published mapping datasets"
               icon={Database}
             />
             <MetricCard
-              label="Source columns"
+              label={t("Source columns")}
               value={formatNumber(proposal.data.total_columns)}
               description="Analyzed source columns"
               icon={Columns3}
             />
             <MetricCard
-              label="Needs review"
+              label={t("Needs review")}
               value={formatNumber(proposal.data.total_needs_review)}
-              description={`${(proposal.data.review_rate * 100).toFixed(1)}% review rate`}
+              description={t('{{rate}}% review rate', { rate: (proposal.data.review_rate * 100).toFixed(1) })}
               icon={GitMerge}
             />
             <MetricCard
-              label="Conflicts"
+              label={t("Conflicts")}
               value={formatNumber(proposal.data.total_conflicts)}
               description="Detected mapping conflicts"
               icon={AlertTriangle}
@@ -307,7 +308,7 @@ function MappingWorkspace({
           {approvalHistory.isError ? (
             <QueryState
               state="error"
-              message="Unable to verify approval history. Execution is blocked."
+              message={t("Unable to verify approval history. Execution is blocked.")}
               onRetry={() => void approvalHistory.refetch()}
             />
           ) : approvalHistory.isPending || approvalHistory.isFetching ? (
@@ -316,11 +317,11 @@ function MappingWorkspace({
             <>
               <section className="space-y-4 rounded-lg border bg-card p-5">
                 <h2 className="text-lg font-semibold">
-                  Human review & approval
+                  {t("Human review & approval")}
                 </h2>
 
                 <label className="block space-y-2 text-sm">
-                  <span>Published approval</span>
+                  <span>{t("Published approval")}</span>
                   <select
                     className={fieldClass + ' w-full'}
                     value={selectedApproval.approval_id}
@@ -341,7 +342,7 @@ function MappingWorkspace({
 
                 <div className="space-y-2 rounded-md border bg-success/5 p-4">
                   <p className="font-medium text-success">
-                    Mapping approval verified
+                    {t("Mapping approval verified")}
                   </p>
 
                   <p className="break-all font-mono text-xs">
@@ -349,16 +350,16 @@ function MappingWorkspace({
                   </p>
 
                   <p className="text-sm text-muted-foreground">
-                    {selectedApproval.dataset_count} approved datasets
+                    {t('{{count}} approved datasets', { count: selectedApproval.dataset_count })}
                   </p>
 
                   <p className="text-sm text-muted-foreground">
-                    Reviewer: {selectedApproval.reviewer}
-                    {' · '}{selectedApproval.reason_code}
+                    {t("Reviewer:")} {selectedApproval.reviewer}
+                    {' · '}{t(selectedApproval.reason_code)}
                   </p>
 
                   <p className="text-xs text-muted-foreground">
-                    Recovered from verified backend storage.
+                    {t("Recovered from verified backend storage.")}
                   </p>
                 </div>
               </section>
@@ -388,10 +389,10 @@ function MappingWorkspace({
 
           <div className="rounded-lg border bg-card p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">Dataset inspection</h2>
+              <h2 className="text-lg font-semibold">{t("Dataset inspection")}</h2>
 
               <select
-                aria-label="Select dataset"
+                aria-label={t("Select dataset")}
                 className={fieldClass}
                 value={selectedDataset}
                 onChange={e => setDatasetId(e.target.value)}
@@ -416,7 +417,7 @@ function MappingWorkspace({
                       : 'border-transparent text-muted-foreground'
                   }`}
                 >
-                  {item === 'mapping' ? 'Mapping proposals' : 'Source profile'}
+                  {item === 'mapping' ? t("Mapping proposals") : t("Source profile")}
                 </button>
               ))}
             </div>
@@ -426,7 +427,7 @@ function MappingWorkspace({
             {dataset.isError && (
               <QueryState
                 state="error"
-                message="Unable to load dataset."
+                message={t("Unable to load dataset.")}
                 onRetry={() => void dataset.refetch()}
               />
             )}
@@ -439,7 +440,7 @@ function MappingWorkspace({
                     checked={reviewOnly}
                     onChange={e => setReviewOnly(e.target.checked)}
                   />
-                  Show columns requiring review or with conflicts
+                  {t("Show columns requiring review or with conflicts")}
                 </label>
 
                 <div className="overflow-x-auto">
@@ -448,7 +449,7 @@ function MappingWorkspace({
                       <tr>
                         {['Source column', 'Semantic slot', 'Target table',
                           'Confidence', 'Decision source', 'Status'].map(label => (
-                          <th key={label} className="p-3 font-medium">{label}</th>
+                          <th key={t(String(label))} className="p-3 font-medium">{t(String(label))}</th>
                         ))}
                       </tr>
                     </thead>
@@ -464,7 +465,7 @@ function MappingWorkspace({
                             <td className="p-3">
                               <div className="flex items-center gap-2">
                                 <progress
-                                  aria-label={`Confidence for ${item.source_column}`}
+                                  aria-label={t('Confidence for {{column}}', { column: item.source_column })}
                                   className="h-2 w-16 accent-primary"
                                   max={1}
                                   value={item.confidence}
@@ -478,9 +479,9 @@ function MappingWorkspace({
                                 : item.needs_review ? 'text-warning'
                                   : 'text-muted-foreground'
                             }`}>
-                              {item.conflict ? 'Conflict'
-                                : item.needs_review ? 'Needs review'
-                                  : 'Proposed'}
+                              {item.conflict ? t("Conflict")
+                                : item.needs_review ? t("Needs review")
+                                  : t("Proposed")}
                             </td>
                           </tr>
                         ))}
@@ -493,9 +494,9 @@ function MappingWorkspace({
             {dataset.data && tab === 'profile' && (
               <>
                 <div className="my-4 flex flex-wrap gap-4 text-sm text-muted-foreground">
-                  <span>Rows: {formatNumber(dataset.data.profile.row_count)}</span>
-                  <span>Sample: {formatNumber(dataset.data.profile.sample_size)}</span>
-                  <span>Scope: {dataset.data.profile.statistics_scope}</span>
+                  <span>{t("Rows:")} {formatNumber(dataset.data.profile.row_count)}</span>
+                  <span>{t("Sample:")} {formatNumber(dataset.data.profile.sample_size)}</span>
+                  <span>{t("Scope:")} {dataset.data.profile.statistics_scope}</span>
                 </div>
 
                 <div className="overflow-x-auto">
@@ -504,7 +505,7 @@ function MappingWorkspace({
                       <tr>
                         {['Column', 'Data type', 'Non-null', 'Unique',
                           'Null rate', 'Full null rate'].map(label => (
-                          <th key={label} className="p-3 font-medium">{label}</th>
+                          <th key={t(String(label))} className="p-3 font-medium">{t(String(label))}</th>
                         ))}
                       </tr>
                     </thead>
@@ -529,7 +530,7 @@ function MappingWorkspace({
                 </div>
 
                 <p className="mt-4 text-xs text-muted-foreground">
-                  Minimized profile metadata. Full anonymization is not assumed.
+                  {t("Minimized profile metadata. Full anonymization is not assumed.")}
                 </p>
               </>
             )}

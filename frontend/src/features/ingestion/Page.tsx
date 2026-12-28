@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useIngestionStore } from '../../stores/ingestion'
 import { PipelineJobMonitor } from '../../shared/components/PipelineJobMonitor'
 import { useRef, useState } from 'react'
@@ -26,36 +27,37 @@ type Phase = 'bronze' | 'all'
 const methods = [
   {
     id: 'synthetic' as const,
-    label: 'Synthetic Data',
-    description: 'Generate reproducible demonstration datasets.',
+    label: "Synthetic Data",
+    description: "Generate reproducible demonstration datasets.",
     icon: FlaskConical,
   },
   {
     id: 'upload' as const,
-    label: 'Upload Files',
-    description: 'Register source files in the Landing layer.',
+    label: "Upload Files",
+    description: "Register source files in the Landing layer.",
     icon: UploadCloud,
   },
   {
     id: 'existing' as const,
-    label: 'Existing Batch',
-    description: 'Process a previously registered dataset.',
+    label: "Existing Batch",
+    description: "Process a previously registered dataset.",
     icon: Database,
   },
 ]
 
 const presets: { value: Preset; label: string }[] = [
-  { value: 'vn_hospital', label: 'Vietnamese Hospital' },
-  { value: 'eu_si_hospital', label: 'European Hospital (SI)' },
-  { value: 'compact_jsonl', label: 'Compact JSONL' },
-  { value: 'unseen_vn_abbrev', label: 'Vietnamese Abbreviations' },
-  { value: 'header_blind', label: 'Header Blind' },
+  { value: 'vn_hospital', label: "Vietnamese Hospital" },
+  { value: 'eu_si_hospital', label: "European Hospital (SI)" },
+  { value: 'compact_jsonl', label: "Compact JSONL" },
+  { value: 'unseen_vn_abbrev', label: "Vietnamese Abbreviations" },
+  { value: 'header_blind', label: "Header Blind" },
 ]
 
 const fieldClass =
   'mt-2 h-10 w-full rounded-md border bg-background px-3 text-sm'
 
 export default function Page() {
+  const { t } = useTranslation()
   const { activeBatch, selectBatch } = useActiveBatch()
   const queryClient = useQueryClient()
 
@@ -191,7 +193,7 @@ export default function Page() {
       setError(
         err instanceof Error
           ? err.message
-          : 'Unable to submit ingestion.',
+          : t("Unable to submit ingestion."),
       )
     } finally {
       lock.current = false
@@ -219,9 +221,9 @@ export default function Page() {
             } disabled:opacity-60`}
           >
             <Icon size={24} className="mb-4 text-primary" />
-            <h2 className="font-semibold">{label}</h2>
+            <h2 className="font-semibold">{t(String(label))}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              {description}
+              {t(description)}
             </p>
           </button>
         ))}
@@ -233,13 +235,13 @@ export default function Page() {
           className="min-w-0 space-y-5 rounded-lg border bg-card p-6 xl:col-span-2"
         >
           <h2 className="text-lg font-semibold">
-            Source configuration
+            {t("Source configuration")}
           </h2>
 
           {method === 'synthetic' && (
             <>
               <label className="block text-sm font-medium">
-                Dataset preset
+                {t("Dataset preset")}
                 <select
                   className={fieldClass}
                   value={preset}
@@ -247,7 +249,7 @@ export default function Page() {
                 >
                   {presets.map(item => (
                     <option key={item.value} value={item.value}>
-                      {item.label}
+                      {t(item.label)}
                     </option>
                   ))}
                 </select>
@@ -255,7 +257,7 @@ export default function Page() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm font-medium">
-                  Record count
+                  {t("Record count")}
                   <input
                     type="number"
                     min={1}
@@ -267,7 +269,7 @@ export default function Page() {
                 </label>
 
                 <label className="text-sm font-medium">
-                  Random seed
+                  {t("Random seed")}
                   <input
                     type="number"
                     min={0}
@@ -284,7 +286,7 @@ export default function Page() {
           {method === 'upload' && (
             <>
               <label className="block text-sm font-medium">
-                Source identifier
+                {t("Source identifier")}
                 <input
                   className={fieldClass}
                   placeholder="hospital_demo"
@@ -301,7 +303,7 @@ export default function Page() {
                   className="mx-auto mb-3 text-primary"
                 />
                 <p className="text-sm font-medium">
-                  Select source files
+                  {t("Select source files")}
                 </p>
                 <input
                   type="file"
@@ -331,7 +333,7 @@ export default function Page() {
                 <div className="space-y-3 rounded-md bg-primary/5 p-4">
                   <p className="flex items-center gap-2 text-sm text-success">
                     <CheckCircle2 size={16} />
-                    Landing upload completed
+                    {t("Landing upload completed")}
                   </p>
                   <p className="break-all font-mono text-xs">
                     {uploadedBatch.batch_id}
@@ -344,7 +346,7 @@ export default function Page() {
                       submission.current = null
                     }}
                   >
-                    Prepare another upload
+                    {t("Prepare another upload")}
                   </button>
                 </div>
               )}
@@ -362,7 +364,7 @@ export default function Page() {
                 </>
               ) : (
                 <p className="text-warning">
-                  Select a batch from Data Batches first.
+                  {t("Select a batch from Data Batches first.")}
                 </p>
               )}
             </div>
@@ -370,29 +372,29 @@ export default function Page() {
 
           <div className="grid gap-4 border-t pt-5 sm:grid-cols-2">
             <label className="text-sm font-medium">
-              Processing phase
+              {t("Processing phase")}
               <select
                 className={fieldClass}
                 value={phase}
                 onChange={e => setPhase(e.target.value as Phase)}
               >
                 <option value="bronze">Landing → Bronze</option>
-                <option value="all">Bronze + Mapping proposals</option>
+                <option value="all">{t("Bronze + Mapping proposals")}</option>
               </select>
             </label>
 
             <label className="text-sm font-medium">
-              Mapping mode
+              {t("Mapping mode")}
               <select
                 className={fieldClass}
                 value={mode}
                 disabled={phase === 'bronze'}
                 onChange={e => setMode(e.target.value as Mode)}
               >
-                <option value="heuristic">Heuristic</option>
-                <option value="hybrid">Hybrid</option>
-                <option value="decision_only">Decision only</option>
-                <option value="llm_only">LLM only</option>
+                <option value="heuristic">{t("Heuristic")}</option>
+                <option value="hybrid">{t("Hybrid")}</option>
+                <option value="decision_only">{t("Decision only")}</option>
+                <option value="llm_only">{t("LLM only")}</option>
               </select>
             </label>
           </div>
@@ -400,29 +402,29 @@ export default function Page() {
 
         <div className="space-y-4">
           <div className="rounded-lg border bg-card p-5">
-            <h2 className="text-lg font-semibold">Execution summary</h2>
+            <h2 className="text-lg font-semibold">{t("Execution summary")}</h2>
 
             <dl className="mt-5 space-y-4 text-sm">
               <div>
-                <dt className="text-muted-foreground">Input method</dt>
+                <dt className="text-muted-foreground">{t("Input method")}</dt>
                 <dd className="mt-1 font-medium">
-                  {methods.find(item => item.id === method)?.label}
+                  {t(methods.find(item => item.id === method)?.label ?? '')}
                 </dd>
               </div>
 
               <div>
-                <dt className="text-muted-foreground">Target layer</dt>
+                <dt className="text-muted-foreground">{t("Target layer")}</dt>
                 <dd className="mt-1 font-medium">Bronze</dd>
               </div>
 
               <div>
-                <dt className="text-muted-foreground">Processing engine</dt>
+                <dt className="text-muted-foreground">{t("Processing engine")}</dt>
                 <dd className="mt-1 font-medium">Spark / Airflow</dd>
               </div>
 
               <div>
-                <dt className="text-muted-foreground">Processing phase</dt>
-                <dd className="mt-1 font-medium">{phase}</dd>
+                <dt className="text-muted-foreground">{t("Processing phase")}</dt>
+                <dd className="mt-1 font-medium">{t(phase)}</dd>
               </div>
             </dl>
 
@@ -438,25 +440,23 @@ export default function Page() {
                 ? <LoaderCircle size={16} className="animate-spin" />
                 : <Play size={16} />}
               {busy
-                ? 'Submitting...'
+                ? t("Submitting...")
                 : running
-                  ? 'Pipeline running'
-                  : 'Start ingestion'}
+                  ? t("Pipeline running")
+                  : t("Start ingestion")}
             </button>
 
             {error && (
               <p role="alert" className="mt-4 text-sm text-error">
-                {error}
+                {t(error)}
               </p>
             )}
           </div>
 
           <div className="rounded-lg border bg-card p-5">
-            <h3 className="font-semibold">Processing notes</h3>
+            <h3 className="font-semibold">{t("Processing notes")}</h3>
             <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Source files are registered in Landing before Bronze
-              processing. Mapping proposals require a separate review
-              before harmonization.
+              {t("Source files are registered in Landing before Bronze processing. Mapping proposals require a separate review before harmonization.")}
             </p>
           </div>
         </div>
@@ -464,18 +464,18 @@ export default function Page() {
 
       {run && (
         <div className="rounded-lg border bg-card p-5">
-          <h2 className="text-lg font-semibold">Ingestion run</h2>
+          <h2 className="text-lg font-semibold">{t("Ingestion run")}</h2>
           <p className="mt-2 break-all font-mono text-xs text-muted-foreground">
             {run.run_id}
           </p>
 
           <div className="mt-4 flex items-center justify-between text-sm">
-            <span>{status.data?.state ?? run.state}</span>
+            <span>{t(status.data?.state ?? run.state)}</span>
             <span>{status.data?.progress.percent ?? '—'}%</span>
           </div>
 
           <progress
-            aria-label="Ingestion progress"
+            aria-label={t("Ingestion progress")}
             className="mt-2 h-3 w-full accent-primary"
             max={100}
             value={status.data?.progress.percent}
@@ -487,7 +487,7 @@ export default function Page() {
 
           {status.isError && (
             <div role="alert" className="mt-3 text-sm text-warning">
-              Unable to refresh job status.
+              {t("Unable to refresh job status.")}
               <button
                 className="ml-2 underline"
                 onClick={() => void status.refetch()}
@@ -512,7 +512,7 @@ export default function Page() {
                 })
               }}
             >
-              Select processed batch
+              {t("Select processed batch")}
             </button>
           )}
         </div>

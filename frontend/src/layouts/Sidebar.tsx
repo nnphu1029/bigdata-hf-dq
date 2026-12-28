@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useActiveBatch } from '../shared/hooks/use-active-batch'
 import { NavLink } from 'react-router-dom'
 import { HeartPulse, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function Sidebar({ collapsed, onToggle }: Props) {
+  const { t } = useTranslation()
   const { batchPath } = useActiveBatch()
   return (
     <aside
@@ -26,7 +28,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
           <div className="whitespace-nowrap">
             <div className="text-lg font-semibold">MedHarmoniQ</div>
             <div className="text-[10px] tracking-widest text-slate-400">
-              HEART FAILURE REGISTRY
+              {t('HEART FAILURE REGISTRY')}
             </div>
           </div>
         )}
@@ -34,10 +36,10 @@ export function Sidebar({ collapsed, onToggle }: Props) {
 
       <nav className="flex-1 overflow-y-auto px-2 py-4">
         {navigation.map(group => (
-          <section key={group.label} className="mb-6">
+          <section key={t(group.label)} className="mb-6">
             {!collapsed && (
               <div className="mb-2 px-3 text-[10px] font-semibold tracking-widest text-slate-400">
-                {group.label}
+                {t(group.label)}
               </div>
             )}
             {group.items.map(item => (
@@ -45,7 +47,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
                 key={item.path}
                 to={batchPath(item.path)}
                 end={item.path === '/'}
-                title={item.label}
+                title={t(item.label)}
                 className={({ isActive }) =>
                   `mb-1 flex h-10 items-center gap-3 rounded-md px-3
                   text-sm transition-colors
@@ -57,7 +59,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
               >
                 <item.icon className="size-[18px] shrink-0" />
                 {!collapsed && (
-                  <span className="whitespace-nowrap">{item.label}</span>
+                  <span className="whitespace-nowrap">{t(item.label)}</span>
                 )}
               </NavLink>
             ))}
@@ -68,18 +70,18 @@ export function Sidebar({ collapsed, onToggle }: Props) {
       <button
         type="button"
         onClick={onToggle}
-        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
         className="flex h-12 items-center justify-center gap-3 border-t border-slate-700 text-slate-400 hover:text-white"
       >
         {collapsed
           ? <PanelLeftOpen size={18} />
           : <PanelLeftClose size={18} />}
-        {!collapsed && <span>Collapse sidebar</span>}
+        {!collapsed && <span>{t('Collapse sidebar')}</span>}
       </button>
 
       {!collapsed && (
         <div className="px-4 py-3 text-xs text-slate-500">
-          MedHarmoniQ V9 · Development
+          {t('MedHarmoniQ V9 · Development')}
         </div>
       )}
     </aside>

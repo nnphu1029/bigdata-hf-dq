@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { useRef, useState } from 'react'
 import { Database, Play, CheckCircle2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
@@ -34,6 +35,7 @@ interface Props {
 }
 
 export function SilverExecutionPanel({ approval }: Props) {
+  const { t } = useTranslation()
   const queryClient = useQueryClient()
 
   const history = useExecutionHistory(
@@ -191,7 +193,7 @@ export function SilverExecutionPanel({ approval }: Props) {
         typeof details?.detail === 'string'
           ? details.detail
           : err instanceof Error
-            ? err.message : 'Submission failed.',
+            ? err.message : t("Submission failed."),
       )
     } finally {
       lock.current = false
@@ -213,24 +215,24 @@ export function SilverExecutionPanel({ approval }: Props) {
 
         <div>
           <h2 className="text-lg font-semibold">
-            Silver harmonization
+            {t("Silver harmonization")}
           </h2>
           <p className="text-sm text-muted-foreground">
-            Transform approved mappings into validated OMOP snapshots.
+            {t("Transform approved mappings into validated OMOP snapshots.")}
           </p>
         </div>
       </div>
 
       <div className="rounded-md border bg-muted/30 p-4">
         <p className="text-xs text-muted-foreground">
-          Approved mapping version
+          {t("Approved mapping version")}
         </p>
         <p className="mt-1 break-all font-mono text-sm">
           {approval.approval_id}
         </p>
         <fieldset disabled={policyLocked} className="mt-4 space-y-3">
           <legend className="mb-2 text-sm font-medium">
-            Publication policy
+            {t("Publication policy")}
           </legend>
 
           <label className="flex items-center gap-2 text-sm">
@@ -244,7 +246,7 @@ export function SilverExecutionPanel({ approval }: Props) {
               }}
               className="accent-primary"
             />
-            Strict — complete snapshots only
+            {t("Strict — complete snapshots only")}
           </label>
 
           <label className="flex items-center gap-2 text-sm">
@@ -258,26 +260,24 @@ export function SilverExecutionPanel({ approval }: Props) {
               }}
               className="accent-primary"
             />
-            Allow partial — validated partial snapshots
+            {t("Allow partial — validated partial snapshots")}
           </label>
 
           {showExecutedPolicy && displayedPolicy === undefined && (
             <p className="text-sm text-muted-foreground">
-              Recovering executed publication policy...
+              {t("Recovering executed publication policy...")}
             </p>
           )}
 
           {displayedPolicy === true && (
             <div className="space-y-3 rounded-md border border-warning/30 bg-warning/5 p-3">
               <p className="text-sm text-warning">
-                Some records or mappings may be excluded.
-                Validation remains mandatory. Gold eligibility
-                is assessed separately.
+                {t("Some records or mappings may be excluded. Validation remains mandatory. Gold eligibility is assessed separately.")}
               </p>
 
               {showExecutedPolicy ? (
                 <p className="text-sm text-muted-foreground">
-                  Allow partial policy recorded by the backend.
+                  {t("Allow partial policy recorded by the backend.")}
                 </p>
               ) : (
               <label className="flex items-start gap-2 text-sm">
@@ -287,7 +287,7 @@ export function SilverExecutionPanel({ approval }: Props) {
                   onChange={e => setConfirmed(e.target.checked)}
                   className="mt-1 accent-primary"
                 />
-                I authorize publication of a validated partial snapshot.
+                {t("I authorize publication of a validated partial snapshot.")}
               </label>
               )}
             </div>
@@ -296,43 +296,40 @@ export function SilverExecutionPanel({ approval }: Props) {
 
         {submissionUncertain && (
           <p className="mt-3 text-sm text-warning">
-            Submission outcome is uncertain. Retry using the same
-            request and idempotency key.
+            {t("Submission outcome is uncertain. Retry using the same request and idempotency key.")}
           </p>
         )}
       </div>
 
       {history.isPending && (
         <p className="text-sm text-muted-foreground">
-          Recovering execution history...
+          {t("Recovering execution history...")}
         </p>
       )}
 
       {history.isError && (
         <div role="alert" className="space-y-2 rounded-md border p-3">
           <p className="text-sm text-error">
-            Execution history unavailable. Execution is blocked.
+            {t("Execution history unavailable. Execution is blocked.")}
           </p>
           <button
             className="text-sm text-primary underline"
             onClick={() => void history.refetch()}
           >
-            Retry recovery
+            {t("Retry recovery")}
           </button>
         </div>
       )}
 
       {(history.data?.active_count ?? 0) > 1 && (
         <p role="alert" className="text-sm text-warning">
-          Multiple active executions detected.
-          New submissions are blocked.
+          {t("Multiple active executions detected. New submissions are blocked.")}
         </p>
       )}
 
       {recoveredRun && !submittedRun && (
         <p className="text-sm text-muted-foreground">
-          Execution recovered from Airflow.{' '}
-          {history.data?.total} historical execution(s).
+          {t('Execution recovered from Airflow. {{count}} historical execution(s).', { count: history.data?.total ?? 0 })}
         </p>
       )}
 
@@ -346,21 +343,21 @@ export function SilverExecutionPanel({ approval }: Props) {
         className="flex items-center gap-2 rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground disabled:opacity-50"
       >
         <Play size={16} />
-        {submit.isPending ? 'Submitting...'
-          : running ? 'Harmonization in progress'
+        {submit.isPending ? t("Submitting...")
+          : running ? t("Harmonization in progress")
             : state === 'failed' ? 'Retry'
-              : state === 'success' ? 'Execution completed'
-                : 'Run Silver harmonization'}
+              : state === 'success' ? t("Execution completed")
+                : t("Run Silver harmonization")}
       </button>
 
       {error && (
-        <p role="alert" className="text-sm text-error">{error}</p>
+        <p role="alert" className="text-sm text-error">{t(error)}</p>
       )}
 
       {run && (
         <div className="space-y-3 rounded-md border p-4">
           <p className="text-sm font-medium">
-            Airflow execution
+            {t("Airflow execution")}
           </p>
 
           <p className="break-all font-mono text-xs">
@@ -368,36 +365,35 @@ export function SilverExecutionPanel({ approval }: Props) {
           </p>
 
           <p className="text-sm">
-            State: <strong>{state ?? 'Unknown'}</strong>
+            {t("State:")} <strong>{t(state ?? 'Unknown')}</strong>
           </p>
 
           {run.execution_mode && (
             <p className="text-sm">
-              Execution mode: <strong>{
+              {t("Execution mode:")} <strong>{
                 run.execution_mode === 'RESUME_PUBLICATION'
-                  ? 'Resume publication'
+                  ? t("Resume publication")
                   : run.execution_mode === 'VALIDATE_EXISTING'
-                    ? 'Validate existing snapshot'
-                    : 'New attempt'
+                    ? t("Validate existing snapshot")
+                    : t("New attempt")
               }</strong>
             </p>
           )}
 
           <p className="text-sm">
-            Executed policy: {
+            {t("Executed policy:")} {
               !status.data?.conf ? 'Unknown'
-                : executedPartialPolicy ? 'Allow partial' : 'Strict'
+                : executedPartialPolicy ? t("Allow partial") : t("Strict")
             }
           </p>
 
           <p className="break-all text-xs text-muted-foreground">
-            Attempt: {attemptId || 'Assigned by backend'}
+            {t("Attempt:")} {attemptId || t('Assigned by backend')}
           </p>
 
           {running && (
             <p className="text-xs text-muted-foreground">
-              Waiting for transformation, validation and publication.
-              Detailed progress is not provided by this API.
+              {t("Waiting for transformation, validation and publication. Detailed progress is not provided by this API.")}
             </p>
           )}
 
@@ -406,13 +402,13 @@ export function SilverExecutionPanel({ approval }: Props) {
               className="text-sm text-warning underline"
               onClick={() => void status.refetch()}
             >
-              Status unavailable — retry
+              {t("Status unavailable — retry")}
             </button>
           )}
 
           {state === 'failed' && (
             <p className="text-sm text-error">
-              Harmonization failed. Silver is not verified.
+              {t("Harmonization failed. Silver is not verified.")}
             </p>
           )}
         </div>
@@ -420,11 +416,11 @@ export function SilverExecutionPanel({ approval }: Props) {
 
       {status.data?.state === 'success' && (
         <div className="space-y-3 rounded-md border p-4">
-          <h3 className="font-medium">Publication verification</h3>
+          <h3 className="font-medium">{t("Publication verification")}</h3>
 
           {result.isPending && (
             <p className="text-sm text-muted-foreground">
-              Retrieving execution result...
+              {t("Retrieving execution result...")}
             </p>
           )}
 
@@ -433,40 +429,40 @@ export function SilverExecutionPanel({ approval }: Props) {
               className="text-sm text-warning underline"
               onClick={() => void result.refetch()}
             >
-              Execution result unavailable — retry
+              {t("Execution result unavailable — retry")}
             </button>
           )}
 
           {result.isSuccess && !verifiedResult && (
             <p role="alert" className="text-sm text-error">
-              Execution result does not match the approved snapshot policy.
+              {t("Execution result does not match the approved snapshot policy.")}
             </p>
           )}
 
 
           {verifiedResult && publication.isPending && (
             <p className="text-sm text-muted-foreground">
-              Verifying published snapshot...
+              {t("Verifying published snapshot...")}
             </p>
           )}
 
           {publication.isError && (
             <div className="space-y-2">
               <p className="text-sm text-error">
-                Unable to verify Silver publication.
+                {t("Unable to verify Silver publication.")}
               </p>
               <button
                 className="text-sm text-primary underline"
                 onClick={() => void publication.refetch()}
               >
-                Retry verification
+                {t("Retry verification")}
               </button>
             </div>
           )}
 
           {publication.isSuccess && !manifest && (
             <p role="alert" className="text-sm text-error">
-              Invalid or mismatched publication metadata.
+              {t("Invalid or mismatched publication metadata.")}
             </p>
           )}
 
@@ -474,20 +470,19 @@ export function SilverExecutionPanel({ approval }: Props) {
             <>
               <div className="flex items-center gap-2 text-success">
                 <CheckCircle2 size={18} />
-                <strong>Silver snapshot published and verified</strong>
+                <strong>{t("Silver snapshot published and verified")}</strong>
               </div>
 
               {manifest.partial && (
                 <div role="status" className="rounded-md border border-warning/30 bg-warning/5 p-3 text-sm text-warning">
-                  Partial Silver snapshot published.
-                  Review excluded records during Data Quality assessment.
+                  {t("Partial Silver snapshot published. Review excluded records during Data Quality assessment.")}
                 </div>
               )}
 
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-md bg-muted/40 p-3">
                   <p className="text-xs text-muted-foreground">
-                    Published artifacts
+                    {t("Published artifacts")}
                   </p>
                   <p className="mt-1 text-xl font-semibold">
                     {Object.keys(manifest.artifacts).length}
@@ -496,7 +491,7 @@ export function SilverExecutionPanel({ approval }: Props) {
 
                 <div className="rounded-md bg-muted/40 p-3">
                   <p className="text-xs text-muted-foreground">
-                    Quarantined records
+                    {t("Quarantined records")}
                   </p>
                   <p className="mt-1 text-xl font-semibold">
                     {formatNumber(manifest.record_quarantine_count)}
@@ -505,7 +500,7 @@ export function SilverExecutionPanel({ approval }: Props) {
 
                 <div className="rounded-md bg-muted/40 p-3">
                   <p className="text-xs text-muted-foreground">
-                    Snapshot version
+                    {t("Snapshot version")}
                   </p>
                   <p className="mt-1 text-xl font-semibold">
                     {manifest.snapshot_version}
@@ -517,7 +512,7 @@ export function SilverExecutionPanel({ approval }: Props) {
                 to={qualityPath}
                 className="inline-flex rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground"
               >
-                Continue to Data Quality
+                {t("Continue to Data Quality")}
               </Link>
             </>
           )}

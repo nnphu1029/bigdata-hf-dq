@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { AlertCircle, Inbox, RefreshCw } from 'lucide-react'
 
 interface Props {
@@ -7,9 +8,10 @@ interface Props {
 }
 
 export function QueryState({ state, message, onRetry }: Props) {
+  const { t } = useTranslation()
   if (state === 'loading') {
     return (
-      <div role="status" aria-label="Loading" className="space-y-3 rounded-lg border bg-card p-5">
+      <div role="status" aria-label={t('Loading')} className="space-y-3 rounded-lg border bg-card p-5">
         {Array.from({ length: 4 }, (_, i) => (
           <div key={i} className="h-10 animate-pulse rounded-md bg-muted" />
         ))}
@@ -23,10 +25,10 @@ export function QueryState({ state, message, onRetry }: Props) {
     <div className="flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border bg-card p-6 text-center">
       <Icon size={28} className="text-muted-foreground" />
       <p className="font-medium">
-        {state === 'error' ? 'Unable to load data' : 'No data available'}
+        {state === 'error' ? t('Unable to load data') : t('No data available')}
       </p>
       {message && (
-        <p className="text-sm text-muted-foreground">{message}</p>
+        <p className="text-sm text-muted-foreground">{t(message)}</p>
       )}
       {onRetry && (
         <button
@@ -34,7 +36,7 @@ export function QueryState({ state, message, onRetry }: Props) {
           className="flex items-center gap-2 rounded-md border px-3 py-2 text-sm hover:bg-muted"
         >
           <RefreshCw size={14} />
-          Retry
+          {t('Retry')}
         </button>
       )}
     </div>
