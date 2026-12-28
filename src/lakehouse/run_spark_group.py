@@ -28,6 +28,9 @@ def dq_v4_jobs(args):
         ("run_psi_v4.py", common),
         ("build_patient_year_v4.py", common),
         ("run_isolation_forest_v4.py", common),
+        ("consolidate_issues_v4.py", common),
+        ("compute_dq_metrics_v4.py", common),
+        ("validate_dq_publication_v4.py", common),
     ]
 
 
