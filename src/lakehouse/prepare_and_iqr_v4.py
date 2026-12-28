@@ -34,6 +34,14 @@ spark = create_spark_session("MedHarmoniQ-IQR", profile="dq")
 try:
     spark.sparkContext.setLogLevel("WARN")
 
+    spark.conf.set("spark.sql.adaptive.enabled", "true")
+    spark.conf.set(
+        "spark.sql.adaptive.coalescePartitions.enabled", "true"
+    )
+    spark.conf.set(
+        "spark.sql.adaptive.skewJoin.enabled", "true"
+    )
+
 
     # Feature configuration
     REFERENCE_START = args.reference_start
@@ -272,11 +280,11 @@ try:
         "/measurement_analysis"
     )
 
+    analysis = analysis.persist(StorageLevel.MEMORY_AND_DISK)
+
     analysis.write.format("delta").mode("errorifexists").save(
         analysis_path
     )
-
-    analysis = spark.read.format("delta").load(analysis_path)
 
     valid = (
         analysis.filter(
@@ -284,7 +292,6 @@ try:
             & F.col("enable_iqr")
             & F.col("analysis_period").isin("reference", "current")
         )
-        .persist(StorageLevel.MEMORY_AND_DISK)
     )
 
     reference = valid.filter(
@@ -424,7 +431,7 @@ try:
     print("FEATURE PREPARATION: SUCCESS")
     print("IQR DETECTION: SUCCESS")
 finally:
-    for name in ("valid", "bounds", "outliers"):
+    for name in ("analysis", "bounds", "outliers"):
         df = locals().get(name)
         if df is not None:
             df.unpersist()

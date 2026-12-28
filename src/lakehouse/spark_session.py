@@ -32,8 +32,14 @@ def _options(profile):
         return {"spark.sql.shuffle.partitions": "8",
                 "spark.databricks.delta.snapshotPartitions": "2"}
     if profile == "dq":
-        return {"spark.sql.shuffle.partitions": "16",
-                "spark.sql.session.timeZone": "UTC"}
+        return {
+            "spark.sql.shuffle.partitions": "16",
+            "spark.databricks.delta.snapshotPartitions": "4",
+            "spark.sql.adaptive.enabled": "true",
+            "spark.sql.adaptive.coalescePartitions.enabled": "true",
+            "spark.sql.adaptive.skewJoin.enabled": "true",
+            "spark.sql.session.timeZone": "UTC",
+        }
     if profile == "export":
         return {"spark.sql.session.timeZone": "UTC"}
     raise ValueError("Unknown Spark session profile")
