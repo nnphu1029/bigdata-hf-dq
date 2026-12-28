@@ -1,36 +1,46 @@
-import { useActiveBatch } from '../shared/hooks/use-active-batch'
-import { Database, CircleUserRound } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { CircleUserRound } from 'lucide-react'
+import { ActiveBatchStatus } from '../shared/components/ActiveBatchStatus'
+import { useHealth } from '../api/hooks/use-health'
+import { getRuntimeConfig } from '../app/runtime-config'
 
 interface Props {
   title: string
 }
 
 export function Header({ title }: Props) {
-  const { activeBatch, batchPath } = useActiveBatch()
+  const health = useHealth()
+  const { environment } = getRuntimeConfig()
+
   return (
     <header className="flex h-16 shrink-0 items-center justify-between gap-4 border-b bg-card px-6">
       <div className="flex items-center gap-3">
-        <span className="text-xs text-muted-foreground">Workspace</span>
+        <span className="text-xs text-muted-foreground">
+          Workspace
+        </span>
         <span className="text-muted-foreground">/</span>
         <span className="font-medium">{title}</span>
       </div>
 
       <div className="flex items-center gap-4">
-        <Link
-          to={batchPath('/batches')}
-          className="flex items-center gap-2 rounded-md border px-3 py-2 text-xs hover:bg-muted"
-        >
-          <Database size={15} />
-          <span title={activeBatch?.batchId}>
-            {activeBatch
-              ? `${activeBatch.source} / ${activeBatch.batchId.slice(0, 8)}`
-              : 'No active batch'}
-          </span>
-        </Link>
+        <ActiveBatchStatus />
 
-        <span className="rounded-md bg-muted px-2 py-1 text-xs text-muted-foreground">
-          Development
+        <span className={`flex items-center gap-1.5 text-xs ${
+          health.isError
+            ? 'text-error'
+            : health.isSuccess
+              ? 'text-success'
+              : 'text-muted-foreground'
+        }`}>
+          <span className="size-2 rounded-full bg-current" />
+          {health.isError
+            ? 'API unavailable'
+            : health.isSuccess
+              ? 'API connected'
+              : 'Connecting'}
+        </span>
+
+        <span className="rounded-md bg-muted px-2 py-1 text-xs capitalize text-muted-foreground">
+          {environment}
         </span>
 
         <CircleUserRound

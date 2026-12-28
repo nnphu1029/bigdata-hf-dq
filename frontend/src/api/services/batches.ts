@@ -1,4 +1,5 @@
 import { api } from '../client'
+import { batchListSchema } from '../schemas/batch'
 import type { paths } from '../generated/distributed'
 
 export type BatchListResponse =
@@ -7,16 +8,18 @@ export type BatchListResponse =
 export type BatchDetailResponse =
   paths['/api/v1/batches/{source}/{batch_id}']['get']['responses'][200]['content']['application/json']
 
-export function getBatches(
+export async function getBatches(
   params?: URLSearchParams,
   signal?: AbortSignal,
 ) {
   const query = params?.toString()
 
-  return api.get<BatchListResponse>(
+  const response = await api.get<BatchListResponse>(
     `/batches${query ? `?${query}` : ''}`,
     signal,
   )
+
+  return batchListSchema.parse(response)
 }
 
 export function getBatchDetail(

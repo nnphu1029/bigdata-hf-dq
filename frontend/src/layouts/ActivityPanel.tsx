@@ -26,7 +26,7 @@ export function ActivityPanel() {
           System Activity
         </span>
         <span className="flex items-center gap-3 text-muted-foreground">
-          Backend not connected
+          Activity feed not connected
           {expanded ? <ChevronDown size={16} /> : <ChevronUp size={16} />}
         </span>
       </button>
