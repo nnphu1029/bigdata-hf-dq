@@ -158,3 +158,21 @@ def approve(
         reason_code=request.reason_code,
         idempotency_key=idempotency_key,
     )
+
+
+@router.get("/approvals/{source}/{batch_id}")
+def approval_history(
+    source: Source,
+    batch_id: HexID,
+    response: Response,
+):
+    from api.services.approval_history_service import (
+        list_approvals,
+    )
+
+    return execute(
+        response,
+        list_approvals,
+        source,
+        batch_id,
+    )

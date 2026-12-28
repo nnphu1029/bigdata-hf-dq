@@ -208,6 +208,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/pipelines/harmonization/runs/{run_id}/result": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Execution Result */
+        get: operations["execution_result_api_v1_pipelines_harmonization_runs__run_id__result_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/pipelines/harmonization/history/{source}/{batch_id}/{approval_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Execution History */
+        get: operations["execution_history_api_v1_pipelines_harmonization_history__source___batch_id___approval_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/mapping-review/{source}/{batch_id}/{proposal_id}/datasets/{dataset_id}": {
         parameters: {
             query?: never;
@@ -236,6 +270,23 @@ export interface paths {
         put?: never;
         /** Approve */
         post: operations["approve_api_v1_mapping_review_approvals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mapping-review/approvals/{source}/{batch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approval History */
+        get: operations["approval_history_api_v1_mapping_review_approvals__source___batch_id__get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -768,6 +819,23 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** HarmonizationResult */
+        HarmonizationResult: {
+            /** Run Id */
+            run_id: string;
+            /** Source */
+            source: string;
+            /** Batch Id */
+            batch_id: string;
+            /** Approval Id */
+            approval_id: string;
+            /** Attempt Id */
+            attempt_id: string;
+            /** Status */
+            status: string;
+            /** Partial */
+            partial: boolean;
+        };
         /** IngestionRequest */
         IngestionRequest: {
             /** Uploaded */
@@ -1255,6 +1323,8 @@ export interface components {
              * @default false
              */
             allow_partial: boolean;
+            /** Retry Run Id */
+            retry_run_id?: string | null;
             /** Attempt Id */
             attempt_id?: string | null;
             /** Report Sha */
@@ -1656,6 +1726,70 @@ export interface operations {
             };
         };
     };
+    execution_result_api_v1_pipelines_harmonization_runs__run_id__result_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HarmonizationResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    execution_history_api_v1_pipelines_harmonization_history__source___batch_id___approval_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                batch_id: string;
+                approval_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     review_dataset_api_v1_mapping_review__source___batch_id___proposal_id__datasets__dataset_id__get: {
         parameters: {
             query?: never;
@@ -1704,6 +1838,38 @@ export interface operations {
                 "application/json": components["schemas"]["ApprovalRequest"];
             };
         };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    approval_history_api_v1_mapping_review_approvals__source___batch_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                source: string;
+                batch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             /** @description Successful Response */
             200: {

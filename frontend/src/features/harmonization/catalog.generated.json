@@ -1,0 +1,290 @@
+{
+  "slots": [
+    {
+      "slot": "source_record_id",
+      "targetTable": "cdm.condition_occurrence",
+      "description": "Unique source record or encounter identifier",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "person_source_value",
+      "targetTable": "cdm.person",
+      "description": "Hospital patient identifier",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "gender",
+      "targetTable": "cdm.person",
+      "description": "Patient biological sex or gender code",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "year_of_birth",
+      "targetTable": "cdm.person",
+      "description": "4-digit year of birth",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "birth_date",
+      "targetTable": "cdm.person",
+      "description": "Full date of birth (DD/MM/YYYY or YYYY-MM-DD)",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": true,
+      "allowedUnits": []
+    },
+    {
+      "slot": "care_site",
+      "targetTable": "cdm.person",
+      "description": "Institution-level hospital or healthcare facility care site identifier (NOT an internal clinical department or ward)",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "event_date",
+      "targetTable": "cdm.condition_occurrence",
+      "description": "Primary encounter, admission, or measurement event date",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": true,
+      "allowedUnits": []
+    },
+    {
+      "slot": "condition_code",
+      "targetTable": "cdm.condition_occurrence",
+      "description": "Diagnosis code (ICD-10 such as I50.0, I50.9, I110)",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "condition_end_date",
+      "targetTable": "cdm.condition_occurrence",
+      "description": "Condition end date or discharge date",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": true,
+      "allowedUnits": []
+    },
+    {
+      "slot": "condition_concept_id",
+      "targetTable": "cdm.condition_occurrence",
+      "description": "Optional OMOP condition_concept_id override integer",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "meas_lvef",
+      "targetTable": "cdm.measurement",
+      "description": "Left Ventricular Ejection Fraction (LVEF, %, typically 10-80)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "%"
+      ]
+    },
+    {
+      "slot": "meas_bnp",
+      "targetTable": "cdm.measurement",
+      "description": "B-type Natriuretic Peptide (BNP, pg/mL or ng/L)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "pg/mL",
+        "ng/L"
+      ]
+    },
+    {
+      "slot": "meas_nt_probnp",
+      "targetTable": "cdm.measurement",
+      "description": "NT-proBNP biomarker (pg/mL or ng/L, typically hundreds to tens of thousands)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "pg/mL",
+        "ng/L"
+      ]
+    },
+    {
+      "slot": "meas_creatinine",
+      "targetTable": "cdm.measurement",
+      "description": "Serum Creatinine (mg/dL ~0.4-6.0 or umol/L ~35-550)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "mg/dL",
+        "umol/L"
+      ]
+    },
+    {
+      "slot": "meas_potassium",
+      "targetTable": "cdm.measurement",
+      "description": "Serum Potassium (mmol/L or mEq/L, narrow range ~2.8-6.5)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "mmol/L",
+        "mEq/L"
+      ]
+    },
+    {
+      "slot": "meas_heart_rate",
+      "targetTable": "cdm.measurement",
+      "description": "Heart rate (/min or bpm, typically 45-150)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "/min",
+        "bpm"
+      ]
+    },
+    {
+      "slot": "meas_systolic_bp",
+      "targetTable": "cdm.measurement",
+      "description": "Systolic blood pressure (mmHg, strictly > diastolic BP, ~85-185)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "mmHg"
+      ]
+    },
+    {
+      "slot": "meas_diastolic_bp",
+      "targetTable": "cdm.measurement",
+      "description": "Diastolic blood pressure (mmHg, strictly < systolic BP, ~45-120)",
+      "unique": true,
+      "isMeasurement": true,
+      "isDate": false,
+      "allowedUnits": [
+        "mmHg"
+      ]
+    },
+    {
+      "slot": "meas_lvef_range_low",
+      "targetTable": "cdm.measurement",
+      "description": "Lower reference range bound for LVEF",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "meas_lvef_range_high",
+      "targetTable": "cdm.measurement",
+      "description": "Upper reference range bound for LVEF",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "meas_creatinine_unit_col",
+      "targetTable": "cdm.measurement",
+      "description": "Optional column overriding Creatinine unit_source_value",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "drug_code",
+      "targetTable": "cdm.drug_exposure",
+      "description": "Medication code or source drug label",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "drug_start_date",
+      "targetTable": "cdm.drug_exposure",
+      "description": "Drug exposure start date",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": true,
+      "allowedUnits": []
+    },
+    {
+      "slot": "drug_end_date",
+      "targetTable": "cdm.drug_exposure",
+      "description": "Drug exposure end date",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": true,
+      "allowedUnits": []
+    },
+    {
+      "slot": "drug_days_supply",
+      "targetTable": "cdm.drug_exposure",
+      "description": "Days of drug supply (e.g., 7, 14, 28, 30)",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "drug_quantity",
+      "targetTable": "cdm.drug_exposure",
+      "description": "Dispensed drug quantity",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "drug_refills",
+      "targetTable": "cdm.drug_exposure",
+      "description": "Number of drug refills",
+      "unique": true,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    },
+    {
+      "slot": "unmapped_ignore",
+      "targetTable": "UNMAPPED",
+      "description": "Administrative metadata, internal hospital department/ward, free-text notes, or other columns outside the 4 target OMOP CDM tables (ignore)",
+      "unique": false,
+      "isMeasurement": false,
+      "isDate": false,
+      "allowedUnits": []
+    }
+  ],
+  "dateFormats": [
+    "YYYY-MM-DD",
+    "DD/MM/YYYY",
+    "MM/DD/YYYY",
+    "AUTO"
+  ],
+  "genderMaps": [
+    "M_F",
+    "NAM_NU",
+    "NUM_1_2",
+    "NUM_0_1",
+    "AUTO"
+  ]
+}
