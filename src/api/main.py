@@ -69,3 +69,6 @@ app.include_router(harmonization.router)
 
 from api.routers import mapping_review
 app.include_router(mapping_review.router)
+
+from api.routers import data_quality
+app.include_router(data_quality.router)
