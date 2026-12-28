@@ -87,3 +87,9 @@ app.include_router(correction_lifecycle.router)
 from api.routers import gold
 
 app.include_router(gold.router)
+
+
+# Read-only DQ serving endpoints.
+from api.routers.dq_serving import router as dq_serving_router
+
+app.include_router(dq_serving_router)

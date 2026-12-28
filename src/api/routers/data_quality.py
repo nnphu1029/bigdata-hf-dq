@@ -239,3 +239,61 @@ def published(
             allow_partial=allow_partial,
         ).manifest
     )
+
+
+@router.get("/history/{source}/{batch_id}")
+def execution_history(
+    source: Source,
+    batch_id: HexID,
+    response: Response,
+):
+    from api.services.dq_history_service import list_executions
+
+    response.headers["Cache-Control"] = "no-store"
+
+    return airflow_call(
+        list_executions,
+        get_airflow_client(),
+        source,
+        batch_id,
+    )
+
+
+@router.get(
+    "/input/{source}/{batch_id}/{approval_id}/{attempt_id}"
+)
+def verify_input(
+    source: Source,
+    batch_id: HexID,
+    approval_id: HexID,
+    attempt_id: HexID,
+    response: Response,
+    allow_partial: bool = False,
+):
+    response.headers["Cache-Control"] = "no-store"
+
+    contract = storage_call(
+        lambda s3: DQReader(
+            s3=s3,
+            source=source,
+            batch_id=batch_id,
+            approval_id=approval_id,
+            attempt_id=attempt_id,
+            dq_run_id="0" * 32,
+            allow_partial=allow_partial,
+        ).contract
+    )
+
+    return {
+        "status": "VERIFIED",
+        "source": source,
+        "batch_id": batch_id,
+        "approval_id": approval_id,
+        "attempt_id": attempt_id,
+        "allow_partial": allow_partial,
+        "partial": contract["partial"],
+        "publication_sha256": contract["publication_sha256"],
+        "input_counts": contract["tables"],
+        "record_quarantine_count":
+            contract["record_quarantine_count"],
+    }

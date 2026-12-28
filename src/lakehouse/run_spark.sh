@@ -81,6 +81,11 @@ if [[ "${MEDHARMONIQ_ENABLE_IF:-0}" == "1" ]]; then
     echo "[PASS] Distributed Isolation Forest enabled"
 fi
 
+# Optional PostgreSQL JDBC support for serving jobs.
+if [[ "${MEDHARMONIQ_ENABLE_JDBC:-0}" == "1" ]]; then
+    JARS+=(postgresql-42.7.8.jar)
+fi
+
 CLASSPATH=""
 
 for jar in "${JARS[@]}"; do
