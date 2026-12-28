@@ -25,6 +25,10 @@ from lakehouse.silver_publication_v4 import (
 
 from lakehouse.validation_contract_v4 import digest
 
+from lakehouse.proposal_safety_v4 import (
+    enforce_proposal_safety,
+)
+
 
 DUPLICATE_RULES = {
     "CONDITION_DUPLICATE_CANDIDATE",
@@ -238,6 +242,14 @@ def main():
                         "findings": findings,
                     },
                     llm=None,
+                )
+
+                validate_proposal_ops(proposal.ops)
+
+                proposal = enforce_proposal_safety(
+                    proposal,
+                    reader,
+                    findings,
                 )
 
                 validate_proposal_ops(proposal.ops)

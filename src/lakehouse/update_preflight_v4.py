@@ -10,6 +10,10 @@ from pyspark.sql import types as T
 
 from validation_contract_v4 import digest
 
+from correction_policy_v4 import (
+    DRUG_DURATION_TOLERANCE_DAYS,
+)
+
 from delete_preflight_v4 import (
     require,
     open_delta,
@@ -183,6 +187,33 @@ def validate_update(spark, plan, proposal, base):
             )
 
     print("[PASS] Datetime alignment")
+
+    if rule == "DRUG_DATE_ORDER":
+
+        supply = F.col("t.days_supply")
+
+        interval = (
+            F.datediff(
+                F.col("p.new_end"),
+                F.col("p.new_start"),
+            ) + 1
+        )
+
+        regression = (
+            supply.isNotNull()
+            & (
+                F.abs(supply - interval)
+                > DRUG_DURATION_TOLERANCE_DAYS
+            )
+        )
+
+        require(
+            targets.filter(regression).limit(1).count() == 0,
+            "Correction would introduce DRUG_DURATION_MISMATCH",
+        )
+
+        print("[PASS] Drug duration consistency")
+
 
     findings = open_delta(
         spark, plan["rule_issues"]
