@@ -1,0 +1,85 @@
+import { NavLink } from 'react-router-dom'
+import { HeartPulse, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { navigation } from '../shared/constants/navigation'
+
+interface Props {
+  collapsed: boolean
+  onToggle: () => void
+}
+
+export function Sidebar({ collapsed, onToggle }: Props) {
+  return (
+    <aside
+      className="flex h-full shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200"
+      style={{
+        width: collapsed ? 64 : 240,
+        background: 'var(--sidebar)',
+        color: 'var(--sidebar-foreground)',
+        borderColor: 'var(--sidebar-border)',
+      }}
+    >
+      <div className="flex h-16 shrink-0 items-center gap-3 px-4">
+        <HeartPulse className="size-7 shrink-0 text-teal-400" />
+        {!collapsed && (
+          <div className="whitespace-nowrap">
+            <div className="text-lg font-semibold">MedHarmoniQ</div>
+            <div className="text-[10px] tracking-widest text-slate-400">
+              HEART FAILURE REGISTRY
+            </div>
+          </div>
+        )}
+      </div>
+
+      <nav className="flex-1 overflow-y-auto px-2 py-4">
+        {navigation.map(group => (
+          <section key={group.label} className="mb-6">
+            {!collapsed && (
+              <div className="mb-2 px-3 text-[10px] font-semibold tracking-widest text-slate-400">
+                {group.label}
+              </div>
+            )}
+            {group.items.map(item => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === '/'}
+                title={item.label}
+                className={({ isActive }) =>
+                  `mb-1 flex h-10 items-center gap-3 rounded-md px-3
+                  text-sm transition-colors
+                  ${isActive
+                    ? 'bg-teal-500/15 text-teal-300'
+                    : 'text-slate-300 hover:bg-slate-800'}
+                  ${collapsed ? 'justify-center' : ''}`
+                }
+              >
+                <item.icon className="size-[18px] shrink-0" />
+                {!collapsed && (
+                  <span className="whitespace-nowrap">{item.label}</span>
+                )}
+              </NavLink>
+            ))}
+          </section>
+        ))}
+      </nav>
+
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+        className="flex h-12 items-center justify-center gap-3 border-t border-slate-700 text-slate-400 hover:text-white"
+      >
+        {collapsed
+          ? <PanelLeftOpen size={18} />
+          : <PanelLeftClose size={18} />}
+        {!collapsed && <span>Collapse sidebar</span>}
+      </button>
+
+      {!collapsed && (
+        <div className="px-4 py-3 text-xs text-slate-500">
+          MedHarmoniQ V9 · Development
+        </div>
+      )}
+    </aside>
+  )
+}
