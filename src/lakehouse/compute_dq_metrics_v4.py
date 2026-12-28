@@ -1,0 +1,390 @@
+"""Distributed DQ metrics for published Silver snapshots."""
+
+import argparse
+import json
+from functools import reduce
+
+from pyspark import StorageLevel
+from pyspark.sql import functions as F
+
+from spark_session import (
+    create_spark_session,
+    finish_spark_session,
+)
+
+TABLES = {
+    "person": "person_id",
+    "condition_occurrence": "condition_occurrence_id",
+    "measurement": "measurement_id",
+    "drug_exposure": "drug_exposure_id",
+}
+
+LINEAGE = [
+    "batch_id",
+    "dq_run_id",
+    "publication_sha256",
+]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--plan",
+        default="/execution-plan.json",
+    )
+    args = parser.parse_args()
+
+    with open(args.plan, encoding="utf-8") as handle:
+        contract = json.load(handle)
+
+    root = "s3a://silver/" + contract["output_prefix"]
+
+    spark = create_spark_session(
+        "MedHarmoniQ-DQ-Metrics-V4",
+        profile="dq",
+    )
+
+    cached = []
+
+    def persist(df):
+        df = df.persist(StorageLevel.MEMORY_AND_DISK)
+        cached.append(df)
+        return df
+
+    def read_delta(path, version=0):
+        return (
+            spark.read.format("delta")
+            .option("versionAsOf", version)
+            .load(path)
+        )
+
+    def with_lineage(df):
+        for column in LINEAGE:
+            df = df.withColumn(
+                column,
+                F.lit(contract[column]),
+            )
+        return df
+
+    try:
+        issues = persist(
+            read_delta(
+                f"{root}/consolidated/issues_detail"
+            ).select(
+                *LINEAGE,
+                "issue_id",
+                "group_id",
+                "engine",
+                "category",
+                "severity",
+                "scope",
+                "table_name",
+                "record_id",
+                "person_id",
+            )
+        )
+
+        lineage_valid = F.lit(True)
+
+        for column in LINEAGE:
+            lineage_valid = (
+                lineage_valid
+                & F.col(column).eqNullSafe(
+                    F.lit(contract[column])
+                )
+            )
+
+        stats = issues.agg(
+            F.count("*").alias("total_issues"),
+            F.countDistinct("issue_id").alias(
+                "unique_issues"
+            ),
+            F.countDistinct("group_id").alias(
+                "total_groups"
+            ),
+            F.count(
+                F.when(~lineage_valid, 1)
+            ).alias("invalid_lineage"),
+            F.count(
+                F.when(
+                    F.col("severity") != "INFO", 1
+                )
+            ).alias("open_issues"),
+            F.count(
+                F.when(
+                    F.col("scope") == "POPULATION", 1
+                )
+            ).alias("population_issues"),
+        ).first().asDict()
+
+        if stats["invalid_lineage"]:
+            raise RuntimeError("Invalid issue lineage")
+
+        if stats["total_issues"] != stats["unique_issues"]:
+            raise RuntimeError("Duplicate issue IDs")
+
+        actionable = persist(
+            issues.filter(
+                F.col("severity") != "INFO"
+            )
+        )
+
+        # Read only primary keys from verified Silver.
+        # No clinical payload columns are required.
+        keys = []
+
+        for table, pk in TABLES.items():
+            artifact = contract["artifacts"][table]
+
+            frame = read_delta(
+                artifact["path"],
+                artifact["version"],
+            ).select(
+                F.lit(table.upper()).alias("table_name"),
+                F.col(pk).cast("string").alias("record_id"),
+            )
+
+            keys.append(frame)
+
+        silver_keys = persist(
+            reduce(
+                lambda a, b: a.unionByName(b),
+                keys,
+            )
+        )
+
+        # Patient-level quality.
+        patients = silver_keys.filter(
+            F.col("table_name") == "PERSON"
+        ).select(
+            F.col("record_id").cast("long").alias(
+                "person_id"
+            )
+        )
+
+        affected_people = (
+            actionable.filter(
+                F.col("person_id").isNotNull()
+                & F.col("scope").isin(
+                    "RECORD", "PATIENT_YEAR"
+                )
+            )
+            .select("person_id")
+            .distinct()
+        )
+
+        patient_stats = (
+            patients.join(
+                affected_people.withColumn(
+                    "_affected", F.lit(1)
+                ),
+                "person_id",
+                "left",
+            )
+            .agg(
+                F.count("*").alias("total_people"),
+                F.count("_affected").alias(
+                    "affected_people"
+                ),
+            )
+            .first()
+            .asDict()
+        )
+
+        orphan_people = affected_people.join(
+            patients,
+            "person_id",
+            "left_anti",
+        ).count()
+
+        total_people = patient_stats["total_people"]
+        affected = patient_stats["affected_people"]
+        clean = total_people - affected
+
+        dq_score = (
+            round(100.0 * clean / total_people, 2)
+            if total_people else 0.0
+        )
+
+        # Record-level quality.
+        affected_records = (
+            actionable.filter(
+                F.col("scope") == "RECORD"
+            )
+            .select("table_name", "record_id")
+            .distinct()
+        )
+
+        table_metrics = persist(
+            silver_keys.join(
+                affected_records.withColumn(
+                    "_affected", F.lit(1)
+                ),
+                ["table_name", "record_id"],
+                "left",
+            )
+            .groupBy("table_name")
+            .agg(
+                F.count("*").alias("total_records"),
+                F.count("_affected").alias(
+                    "affected_records"
+                ),
+            )
+            .withColumn(
+                "clean_records",
+                F.col("total_records")
+                - F.col("affected_records"),
+            )
+            .withColumn(
+                "affected_rate_pct",
+                F.round(
+                    100.0 * F.col("affected_records")
+                    / F.col("total_records"),
+                    2,
+                ),
+            )
+        )
+
+        # Include empty OMOP tables in the report.
+        table_catalog = spark.createDataFrame(
+            [(t.upper(),) for t in TABLES],
+            "table_name STRING",
+        )
+
+        table_metrics = (
+            table_catalog.join(
+                table_metrics,
+                "table_name",
+                "left",
+            )
+            .fillna(0)
+        )
+
+        unmatched_records = affected_records.join(
+            silver_keys,
+            ["table_name", "record_id"],
+            "left_anti",
+        ).count()
+
+        if unmatched_records:
+            raise RuntimeError(
+                f"Unmatched record findings: "
+                f"{unmatched_records}"
+            )
+
+        record_stats = table_metrics.agg(
+            F.sum("total_records").alias("total"),
+            F.sum("affected_records").alias("affected"),
+        ).first()
+
+        # Bounded aggregates only.
+        dimensions = {}
+
+        for column in [
+            "engine",
+            "severity",
+            "category",
+            "scope",
+            "table_name",
+        ]:
+            dimensions[column] = {
+                row[column]: row["count"]
+                for row in issues.groupBy(column)
+                .count()
+                .collect()
+            }
+
+        for dimension, counts in dimensions.items():
+            if sum(counts.values()) != stats["total_issues"]:
+                raise RuntimeError(
+                    f"Count mismatch: {dimension}"
+                )
+
+        summary = {
+            "total_people": total_people,
+            "affected_people": affected,
+            "clean_people": clean,
+            "dq_score_pct": dq_score,
+            "total_records": record_stats["total"],
+            "affected_records": record_stats["affected"],
+            "total_issues": stats["total_issues"],
+            "open_issues": stats["open_issues"],
+            "issue_groups": stats["total_groups"],
+            "population_issues": stats["population_issues"],
+            "unmatched_person_ids": orphan_people,
+            "unmatched_record_ids": unmatched_records,
+            "partial": contract["partial"],
+            "record_quarantine_count":
+                contract["record_quarantine_count"],
+            "score_method": "CLEAN_PATIENT_RATIO_V1",
+            "excluded_severity": "INFO",
+        }
+
+        summary_df = with_lineage(
+            spark.createDataFrame([summary])
+            .withColumn(
+                "dimension_counts_json",
+                F.lit(
+                    json.dumps(
+                        dimensions,
+                        sort_keys=True,
+                    )
+                ),
+            )
+            .withColumn(
+                "computed_at",
+                F.current_timestamp(),
+            )
+        )
+
+        summary_df.write.format("delta").mode(
+            "errorifexists"
+        ).save(
+            f"{root}/metrics/dq_summary"
+        )
+
+        with_lineage(
+            table_metrics
+        ).write.format("delta").mode(
+            "errorifexists"
+        ).save(
+            f"{root}/metrics/table_metrics"
+        )
+
+        print("\n========== TABLE QUALITY ==========")
+
+        table_metrics.orderBy(
+            "table_name"
+        ).show(truncate=False)
+
+        print("\n========== DQ METRICS ==========")
+
+        print(
+            json.dumps(
+                summary,
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+
+        print("\n========== DIMENSION COUNTS ==========")
+
+        print(
+            json.dumps(
+                dimensions,
+                indent=2,
+                ensure_ascii=False,
+            )
+        )
+
+        print("DQ METRICS V4: SUCCESS")
+
+    finally:
+        for df in reversed(cached):
+            df.unpersist()
+
+        finish_spark_session(spark)
+
+
+if __name__ == "__main__":
+    main()
