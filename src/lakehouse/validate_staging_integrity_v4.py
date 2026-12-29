@@ -458,33 +458,44 @@ def validate_lineage(frames, contract):
             "left_anti",
         ).count()
 
-    def duplicate_rows(frame, keys):
-        return (
-            frame.groupBy(*keys)
-            .count()
-            .filter(F.col("count") > 1)
-            .agg(
-                F.coalesce(
-                    F.sum(F.col("count") - 1),
-                    F.lit(0),
-                ).alias("duplicates")
-            )
-            .first()["duplicates"]
-        )
+    def profile_keys(frame, required_keys, unique_keys):
 
-    def missing_keys(frame, keys):
-        from functools import reduce
+        missing_condition = F.lit(False)
 
-        condition = reduce(
-            lambda a, b: a | b,
-            [
-                F.col(key).isNull()
+        for key in required_keys:
+            missing_condition = (
+                missing_condition
+                | F.col(key).isNull()
                 | (F.trim(F.col(key).cast("string")) == "")
-                for key in keys
-            ],
-        )
+            )
 
-        return frame.filter(condition).count()
+        expressions = [
+            F.count("*").alias("rows"),
+            count_if(missing_condition).alias("missing_keys"),
+        ]
+
+        for name, keys in unique_keys.items():
+
+            expressions.append(
+                F.countDistinct(
+                    F.struct(*[F.col(key) for key in keys])
+                ).alias(name)
+            )
+
+        stats = frame.agg(*expressions).first().asDict()
+
+        rows = stats["rows"]
+
+        violations = {
+            "missing_keys": stats["missing_keys"],
+        }
+
+        for name in unique_keys:
+            # Match the previous groupBy/count implementation.
+            # Struct distinct includes groups containing null keys.
+            violations[name] = rows - stats[name]
+
+        return rows, violations
 
     def record(name, checks, rows):
 
@@ -512,53 +523,56 @@ def validate_lineage(frames, contract):
 
     pair = ["person_id", "_person_key"]
 
-    record(
-        "_person_key_map",
+    # Person mapping: one aggregate instead of four actions.
+    rows, violations = profile_keys(
+        person_map,
+        pair,
         {
-            "missing_keys": missing_keys(person_map, pair),
-            "duplicate_person_ids": duplicate_rows(
-                person_map, ["person_id"]
-            ),
-            "duplicate_source_keys": duplicate_rows(
-                person_map, ["_person_key"]
-            ),
-            "orphan_mappings": missing(
-                person_map, person, pair
-            ),
-            "missing_mappings": missing(
-                person, person_map, pair
-            ),
+            "duplicate_person_ids": ["person_id"],
+            "duplicate_source_keys": ["_person_key"],
         },
-        person_map.count(),
     )
 
+    violations.update({
+        "orphan_mappings": missing(
+            person_map, person, pair
+        ),
+        "missing_mappings": missing(
+            person, person_map, pair
+        ),
+    })
+
+    record("_person_key_map", violations, rows)
+
+    # Person lineage: one aggregate instead of two actions.
     lineage = frames["_person_lineage"]
 
-    record(
-        "_person_lineage",
-        {
-            "missing_keys": missing_keys(
-                lineage,
-                ["dataset_id", "_person_key", "person_id"],
-            ),
-            "invalid_person_mapping": missing(
-                lineage, person_map, pair
-            ),
-            "persons_without_lineage": missing(
-                person, lineage, ["person_id"]
-            ),
-        },
-        lineage.count(),
+    rows, violations = profile_keys(
+        lineage,
+        ["dataset_id", "_person_key", "person_id"],
+        {},
     )
 
+    violations.update({
+        "invalid_person_mapping": missing(
+            lineage, person_map, pair
+        ),
+        "persons_without_lineage": missing(
+            person, lineage, ["person_id"]
+        ),
+    })
+
+    record("_person_lineage", violations, rows)
+
+    # Event lineages: one aggregate per artifact.
     for table in sorted(contract["tables"]):
 
         if table == "person":
             continue
 
         pk = SCHEMA[table]["primary_key"]
-
         name = f"_{table}_lineage"
+
         lineage = frames[name]
         target = frames[table].select(pk)
 
@@ -568,27 +582,25 @@ def validate_lineage(frames, contract):
             "_slot",
         ]
 
-        record(
-            name,
+        rows, violations = profile_keys(
+            lineage,
+            identity + [pk],
             {
-                "missing_keys": missing_keys(
-                    lineage, identity + [pk]
-                ),
-                "duplicate_source_identity": duplicate_rows(
-                    lineage, identity
-                ),
-                "duplicate_target_ids": duplicate_rows(
-                    lineage, [pk]
-                ),
-                "orphan_lineage": missing(
-                    lineage, target, [pk]
-                ),
-                "targets_without_lineage": missing(
-                    target, lineage, [pk]
-                ),
+                "duplicate_source_identity": identity,
+                "duplicate_target_ids": [pk],
             },
-            lineage.count(),
         )
+
+        violations.update({
+            "orphan_lineage": missing(
+                lineage, target, [pk]
+            ),
+            "targets_without_lineage": missing(
+                target, lineage, [pk]
+            ),
+        })
+
+        record(name, violations, rows)
 
     failed = [
         name for name, result in results.items()
