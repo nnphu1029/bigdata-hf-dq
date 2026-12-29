@@ -26,6 +26,12 @@ ssh -i "$HOME/.ssh/id_ed25519_airflow" \
 '''
 
 
+SERVING_COMMAND = COMMAND.replace(
+    "~/bigdata-hf-dq/src/lakehouse/dq_remote_v4.sh",
+    "~/bigdata-hf-dq-v9/src/lakehouse/dq_serving_remote_v4.sh",
+)
+
+
 with DAG(
     dag_id="medharmoniq_data_quality_pipeline",
     start_date=datetime(
@@ -43,7 +49,7 @@ with DAG(
     ],
 ) as dag:
 
-    BashOperator(
+    detect_publish = BashOperator(
         task_id="detect_consolidate_validate_publish",
         bash_command=COMMAND,
         env={
@@ -66,3 +72,19 @@ with DAG(
         execution_timeout=timedelta(hours=2),
         do_xcom_push=False,
     )
+
+
+    synchronize_serving = BashOperator(
+        task_id="synchronize_serving",
+        bash_command=SERVING_COMMAND,
+        env=dict(detect_publish.env),
+        append_env=True,
+        retries=2,
+        retry_delay=timedelta(seconds=30),
+        skip_on_exit_code=None,
+        execution_timeout=timedelta(minutes=30),
+        do_xcom_push=False,
+        trigger_rule="all_success",
+    )
+
+    detect_publish >> synchronize_serving

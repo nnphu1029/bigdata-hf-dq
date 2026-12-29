@@ -35,7 +35,7 @@ with DAG(
     tags=["medharmoniq", "correction", "v4"],
 ) as dag:
 
-    BashOperator(
+    lifecycle = BashOperator(
         task_id="run_correction_lifecycle",
         bash_command=COMMAND,
         env={
@@ -48,3 +48,24 @@ with DAG(
         execution_timeout=timedelta(hours=2),
         do_xcom_push=False,
     )
+
+
+    serving = BashOperator(
+        task_id="sync_verified_dq_serving",
+        bash_command=COMMAND.replace(
+            "~/bigdata-hf-dq/src/lakehouse/correction_lifecycle_remote_v4.sh",
+            "~/bigdata-hf-dq-v9/src/lakehouse/correction_serving_remote_v4.sh",
+        ),
+        env={
+            "LIFECYCLE_REQUEST":
+                "{{ dag_run.conf | tojson }}",
+        },
+        append_env=True,
+        retries=1,
+        retry_delay=timedelta(seconds=30),
+        skip_on_exit_code=None,
+        execution_timeout=timedelta(hours=1),
+        do_xcom_push=False,
+    )
+
+    lifecycle >> serving
