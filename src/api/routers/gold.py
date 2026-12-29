@@ -338,3 +338,61 @@ def published(release_id: HexID, response: Response):
         return manifest
 
     return storage_call(read)
+
+
+@router.get("/history/{source}/{batch_id}")
+def release_history(
+    source: Source,
+    batch_id: HexID,
+    response: Response,
+    limit: int = 50,
+    offset: int = 0,
+):
+
+    require(
+        1 <= limit <= 100 and offset >= 0,
+        "Invalid pagination",
+        422,
+    )
+
+    response.headers["Cache-Control"] = "no-store"
+
+    def read(conn):
+
+        if not table_exists(conn, RELEASE):
+            return {
+                "source": source,
+                "batch_id": batch_id,
+                "releases": [],
+                "has_more": False,
+            }
+
+        rows = conn.execute(text(f"""
+            SELECT release_id, source, batch_id,
+                   correction_run_id, dq_run_id,
+                   threshold, person_count,
+                   reviewer, status,
+                   manifest_key, manifest_sha256,
+                   created_at, finished_at
+            FROM {RELEASE}
+            WHERE source = :source
+              AND batch_id = :batch_id
+            ORDER BY created_at DESC, release_id DESC
+            LIMIT :limit OFFSET :offset
+        """), {
+            "source": source,
+            "batch_id": batch_id,
+            "limit": limit + 1,
+            "offset": offset,
+        }).mappings().all()
+
+        return {
+            "source": source,
+            "batch_id": batch_id,
+            "releases": [
+                dict(row) for row in rows[:limit]
+            ],
+            "has_more": len(rows) > limit,
+        }
+
+    return database_call(read)

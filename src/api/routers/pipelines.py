@@ -254,3 +254,86 @@ def read_pipeline_status(
             status_code=500,
             detail="Failed to retrieve pipeline status",
         ) from None
+
+
+@router.get("/{dag_id}/{run_id}/task-progress")
+def read_task_progress(
+    dag_id: str,
+    run_id: str,
+    response: Response,
+):
+    from api.services.airflow_client import (
+        get_airflow_client, validate_identifier,
+    )
+    from api.services.pipeline_status_normalizer import (
+        normalize_state,
+    )
+
+    supported = {
+        "medharmoniq_data_quality_pipeline",
+        "medharmoniq_correction_proposal_pipeline",
+        "medharmoniq_correction_lifecycle_pipeline",
+        "medharmoniq_gold_pipeline",
+    }
+
+    if dag_id not in supported:
+        raise HTTPException(404, "Unsupported pipeline")
+
+    try:
+        validate_identifier(run_id)
+    except ValueError:
+        raise HTTPException(422, "Invalid run identifier")
+
+    response.headers["Cache-Control"] = "no-store"
+
+    try:
+        result = get_airflow_client().get_authenticated(
+            f"/api/v2/dags/{dag_id}/dagRuns/"
+            f"{run_id}/taskInstances",
+            params={"limit": 100},
+        )
+
+        items = result.get("task_instances")
+
+        if (
+            not isinstance(items, list)
+            or result.get("total_entries") != len(items)
+            or result.get("next_cursor")
+        ):
+            raise HTTPException(502, "Incomplete task metadata")
+
+        tasks = []
+        seen = set()
+
+        for item in items:
+            task_id = item.get("task_id")
+
+            if (
+                not isinstance(task_id, str)
+                or task_id in seen
+                or item.get("dag_id") != dag_id
+                or item.get("dag_run_id") != run_id
+                or item.get("map_index") != -1
+            ):
+                raise HTTPException(502, "Invalid task identity")
+
+            seen.add(task_id)
+
+            tasks.append({
+                "task_id": task_id,
+                "state": normalize_state(item.get("state")),
+                "duration_seconds": item.get("duration"),
+            })
+
+        return {
+            "dag_id": dag_id,
+            "run_id": run_id,
+            "tasks": tasks,
+        }
+
+    except AirflowNotFoundError:
+        raise HTTPException(404, "Pipeline run not found") from None
+    except AirflowUnavailableError:
+        raise HTTPException(503, "Pipeline unavailable") from None
+    except AirflowError:
+        raise HTTPException(502, "Task status unavailable") from None
