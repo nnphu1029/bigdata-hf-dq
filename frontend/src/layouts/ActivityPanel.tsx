@@ -9,11 +9,14 @@ import {
   ResourcesView,
 } from '../features/observability/components/ActivityViews'
 
+import { ServiceHealthView } from '../features/observability/components/ServiceHealthView'
+
 const tabs = [
   'Activity Timeline',
   'Technical Logs',
   'Jobs',
   'Resources',
+  'Service Health',
 ]
 
 export function ActivityPanel() {
@@ -161,6 +164,7 @@ export function ActivityPanel() {
             {activeTab === 'Technical Logs' && <LogsView />}
             {activeTab === 'Jobs' && <JobsView />}
             {activeTab === 'Resources' && <ResourcesView />}
+            {activeTab === 'Service Health' && <ServiceHealthView />}
           </div>
         </>
       )}

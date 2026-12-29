@@ -6,7 +6,7 @@ from pyspark import StorageLevel
 from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-from source_verification_v4 import resolve_lineage
+from source_verification_v4 import resolve_lineage, frame_stats
 from bronze_evidence_v4 import lookup_bronze
 
 from spark_session import (
@@ -114,15 +114,17 @@ def main():
             ).distinct()
         )
 
-        require(
-            reserved.filter(
-                F.col("record_id").isNull()
-                | (F.col("record_id") <= 0)
-            ).count() == 0,
-            "Invalid reserved measurement",
+        stats = frame_stats(
+            reserved,
+            invalid=F.col("record_id").isNull()
+            | (F.col("record_id") <= 0),
         )
 
-        reserved_count = reserved.count()
+        require(stats["invalid"] == 0, "Invalid reserved measurement")
+
+        reserved_count = stats["rows"]
+
+        operations.unpersist()
 
         print("[PASS] Agent reservation control")
 
@@ -160,15 +162,15 @@ def main():
             )
         )
 
-        require(
-            eligible.filter(
-                F.col("record_id").isNull()
-                | (F.col("record_id") <= 0)
-            ).count() == 0,
-            "Invalid manual finding ID",
+        stats = frame_stats(
+            eligible,
+            invalid=F.col("record_id").isNull()
+            | (F.col("record_id") <= 0),
         )
 
-        eligible_count = eligible.count()
+        require(stats["invalid"] == 0, "Invalid manual finding ID")
+
+        eligible_count = stats["rows"]
 
         unreserved = persist(
             eligible.join(
@@ -179,6 +181,9 @@ def main():
         )
 
         unreserved_count = unreserved.count()
+
+        eligible.unpersist()
+        reserved.unpersist()
 
         snapshots = measurements.select(
             F.col("measurement_id").cast("long")
@@ -199,13 +204,9 @@ def main():
             )
         )
 
-        require(
-            joined.count() == unreserved_count,
-            "Duplicate Silver snapshots",
-        )
-
-        require(
-            joined.filter(
+        stats = frame_stats(
+            joined,
+            invalid=(
                 F.col("_snapshot_found").isNull()
                 | F.col("person_id").isNull()
                 | F.col("snapshot_person_id").isNull()
@@ -213,9 +214,20 @@ def main():
                     F.col("person_id")
                     != F.col("snapshot_person_id")
                 )
-            ).count() == 0,
-            "Snapshot or patient identity mismatch",
+            ),
         )
+
+        require(
+            stats["rows"] == unreserved_count,
+            "Duplicate Silver snapshots"
+        )
+
+        require(
+            stats["invalid"] == 0,
+            "Snapshot or patient identity mismatch"
+        )
+
+        unreserved.unpersist()
 
         print("[PASS] Silver snapshot identity")
 
@@ -230,6 +242,7 @@ def main():
         )
 
         valid_count = valid.count()
+        joined.unpersist()
 
         rank = F.lit(999)
 
@@ -262,13 +275,19 @@ def main():
             )
         )
 
-        candidate_count = candidates.count()
+        stats = frame_stats(
+            candidates,
+            key="record_id"
+        )
+
+        candidate_count = stats["rows"]
 
         require(
-            candidates.select("record_id")
-            .distinct().count() == candidate_count,
-            "Duplicate manual candidates",
+            stats["unique"] == candidate_count,
+            "Duplicate manual candidates"
         )
+
+        valid.unpersist()
 
         print("[PASS] Candidate uniqueness")
 
@@ -276,10 +295,7 @@ def main():
             resolve_lineage(
                 spark,
                 plan["correction"],
-            ).join(
-                candidates.select("issue_id"),
-                "issue_id",
-                "left_semi",
+                issue_ids=candidates.select("issue_id"),
             )
         )
 
@@ -361,16 +377,22 @@ def main():
             )
         )
 
-        require(
-            verified.count() == candidate_count,
-            "Manual evidence coverage mismatch",
+        stats = frame_stats(
+            verified,
+            key="record_id"
         )
 
         require(
-            verified.select("record_id").distinct().count()
-            == candidate_count,
-            "Duplicate candidate evidence",
+            stats["rows"] == candidate_count,
+            "Manual evidence coverage mismatch"
         )
+
+        require(
+            stats["unique"] == candidate_count,
+            "Duplicate candidate evidence"
+        )
+
+        resolved.unpersist()
 
         status_counts = {
             row["bronze_status"]: row["count"]
@@ -399,7 +421,25 @@ def main():
             "errorifexists"
         ).save(root + "/candidates")
 
+        verified.select(
+            "issue_id",
+            "group_id",
+            "rule_id",
+            "record_id",
+            "person_id",
+            "kind",
+            "status",
+            "bronze_status",
+        ).write.mode(
+            "errorifexists"
+        ).option(
+            "maxRecordsPerFile", 500,
+        ).partitionBy(
+            "kind",
+        ).json(root + "/serving")
+
         receipt = {
+            "serving_rows": candidate_count,
             "selection_id": plan["selection_id"],
             "proposal_manifest_sha256":
                 plan["proposal_manifest_sha256"],

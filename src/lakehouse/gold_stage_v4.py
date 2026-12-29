@@ -19,11 +19,20 @@ TABLES = (
 )
 
 
-def write_verified(spark, frame, path, table=None):
+def write_verified(spark, frame, path, table=None, *,
+                   required_keys=None, key=None):
 
     frame = frame.persist(StorageLevel.MEMORY_AND_DISK)
 
     try:
+
+        if required_keys is not None:
+            require(
+                required_keys.join(
+                    frame.select(key), key, "left_anti"
+                ).limit(1).count() == 0,
+                f"Missing Gold lineage: {key}",
+            )
 
         count = frame.count()
 
@@ -88,19 +97,26 @@ def write_verified(spark, frame, path, table=None):
         frame.unpersist()
 
 
-def stage_gold(spark, frames, eligible, output):
-
-    eligible = (
-        eligible.select("person_id")
-        .persist(StorageLevel.MEMORY_AND_DISK)
-    )
+def stage_gold(spark, frames, eligible, output, *, eligible_count=None):
+    owns_cache = eligible_count is None
+    if owns_cache:
+        eligible = eligible.select("person_id").persist(
+            StorageLevel.MEMORY_AND_DISK
+        )
+    else:
+        require(
+            eligible.columns == ["person_id"] and eligible.is_cached
+            and type(eligible_count) is int,
+            "Expected assessed and cached Gold population",
+        )
 
     artifacts = {}
     counts = {}
 
     try:
 
-        eligible_count = eligible.count()
+        if owns_cache:
+            eligible_count = eligible.count()
 
         require(
             eligible_count > 0,
@@ -143,19 +159,11 @@ def stage_gold(spark, frames, eligible, output):
                 "left_semi",
             )
 
-            require(
-                keys.join(
-                    lineage.select(pk),
-                    pk,
-                    "left_anti",
-                ).limit(1).count() == 0,
-                f"Missing Gold lineage: {table}",
-            )
-
             _, lineage_receipt = write_verified(
                 spark,
                 lineage,
                 f"{output}/lineage/{lineage_name}",
+                required_keys=keys, key=pk,
             )
 
             if table != "person":
@@ -181,4 +189,5 @@ def stage_gold(spark, frames, eligible, output):
         }
 
     finally:
-        eligible.unpersist()
+        if owns_cache:
+            eligible.unpersist()

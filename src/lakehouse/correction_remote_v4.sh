@@ -20,7 +20,7 @@ PARTIAL="$7"
 [[ "$CORRECTION_RUN" =~ ^[a-f0-9]{32}$ ]]
 [[ "$PARTIAL" =~ ^(yes|no)$ ]]
 
-cd "$HOME/bigdata-hf-dq"
+cd "$(dirname "$0")/../.."
 
 source "$HOME/.venvs/medharmoniq-ml/bin/activate"
 source "$HOME/.config/medharmoniq/s3.env"

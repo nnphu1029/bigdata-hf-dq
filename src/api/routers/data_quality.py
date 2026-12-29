@@ -297,3 +297,153 @@ def verify_input(
         "record_quarantine_count":
             contract["record_quarantine_count"],
     }
+
+
+@router.get("/current/{source}/{batch_id}")
+def current_revision(
+    source: Source,
+    batch_id: HexID,
+    response: Response,
+):
+    from sqlalchemy import text
+    from api.routers.correction_lifecycle import (
+        database_call,
+        table_exists,
+    )
+    from lakehouse.review_control_v4 import RUN
+    from lakehouse.execution_publication_v4 import EXECUTION
+    from lakehouse.recheck_ledger_v4 import LEDGER
+    from lakehouse.rollback_revision_v4 import ROLLBACK
+
+    response.headers["Cache-Control"] = "no-store"
+
+    def query(conn):
+        if not table_exists(conn, RUN):
+            return {"status": "NO_REVIEW"}
+
+        active = conn.execute(text(f"""
+            SELECT correction_run_id, dq_run_id,
+                   dq_manifest_sha256, status
+            FROM {RUN}
+            WHERE source = :source
+              AND batch_id = :batch_id
+              AND status <> 'CLOSED'
+        """), {
+            "source": source,
+            "batch_id": batch_id,
+        }).mappings().all()
+
+        if not active:
+            return {"status": "NO_REVIEW"}
+
+        if len(active) != 1:
+            raise HTTPException(409, "Ambiguous DQ revision")
+
+        row = active[0]
+        state = row["status"]
+
+        if state in ("OPEN", "RELEASED"):
+            return {
+                "status": "VERIFIED",
+                "dq_run_id": row["dq_run_id"],
+                "manifest_sha256": row["dq_manifest_sha256"],
+            }
+
+        if state not in (
+            "APPLIED_RECHECK_REQUIRED",
+            "ROLLED_BACK_RECHECK_REQUIRED",
+        ):
+            return {"status": "TRANSITIONING"}
+
+        execution = conn.execute(text(f"""
+            SELECT execution_id, status
+            FROM {EXECUTION}
+            WHERE correction_run_id = :id
+        """), {
+            "id": row["correction_run_id"],
+        }).mappings().one_or_none()
+
+        if execution is None:
+            return {"status": "TRANSITIONING"}
+
+        if state == "APPLIED_RECHECK_REQUIRED":
+            if execution["status"] != "APPLIED":
+                return {"status": "TRANSITIONING"}
+
+            sql = f"""
+                SELECT dq_run_id, manifest_sha256
+                FROM {LEDGER}
+                WHERE execution_id = :id
+            """
+        else:
+            if execution["status"] != "ROLLED_BACK":
+                return {"status": "TRANSITIONING"}
+
+            sql = f"""
+                SELECT dq_run_id,
+                       recheck_manifest_sha256 AS manifest_sha256
+                FROM {ROLLBACK}
+                WHERE execution_id = :id
+                  AND status = 'VERIFIED'
+            """
+
+        verified = conn.execute(text(sql), {
+            "id": execution["execution_id"],
+        }).mappings().one_or_none()
+
+        if verified is None:
+            return {"status": "TRANSITIONING"}
+
+        return {
+            "status": "VERIFIED",
+            **dict(verified),
+        }
+
+    return database_call(query)
+
+
+@router.get(
+    "/revision/{source}/{batch_id}/"
+    "{approval_id}/{attempt_id}/{dq_run_id}"
+)
+def revision_manifest(
+    source: Source,
+    batch_id: HexID,
+    approval_id: HexID,
+    attempt_id: HexID,
+    dq_run_id: HexID,
+    response: Response,
+    allow_partial: bool = False,
+):
+    from lakehouse.correction_input_resolver_v4 import (
+        resolve_inputs,
+    )
+    from lakehouse.validation_contract_v4 import digest
+
+    response.headers["Cache-Control"] = "no-store"
+
+    def read(s3):
+        silver, manifest, _ = resolve_inputs(
+            s3,
+            source=source,
+            batch_id=batch_id,
+            approval_id=approval_id,
+            attempt_id=attempt_id,
+            dq_run_id=dq_run_id,
+            allow_partial=allow_partial,
+        )
+
+        if (
+            manifest["status"] != "PUBLISHED"
+            or manifest["publication_sha256"]
+                != silver["publication_sha256"]
+            or (manifest["partial"] and not allow_partial)
+        ):
+            raise RuntimeError("Revision verification failed")
+
+        return {
+            "manifest": manifest,
+            "manifest_sha256": digest(manifest),
+        }
+
+    return storage_call(read)

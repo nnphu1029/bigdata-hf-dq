@@ -97,7 +97,14 @@ def main():
         "--submit", action="store_true"
     )
 
+    parser.add_argument("--context-id")
     args = parser.parse_args()
+
+    if args.context_id:
+        require(
+            re.fullmatch(r"[a-f0-9]{32}", args.context_id),
+            "Invalid context ID",
+        )
 
     s3 = get_s3_client()
 
@@ -109,7 +116,7 @@ def main():
 
         selection_sha = digest(selection)
 
-        context_id = uuid.uuid4().hex
+        context_id = args.context_id or uuid.uuid4().hex
 
         prefix = args.manifest_key.rsplit("/", 1)[0]
 
@@ -318,6 +325,9 @@ def main():
             )
 
             print("[PASS] Manual context publication")
+            print("CONTEXT KEY:", context_key)
+            print("CONTEXT SHA256:", digest(context_manifest))
+
 
             if args.show_context or args.submit:
 

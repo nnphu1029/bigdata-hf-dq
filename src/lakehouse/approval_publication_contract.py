@@ -39,13 +39,20 @@ def parse_utc_timestamp(value: str) -> datetime:
 
 
 def validate_reviewer(value: str) -> None:
-    """Require an opaque, bounded reviewer identifier."""
+    """Validate Unicode reviewer identity without control characters."""
 
-    import re
+    from unicodedata import category
 
-    if not re.fullmatch(
-        r"[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}",
-        value,
+    if (
+        not isinstance(value, str)
+        or not 1 <= len(value) <= 128
+        or value != value.strip(" ")
+        or category(value[0])[0] not in ("L", "N")
+        or any(
+            category(char)[0] not in ("L", "N", "M")
+            and char not in " ._:@-"
+            for char in value
+        )
     ):
         raise ValueError("Invalid reviewer identity")
 

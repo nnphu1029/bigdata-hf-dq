@@ -1,3 +1,4 @@
+from functools import partial
 """Gold pipeline API."""
 
 import hashlib
@@ -396,3 +397,181 @@ def release_history(
         }
 
     return database_call(read)
+
+
+@router.get("/recovery/{source}/{batch_id}")
+def recover_gold(
+    source: Source,
+    batch_id: HexID,
+    response: Response,
+):
+    """Discover Gold state without mutating the pipeline."""
+
+    response.headers["Cache-Control"] = "no-store"
+
+    history = release_history(
+        source, batch_id, response,
+        limit=100, offset=0,
+    )
+
+    releases = history["releases"]
+
+    require(
+        not history["has_more"],
+        "Gold release history requires reconciliation",
+    )
+
+    release_ids = {
+        row["release_id"] for row in releases
+    }
+
+    client = get_airflow_client()
+    active = []
+    latest_assessment = None
+    seen = set()
+
+    page_size = 100
+    max_pages = 10
+    offset = 0
+    complete = False
+
+    for _ in range(max_pages):
+        result = airflow_call(
+            partial(
+                client.get_authenticated,
+                f"/api/v2/dags/{DAG_ID}/dagRuns",
+                params={
+                    "limit": page_size,
+                    "offset": offset,
+                    "order_by": "-run_after",
+                },
+            )
+        )
+
+        rows = result.get("dag_runs")
+        total = result.get("total_entries")
+
+        require(
+            isinstance(rows, list)
+            and type(total) is int
+            and total >= 0,
+            "Invalid Gold execution history",
+            502,
+        )
+
+        for row in rows:
+            if row.get("dag_id") != DAG_ID:
+                continue
+
+            conf = row.get("conf")
+
+            if not isinstance(conf, dict):
+                continue
+
+            mode = conf.get("mode")
+            run_id = row.get("dag_run_id")
+
+            if mode not in ("assess", "approve", "execute"):
+                continue
+
+            if (
+                not isinstance(run_id, str)
+                or not re.fullmatch(
+                    rf"api_gold_{mode}_[a-f0-9]{{64}}",
+                    run_id,
+                )
+                or run_id in seen
+            ):
+                continue
+
+            if mode == "assess":
+                if (
+                    conf.get("source") != source
+                    or conf.get("batch_id") != batch_id
+                ):
+                    continue
+
+            elif mode == "approve":
+                if conf.get("batch_id") != batch_id:
+                    continue
+
+            elif conf.get("release_id") not in release_ids:
+                continue
+
+            seen.add(run_id)
+
+            state = row.get("state")
+
+            require(
+                state in (
+                    "queued", "running",
+                    "success", "failed",
+                ),
+                "Unknown Gold execution state",
+                502,
+            )
+
+            item = {
+                "dag_id": DAG_ID,
+                "run_id": run_id,
+                "mode": mode,
+                "state": state,
+                "reused": True,
+            }
+
+            for field in ("assessment_id", "release_id"):
+                value = conf.get(field)
+
+                if value is not None:
+                    require(
+                        isinstance(value, str)
+                        and bool(re.fullmatch(
+                            r"[a-f0-9]{32}", value,
+                        )),
+                        "Invalid Gold recovery identity",
+                        502,
+                    )
+                    item[field] = value
+
+            required_id = (
+                "assessment_id"
+                if mode == "assess"
+                else "release_id"
+            )
+
+            require(
+                required_id in item,
+                "Missing Gold recovery identity",
+                502,
+            )
+
+            if state not in ("success", "failed"):
+                active.append(item)
+
+            if (
+                mode == "assess"
+                and state == "success"
+                and latest_assessment is None
+            ):
+                latest_assessment = item
+
+        offset += len(rows)
+
+        if offset >= total:
+            complete = True
+            break
+
+        require(
+            bool(rows),
+            "Incomplete Gold execution history",
+            502,
+        )
+
+    return {
+        "source": source,
+        "batch_id": batch_id,
+        "complete": complete,
+        "active": active,
+        "latest_assessment": latest_assessment,
+        "latest_release": releases[0] if releases else None,
+    }

@@ -8,9 +8,10 @@ from api.services.airflow_client import get_airflow_client
 
 
 DAGS = {
-    "medharmoniq_ingestion_pipeline": "B1 Ingestion",
+
     "medharmoniq_bronze_pipeline": "B1 Bronze",
-    "medharmoniq_mapping_pipeline": "B2 Mapping",
+    "medharmoniq_mapping_pipeline": "B1 Mapping",
+    "medharmoniq_ingestion_pipeline": "B1 Ingestion",
     "medharmoniq_harmonization_pipeline": "B2 Harmonization",
     "medharmoniq_data_quality_pipeline": "B3 Data Quality",
     "medharmoniq_correction_proposal_pipeline": "B4 Proposal",

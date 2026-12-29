@@ -409,11 +409,9 @@ try:
         f"{output_path}/iqr_issues"
     )
 
-    summary.write.format("delta").mode("errorifexists").save(
-        f"{output_path}/iqr_summary"
-    )
+    summary = summary.persist(StorageLevel.MEMORY_AND_DISK)
 
-    summary = spark.read.format("delta").load(
+    summary.write.format("delta").mode("errorifexists").save(
         f"{output_path}/iqr_summary"
     )
 
@@ -431,7 +429,7 @@ try:
     print("FEATURE PREPARATION: SUCCESS")
     print("IQR DETECTION: SUCCESS")
 finally:
-    for name in ("analysis", "bounds", "outliers"):
+    for name in ("summary", "outliers", "bounds", "analysis"):
         df = locals().get(name)
         if df is not None:
             df.unpersist()

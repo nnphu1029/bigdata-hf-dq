@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { Languages, CircleUserRound } from 'lucide-react'
+import { Languages } from 'lucide-react'
 import { ThemeSelector } from '../shared/components/ThemeSelector'
-import { ActiveBatchStatus } from '../shared/components/ActiveBatchStatus'
 import { useHealth } from '../api/hooks/use-health'
 import { getRuntimeConfig } from '../app/runtime-config'
 
@@ -25,7 +24,6 @@ export function Header({ title }: Props) {
       </div>
 
       <div className="flex items-center gap-4">
-        <ActiveBatchStatus />
 
         <span className={`flex items-center gap-1.5 text-xs ${
           health.isError
@@ -60,12 +58,6 @@ export function Header({ title }: Props) {
         </div>
 
         <ThemeSelector />
-
-        <CircleUserRound
-          size={22}
-          className="text-muted-foreground"
-          aria-label={t('Account not connected')}
-        />
       </div>
     </header>
   )

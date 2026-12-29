@@ -186,7 +186,12 @@ def build_person(spark, candidates):
         )
     )
 
-    accepted_count = accepted.count()
+    accepted_stats = accepted.agg(
+        F.count("*").alias("persons"),
+        F.sum("_observations").alias("observations"),
+    ).first()
+
+    accepted_count = accepted_stats["persons"]
 
     if accepted_count > 2147483647:
         raise RuntimeError("Person ID exceeds OMOP integer range")
@@ -257,6 +262,9 @@ def build_person(spark, candidates):
         "person_map": person_map,
         "quarantine": quarantine,
         "accepted": accepted,
+        "accepted_observations": (
+            accepted_stats["observations"] or 0
+        ),
         "grouped": grouped,
     }
 

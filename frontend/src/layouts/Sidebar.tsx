@@ -43,12 +43,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
 
       <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4">
         {navigation.map(group => (
-          <section key={t(group.label)} className="mb-6">
-            {!collapsed && (
-              <div className="mb-2 px-3 text-[10px] font-semibold tracking-widest text-slate-400">
-                {t(group.label)}
-              </div>
-            )}
+          <section key={group.label} className="mb-4 border-b border-slate-700 pb-4 last:border-0">
             {group.items.map(item => (
               <NavLink
                 key={item.path}

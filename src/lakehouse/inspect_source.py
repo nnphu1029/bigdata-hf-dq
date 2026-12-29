@@ -31,18 +31,18 @@ def manifest_digest(manifest):
 
 
 def read_json_object(spark, path):
-    rows = (
-        spark.read
-        .text(path, wholetext=True)
-        .take(2)
-    )
+    # Metadata is a single object: read directly on the driver.
+    conf = spark.sparkContext._jsc.hadoopConfiguration()
+    target = spark._jvm.org.apache.hadoop.fs.Path(path)
+    fs = target.getFileSystem(conf)
+    stream = fs.open(target)
 
-    if len(rows) != 1:
-        raise RuntimeError(
-            "Expected exactly one manifest"
+    try:
+        return json.loads(
+            bytes(stream.readAllBytes()).decode("utf-8-sig")
         )
-
-    return json.loads(rows[0]["value"])
+    finally:
+        stream.close()
 
 
 def write_json_object(spark, path, data):

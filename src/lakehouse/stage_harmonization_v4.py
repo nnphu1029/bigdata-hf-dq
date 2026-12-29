@@ -4,6 +4,7 @@ import argparse
 import json
 import re
 
+from pyspark import StorageLevel
 from pyspark.sql import functions as F
 from vocabulary_resolver import VocabularyResolver
 
@@ -15,6 +16,7 @@ from spark_session import (
 from spark_mapping_v4 import (
     load_execution_plan,
     MappedDatasetCache,
+    executable_datasets,
 )
 
 from harmonize_person_v4 import (
@@ -144,9 +146,14 @@ def execute(spark, plan, attempt_id, source_cache):
 
     persons["person"] = resolver.resolve(
         "person", persons["person"]
-    )
+    ).persist(StorageLevel.MEMORY_AND_DISK)
 
-    source_rows = candidates.count()
+    # Actual per-dataset counts were verified
+    # by load_person_candidates.
+    source_rows = sum(
+        dataset["source"]["total_rows"]
+        for dataset in executable_datasets(plan, "person")
+    )
 
     person_rows = verify_cdm(
         persons["person"],
@@ -156,12 +163,7 @@ def execute(spark, plan, attempt_id, source_cache):
     if person_rows == 0:
         raise RuntimeError("No valid persons to stage")
 
-    accepted_rows = (
-        persons["accepted"]
-        .agg(F.sum("_observations").alias("total"))
-        .first()["total"]
-        or 0
-    )
+    accepted_rows = persons["accepted_observations"]
 
     person_quarantine = persons["quarantine"].count()
 
@@ -192,7 +194,7 @@ def execute(spark, plan, attempt_id, source_cache):
     for table, result in results.items():
         result["cdm"] = resolver.resolve(
             table, result["cdm"]
-        )
+        ).persist(StorageLevel.MEMORY_AND_DISK)
 
     # Person and event candidates have been materialized.
     source_cache.close()
@@ -252,6 +254,7 @@ def execute(spark, plan, attempt_id, source_cache):
         artifacts.append(name)
 
     save(persons["person"], "person")
+    persons["person"].unpersist()
 
     save(
         persons["person_map"],
@@ -290,6 +293,7 @@ def execute(spark, plan, attempt_id, source_cache):
     for table, result in results.items():
 
         save(result["cdm"], table)
+        result["cdm"].unpersist()
 
         save(
             result["key_map"],

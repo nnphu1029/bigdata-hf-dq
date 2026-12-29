@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { request } from '../client'
 import { useQuery, useInfiniteQuery } from '@tanstack/react-query'
 
@@ -130,6 +131,24 @@ export interface TechnicalLogsResponse {
 
 const BASE = '/api/v1/system'
 
+function useRefreshOnStop(
+  key: string,
+  active: boolean,
+  enabled: boolean,
+  refetch: () => Promise<unknown>,
+) {
+  const previous = useRef<{ key: string; active: boolean } | null>(null)
+
+  useEffect(() => {
+    const before = previous.current
+    previous.current = { key, active }
+
+    if (enabled && before?.key === key && before.active && !active) {
+      void refetch()
+    }
+  }, [key, active, enabled, refetch])
+}
+
 export const monitoringKeys = {
   resources: ['monitoring', 'resources'] as const,
   health: ['monitoring', 'health'] as const,
@@ -190,6 +209,7 @@ export function useSystemActivity(enabled = true) {
     staleTime: 5_000,
     refetchInterval: query =>
       query.state.status === 'error'
+        || query.state.data?.status !== 'available'
         ? 30_000
         : query.state.data?.active_jobs
           ? 5_000 : 30_000,
@@ -202,8 +222,9 @@ export function useSystemTasks(
   dag: string,
   run: string,
   enabled = true,
+  active: boolean | null = false,
 ) {
-  return useQuery({
+  const query = useQuery({
     queryKey: monitoringKeys.tasks(dag, run),
     queryFn: ({ signal }) => {
       const params = new URLSearchParams({
@@ -217,9 +238,30 @@ export function useSystemTasks(
     },
     enabled: enabled && Boolean(dag && run),
     staleTime: 5_000,
-    refetchInterval: false,
+    refetchInterval: q => {
+      const shouldPoll = active ?? Boolean(
+        q.state.data?.tasks.some(task =>
+          ['running', 'queued', 'up_for_retry', 'up_for_reschedule', 'restarting']
+            .includes(task.state ?? ''),
+        ),
+      )
+
+      if (!shouldPoll) return false
+      return q.state.status === 'error' ? 30_000 : 5_000
+    },
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: active !== false,
     retry: false,
   })
+
+  useRefreshOnStop(
+    JSON.stringify([dag, run]),
+    active === true,
+    enabled && Boolean(dag && run),
+    query.refetch,
+  )
+
+  return query
 }
 
 export function useTechnicalLogs(
@@ -228,8 +270,9 @@ export function useTechnicalLogs(
   task: string,
   attempt: number,
   enabled = true,
+  liveState: string | null = null,
 ) {
-  return useInfiniteQuery({
+  const query = useInfiniteQuery({
     queryKey: monitoringKeys.logs(
       dag, run, task, attempt,
     ),
@@ -264,11 +307,31 @@ export function useTechnicalLogs(
     enabled: enabled
       && Boolean(dag && run && task)
       && attempt >= 1,
-    staleTime: 30_000,
+    staleTime: liveState ? 0 : 30_000,
     gcTime: 120_000,
-    refetchInterval: false,
-    refetchOnWindowFocus: false,
-    refetchOnReconnect: false,
+    refetchInterval: q => {
+      if (!liveState) return false
+
+      const interval = liveState === 'running' ? 3000 : 5000
+      const pages = q.state.data?.pages.length ?? 1
+
+      return Math.max(
+        q.state.status === 'error' ? 30_000 : interval,
+        interval * pages,
+      )
+    },
+    refetchIntervalInBackground: false,
+    refetchOnWindowFocus: Boolean(liveState),
+    refetchOnReconnect: Boolean(liveState),
     retry: false,
   })
+
+  useRefreshOnStop(
+    JSON.stringify([dag, run, task, attempt]),
+    Boolean(liveState),
+    enabled && Boolean(dag && run && task) && attempt >= 1,
+    query.refetch,
+  )
+
+  return query
 }

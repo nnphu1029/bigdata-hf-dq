@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { ShieldCheck, ClipboardCheck, History } from 'lucide-react'
 import { PipelineWorkspace } from '@/shared/components/PipelineWorkspace'
 import { LiveTaskProgress } from '@/shared/components/LiveTaskProgress'
 import { useActiveBatch } from '@/shared/hooks/use-active-batch'
+import { useCurrentDQRevision } from '@/api/hooks/use-data-quality'
 import {
   GOLD_DAG,
   assessGold,
@@ -14,6 +14,7 @@ import {
   getGoldRelease,
   getGoldManifest,
   getGoldHistory,
+  getGoldRecovery,
   canApproveGold,
   type GoldSubmission,
 } from '@/api/services/gold'
@@ -26,19 +27,10 @@ const inputClass =
 
 const sectionClass = 'space-y-4 rounded-lg border bg-card p-5'
 
-const panels = [
-  { id: 'assessment', title: 'Đánh giá Gold', icon: ShieldCheck },
-  { id: 'approval', title: 'Xác nhận và công bố', icon: ClipboardCheck },
-  { id: 'execution', title: 'Kết quả và lịch sử', icon: History },
-] as const
-
-type Panel = typeof panels[number]['id']
-
-function Workspace({ source, batchId }: {
+export function GoldWorkspace({ source, batchId }: {
   source: string
   batchId: string
 }) {
-  const [panel, setPanel] = useState<Panel>('assessment')
   const [threshold, setThreshold] = useState('90')
   const [allowPartial, setAllowPartial] = useState(false)
   const [reviewer, setReviewer] = useState('')
@@ -49,6 +41,18 @@ function Workspace({ source, batchId }: {
   const [assessmentId, setAssessmentId] = useState('')
   const [releaseId, setReleaseId] = useState('')
   const [offset, setOffset] = useState(0)
+
+  const currentDQ = useCurrentDQRevision(
+    source, batchId, Boolean(source && batchId),
+  )
+
+  const verifiedDQRunId =
+    currentDQ.isSuccess
+    && !currentDQ.isError
+    && !currentDQ.isFetching
+    && currentDQ.data.status === 'VERIFIED'
+      ? currentDQ.data.dq_run_id
+      : null
 
   const keys = useRef(new Map<string, string>())
 
@@ -63,6 +67,60 @@ function Workspace({ source, batchId }: {
 
     return key
   }
+
+  const recovered = useRef(false)
+  const restoredConfig = useRef(false)
+  const recoveredJob = useRef(false)
+
+  const recovery = useQuery({
+    queryKey: ['gold', 'recovery', source, batchId],
+    queryFn: ({ signal }) =>
+      getGoldRecovery(source, batchId, signal),
+    staleTime: 0,
+    retry: false,
+    refetchOnWindowFocus: false,
+  })
+
+  const recoveryReady = Boolean(
+    recovery.isSuccess
+    && !recovery.isFetching
+    && recovery.data.complete
+    && recovery.data.active.length <= 1,
+  )
+
+  useEffect(() => {
+    if (
+      recovered.current
+      || !recoveryReady
+      || !recovery.data
+    ) return
+
+    recovered.current = true
+
+    const result = recovery.data
+    const active = result.active[0]
+
+    const recoveredAssessmentId =
+      active?.assessment_id
+      ?? result.latest_assessment?.assessment_id
+
+    const recoveredReleaseId =
+      active?.release_id
+      ?? result.latest_release?.release_id
+
+    if (recoveredAssessmentId) {
+      setAssessmentId(recoveredAssessmentId)
+    }
+
+    if (recoveredReleaseId) {
+      setReleaseId(recoveredReleaseId)
+    }
+
+    if (active) {
+      recoveredJob.current = true
+      setJob(active)
+    }
+  }, [recoveryReady, recovery.data])
 
   const status = useQuery({
     queryKey: ['gold', 'run', job?.run_id],
@@ -90,6 +148,23 @@ function Workspace({ source, batchId }: {
     retry: false,
     staleTime: 300000,
   })
+
+  useEffect(() => {
+    if (
+      restoredConfig.current
+      || !assessment.isSuccess
+      || !assessment.data
+    ) return
+
+    restoredConfig.current = true
+
+    const a = assessment.data.assessment
+
+    setThreshold(String(a.threshold))
+    setAllowPartial(a.allow_partial)
+    setConfirmed(false)
+    setAcceptPartial(false)
+  }, [assessment.isSuccess, assessment.data])
 
   const history = useQuery({
     queryKey: ['gold', 'history', source, batchId, offset, job?.run_id, state],
@@ -130,13 +205,29 @@ function Workspace({ source, batchId }: {
   const submit = useMutation({
     mutationFn: async (mode: 'assess' | 'approve' | 'execute') => {
       if (mode === 'assess') {
+        if (!verifiedDQRunId) {
+          throw new Error('Verified DQ revision unavailable')
+        }
+
         return assessGold(
           source, batchId, Number(threshold), allowPartial,
-          requestKey([mode, source, batchId, threshold, allowPartial]),
+          requestKey([
+            mode, source, batchId, threshold,
+            allowPartial, verifiedDQRunId,
+          ]),
         )
       }
 
       if (mode === 'approve' && assessment.data) {
+        if (
+          !verifiedDQRunId
+          || assessment.data.assessment.dq_run_id !== verifiedDQRunId
+          || assessment.data.assessment.threshold !== Number(threshold)
+          || assessment.data.assessment.allow_partial !== allowPartial
+        ) {
+          throw new Error('Gold assessment is stale. Reassessment required.')
+        }
+
         return approveGold(
           assessment.data, reviewer, reason, confirmed, acceptPartial,
           requestKey([
@@ -147,6 +238,13 @@ function Workspace({ source, batchId }: {
       }
 
       if (mode === 'execute' && release.data?.status === 'PLANNED') {
+        if (
+          !verifiedDQRunId
+          || release.data.dq_run_id !== verifiedDQRunId
+        ) {
+          throw new Error('Gold release DQ revision mismatch')
+        }
+
         return executeGold(
           releaseId,
           `v9_gold_execute_${releaseId}`,
@@ -156,6 +254,8 @@ function Workspace({ source, batchId }: {
       throw new Error('Gold action unavailable')
     },
     onSuccess: result => {
+      recoveredJob.current = false
+      restoredConfig.current = true
       setJob(result)
 
       if (result.mode === 'assess') {
@@ -166,7 +266,6 @@ function Workspace({ source, batchId }: {
 
       if (result.mode === 'approve') {
         setReleaseId(result.release_id!)
-        setPanel('execution')
       }
     },
   })
@@ -175,7 +274,8 @@ function Workspace({ source, batchId }: {
 
   useEffect(() => {
     if (
-      job?.mode !== 'approve'
+      recoveredJob.current
+      || job?.mode !== 'approve'
       || state !== 'success'
       || status.isError
       || release.isError
@@ -198,7 +298,15 @@ function Workspace({ source, batchId }: {
 
   const a = assessment.data?.assessment
 
-  const locked = busy || submit.isPending
+  const assessmentCurrent = Boolean(
+    a && verifiedDQRunId
+    && a.dq_run_id === verifiedDQRunId
+    && a.threshold === Number(threshold)
+    && a.allow_partial === allowPartial,
+  )
+
+  const locked = !recoveryReady
+    || busy || submit.isPending
     || submit.isError || status.isError
     || history.isError || history.isFetching
 
@@ -213,9 +321,11 @@ function Workspace({ source, batchId }: {
   )
 
   const canAssess = !locked && validThreshold
+    && Boolean(verifiedDQRunId)
     && history.isSuccess && offset === 0 && !existingRelease
 
   const canApprove = !locked
+    && assessmentCurrent
     && history.isSuccess && offset === 0 && !existingRelease
     && Boolean(assessment.data && canApproveGold(assessment.data))
     && confirmed
@@ -226,6 +336,8 @@ function Workspace({ source, batchId }: {
     && (!a?.partial || acceptPartial)
 
   const canExecute = !locked
+    && Boolean(verifiedDQRunId)
+    && release.data?.dq_run_id === verifiedDQRunId
     && release.data?.status === 'PLANNED'
     && !release.isError
     && !release.isFetching
@@ -233,23 +345,29 @@ function Workspace({ source, batchId }: {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-3 sm:grid-cols-3">
-        {panels.map(item => (
-          <button
-            key={item.id}
-            onClick={() => setPanel(item.id)}
-            className={
-              'flex items-center gap-3 rounded-lg border p-4 text-left text-sm font-medium '
-              + (panel === item.id
-                ? 'border-primary bg-primary/5'
-                : 'bg-card hover:bg-muted')
-            }
-          >
-            <item.icon className="h-5 w-5 shrink-0"/>
-            {item.title}
-          </button>
-        ))}
-      </div>
+      {!recoveryReady && (
+        <section
+          role="status"
+          className="rounded-md border bg-card px-3 py-2 text-xs"
+        >
+          {recovery.isError
+            ? 'Không thể khôi phục trạng thái Gold.'
+            : recovery.data && !recovery.data.complete
+              ? 'Lịch sử Gold chưa đầy đủ. Tạm khóa thao tác.'
+              : (recovery.data?.active.length ?? 0) > 1
+                ? 'Phát hiện nhiều Gold run. Cần đối soát.'
+                : 'Đang khôi phục trạng thái Gold.'}
+
+          {!recovery.isFetching && (
+            <button
+              className="ml-3 text-primary underline"
+              onClick={() => void recovery.refetch()}
+            >
+              Kiểm tra lại
+            </button>
+          )}
+        </section>
+      )}
 
       {job && (
         <section className={sectionClass}>
@@ -303,9 +421,26 @@ function Workspace({ source, batchId }: {
         </section>
       )}
 
-      {panel === 'assessment' && (
+      {(
         <section className={sectionClass}>
           <h2 className="font-semibold">Cấu hình Gold Gate</h2>
+
+          {!verifiedDQRunId && (
+            <p role="status" className="text-xs text-amber-600">
+              {currentDQ.isError
+                ? 'Không thể xác minh DQ revision.'
+                : currentDQ.data?.status === 'TRANSITIONING'
+                  ? 'DQ đang được cập nhật. Vui lòng chờ.'
+                  : 'Đang kiểm tra DQ revision đã xác minh.'}
+            </p>
+          )}
+
+          {a && verifiedDQRunId && !assessmentCurrent && (
+            <p role="alert" className="text-xs text-amber-600">
+              Kết quả đánh giá không còn phù hợp với DQ revision
+              hoặc cấu hình hiện tại. Cần đánh giá lại.
+            </p>
+          )}
 
           <label className="block space-y-2 text-sm">
             <span>Ngưỡng bệnh nhân đủ điều kiện (%)</span>
@@ -383,18 +518,13 @@ function Workspace({ source, batchId }: {
                 DQ run: {a.dq_run_id}
               </p>
 
-              <button
-                className={buttonClass}
-                onClick={() => setPanel('approval')}
-              >
-                Tiếp tục xác nhận và công bố
-              </button>
+
             </>
           )}
         </section>
       )}
 
-      {panel === 'approval' && (
+      {a && (
         <section className={sectionClass}>
           <h2 className="font-semibold">Xác nhận và công bố Gold</h2>
 
@@ -424,7 +554,15 @@ function Workspace({ source, batchId }: {
                 </p>
               ))}
 
-              <fieldset disabled={locked || !a.release_ready || Boolean(existingRelease)}
+              {release.data?.status !== 'PUBLISHED'
+                && !history.data?.releases.some(
+                  item => item.status === 'PUBLISHED',
+                ) && (
+                <>
+              <fieldset disabled={
+                locked || !assessmentCurrent
+                || !a.release_ready || Boolean(existingRelease)
+              }
                 className="space-y-3 disabled:opacity-60">
                 <label className="block space-y-1 text-sm">
                   Người kiểm duyệt
@@ -475,12 +613,14 @@ function Workspace({ source, batchId }: {
               >
                 Xác nhận và công bố Gold
               </button>
+                </>
+              )}
             </>
           )}
         </section>
       )}
 
-      {panel === 'execution' && (
+      {Boolean(releaseId) && (
         <section className={sectionClass}>
           <h2 className="font-semibold">Kết quả công bố</h2>
 
@@ -507,7 +647,10 @@ function Workspace({ source, batchId }: {
           )}
 
           {release.data?.status === 'PLANNED'
-            && job?.mode !== 'approve' && (
+            && (
+              job?.mode !== 'approve'
+              || (recoveredJob.current && state === 'success')
+            ) && (
             <button
               className={buttonClass}
               disabled={!canExecute}
@@ -517,7 +660,8 @@ function Workspace({ source, batchId }: {
             </button>
           )}
 
-          {job?.mode === 'approve' && state === 'success'
+          {!recoveredJob.current
+            && job?.mode === 'approve' && state === 'success'
             && release.data?.status === 'PLANNED' && (
             <p className="text-sm text-muted-foreground">
               Đã phê duyệt. Đang chuyển sang công bố Gold.
@@ -546,7 +690,7 @@ function Workspace({ source, batchId }: {
         </section>
       )}
 
-      {panel === 'execution' && (
+      {(
         <section className={sectionClass}>
           <h2 className="font-semibold">Lịch sử công bố</h2>
 
@@ -569,7 +713,6 @@ function Workspace({ source, batchId }: {
               className="flex w-full flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-left text-sm hover:bg-muted disabled:opacity-50"
               onClick={() => {
                 setReleaseId(item.release_id)
-                setPanel('execution')
               }}
             >
               <code>{item.release_id.slice(0, 12)}</code>
@@ -611,7 +754,7 @@ export default function Page() {
       description="B5 · Quality gate and governed publication."
     >
       {activeBatch && (
-        <Workspace
+        <GoldWorkspace
           key={`${activeBatch.source}:${activeBatch.batchId}`}
           source={activeBatch.source}
           batchId={activeBatch.batchId}

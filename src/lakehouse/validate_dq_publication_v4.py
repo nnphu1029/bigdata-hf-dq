@@ -52,6 +52,71 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def artifact_stats(df, name, valid):
+    expressions = [
+        F.count("*").alias("rows"),
+        F.count(F.when(~valid, 1)).alias("invalid"),
+    ]
+
+    sums = {
+        "rule_summary": ("issue_count",),
+        "iqr_summary": ("outlier_count",),
+        "issue_groups": ("issue_count",),
+        "table_metrics": (
+            "total_records", "affected_records"
+        ),
+    }
+
+    for column in sums.get(name, ()):
+        expressions.append(
+            F.coalesce(
+                F.sum(column), F.lit(0)
+            ).alias(column)
+        )
+
+    if name == "psi_summary":
+        expressions.append(
+            F.count(
+                F.when(F.col("psi") >= 0.10, 1)
+            ).alias("flagged")
+        )
+
+    if name == "if_scores":
+        expressions.append(
+            F.count(
+                F.when(F.col("anomaly_label") == -1, 1)
+            ).alias("flagged")
+        )
+
+    if name in ("issues_detail", "issue_groups"):
+        key = (
+            "issue_id"
+            if name == "issues_detail"
+            else "group_id"
+        )
+
+        expressions.append(
+            F.countDistinct(
+                F.struct(F.col(key))
+            ).alias("unique_ids")
+        )
+
+    if name == "issues_detail":
+        engines = (
+            "SPARK_SQL", "IQR",
+            "PSI", "ISOLATION_FOREST"
+        )
+
+        expressions.extend(
+            F.count(
+                F.when(F.col("engine") == engine, 1)
+            ).alias(engine)
+            for engine in engines
+        )
+
+    return df.agg(*expressions)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -73,6 +138,7 @@ def main():
     try:
         frames = {}
         receipts = {}
+        statistics = {}
         checks = []
 
         def check(name, condition):
@@ -102,12 +168,11 @@ def main():
                     F.lit(contract[column])
                 )
 
-            stats = df.agg(
-                F.count("*").alias("rows"),
-                F.count(
-                    F.when(~valid, 1)
-                ).alias("invalid"),
-            ).first()
+            stats = artifact_stats(
+                df, name, valid
+            ).first().asDict()
+
+            statistics[name] = stats
 
             check(
                 f"{name}: lineage",
@@ -129,12 +194,7 @@ def main():
             return receipts[name]["rows"]
 
         def sum_column(name, column):
-            return frames[name].agg(
-                F.coalesce(
-                    F.sum(column),
-                    F.lit(0),
-                )
-            ).first()[0]
+            return statistics[name][column]
 
         # Verify cross-artifact consistency.
 
@@ -163,9 +223,8 @@ def main():
 
         check(
             "PSI summary consistency",
-            frames["psi_summary"].filter(
-                F.col("psi") >= 0.10
-            ).count() == count("psi_issues"),
+            statistics["psi_summary"]["flagged"]
+            == count("psi_issues"),
         )
 
         check(
@@ -188,9 +247,7 @@ def main():
             "Isolation Forest anomaly count",
             if_summary["anomaly_count"]
             == count("if_issues")
-            == frames["if_scores"].filter(
-                F.col("anomaly_label") == -1
-            ).count(),
+            == statistics["if_scores"]["flagged"],
         )
 
         check(
@@ -211,18 +268,16 @@ def main():
             ) == total,
         )
 
-        issues = frames["issues_detail"]
-
         actual_counts = {
-            row["engine"]: row["count"]
-            for row in issues.groupBy(
-                "engine"
-            ).count().collect()
+            engine: statistics["issues_detail"][engine]
+            for engine in detector_counts
+            if statistics["issues_detail"][engine] > 0
         }
 
         check(
             "Detector count consistency",
-            actual_counts == {
+            sum(actual_counts.values()) == total
+            and actual_counts == {
                 k: v
                 for k, v in detector_counts.items()
                 if v > 0
@@ -231,16 +286,13 @@ def main():
 
         check(
             "Unique issue IDs",
-            issues.select(
-                "issue_id"
-            ).distinct().count() == total,
+            statistics["issues_detail"]["unique_ids"]
+            == total,
         )
 
         check(
             "Unique group IDs",
-            frames["issue_groups"].select(
-                "group_id"
-            ).distinct().count()
+            statistics["issue_groups"]["unique_ids"]
             == count("issue_groups"),
         )
 

@@ -215,7 +215,7 @@ export function buildApprovalRequest(
   }
 
   if (
-    !/^[A-Za-z0-9][A-Za-z0-9_.:@-]{0,127}$/.test(reviewer.trim()) ||
+    !/^[\p{L}\p{N}][\p{L}\p{N}\p{M} ._:@-]{0,127}$/u.test(reviewer.trim()) || /[^\p{L}\p{N}\p{M} ._:@-]/u.test(reviewer) ||
     ![
       'MAPPING_CONFIRMED',
       'MAPPING_CORRECTED',

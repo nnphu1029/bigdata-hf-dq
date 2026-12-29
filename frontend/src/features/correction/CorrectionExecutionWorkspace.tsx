@@ -29,10 +29,12 @@ export function CorrectionExecutionWorkspace({
   publication,
   allowPartial,
   onLockChange,
+  onSuccessorSubmitted,
 }: {
   publication: CorrectionPublication
   allowPartial: boolean | null
   onLockChange: (locked: boolean) => void
+  onSuccessorSubmitted: (runId: string) => void
 }) {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
@@ -46,6 +48,7 @@ export function CorrectionExecutionWorkspace({
   const [reviewer, setReviewer] = useState('')
   const [reason, setReason] = useState('')
   const [actionConfirmed, setActionConfirmed] = useState(false)
+  const [rollbackOpen, setRollbackOpen] = useState(false)
 
   const lifecycle = useQuery({
     queryKey: ['correction', 'lifecycle', runId],
@@ -136,6 +139,11 @@ export function CorrectionExecutionWorkspace({
       )
     },
     retry: false,
+    onSuccess: (_result, mode) => {
+      if (mode === 'successor') {
+        onSuccessorSubmitted(runId)
+      }
+    },
     onSettled: async () => {
       await lifecycle.refetch()
 
@@ -186,6 +194,27 @@ export function CorrectionExecutionWorkspace({
     execution?.status,
     rollback?.status,
     runId,
+    publication.source,
+    publication.batch_id,
+    queryClient,
+  ])
+
+  useEffect(() => {
+    if (!identityMatches) return
+
+    void queryClient.invalidateQueries({
+      queryKey: [
+        'dq', 'current',
+        publication.source,
+        publication.batch_id,
+      ],
+    })
+  }, [
+    data?.correction_run.status,
+    execution?.status,
+    recheck?.manifest_sha256,
+    rollback?.status,
+    identityMatches,
     publication.source,
     publication.batch_id,
     queryClient,
@@ -276,6 +305,14 @@ export function CorrectionExecutionWorkspace({
     lifecycleAction.isError,
   ])
 
+  useEffect(() => {
+    if (data?.attempts.some(
+      row => row.mode === 'successor' && row.state === 'failed',
+    )) {
+      onSuccessorSubmitted('')
+    }
+  }, [data?.attempts, onSuccessorSubmitted])
+
   const metricKeys = [
     ['DQ score', 'dq_score_pct'],
     ['Total findings', 'total_issues'],
@@ -295,7 +332,7 @@ export function CorrectionExecutionWorkspace({
   }
 
   return (
-    <section className="space-y-5 rounded-lg border bg-card p-5">
+    <section className="space-y-4 p-5">
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -328,44 +365,18 @@ export function CorrectionExecutionWorkspace({
       )}
 
       {data && (
-        <div className="grid gap-3 sm:grid-cols-3">
-          <div className="rounded-md border p-4">
-            <p className="text-xs text-muted-foreground">
-              {t('Review status')}
-            </p>
-            <p className="mt-1 font-medium">
-              {t(data.correction_run.status)}
-            </p>
-          </div>
-
-          <div className="rounded-md border p-4">
-            <p className="text-xs text-muted-foreground">
-              {t('Approved proposals')}
-            </p>
-            <p className="mt-1 text-xl font-semibold">
-              {formatNumber(data.approved_count)}
-            </p>
-          </div>
-
-          <div className="rounded-md border p-4">
-            <p className="text-xs text-muted-foreground">
-              {t('Execution status')}
-            </p>
-            <p className="mt-1 font-medium">
-              {t(execution?.status ?? latest?.state ?? 'Not started')}
-            </p>
-          </div>
+        <div className="flex flex-wrap items-center gap-3 text-sm">
+          <span className="text-muted-foreground">
+            {t('Status')}:
+          </span>
+          <span className="font-medium">
+            {t(execution?.status ?? latest?.state ?? data.correction_run.status)}
+          </span>
         </div>
       )}
 
-      {data && !data.execution && !data.attempts.length && (
+      {data && canStartExecution(data) && (
         <div className="space-y-3">
-          {data.approved_count === 0 && (
-            <p className="text-sm text-amber-600">
-              {t('Approve one proposal before execution.')}
-            </p>
-          )}
-
           {allowPartial === null && (
             <p className="text-sm text-amber-600">
               {t('Publication policy unavailable')}
@@ -451,6 +462,13 @@ export function CorrectionExecutionWorkspace({
           <p>
             {t('Execution ID')}:
             <code className="ml-2 break-all">{execution.execution_id}</code>
+          </p>
+
+          <p>
+            Proposal ID:
+            <code className="ml-2 break-all">
+              {execution.proposal_id}
+            </code>
           </p>
 
           <p>
@@ -613,7 +631,38 @@ export function CorrectionExecutionWorkspace({
             {t('Correction lifecycle')}
           </h3>
 
-          {canRollback && (
+          {(canRollback || canSuccessor) && (
+            <div className="flex flex-wrap items-center justify-end gap-3">
+              {canRollback && (
+                <button
+                  type="button"
+                  className={secondaryButton}
+                  aria-expanded={rollbackOpen}
+                  onClick={() => {
+                    setRollbackOpen(value => !value)
+                    setActionConfirmed(false)
+                  }}
+                >
+                  {t('Rollback')}
+                </button>
+              )}
+
+              {canSuccessor && (
+                <button
+                  type="button"
+                  className={primaryButton}
+                  onClick={() => {
+                    setAction('successor')
+                    lifecycleAction.mutate('successor')
+                  }}
+                >
+                  {t('Continue Review')}
+                </button>
+              )}
+            </div>
+          )}
+
+          {canRollback && rollbackOpen && (
             <div className="space-y-3 rounded-md border p-4">
               <p className="font-medium">{t('Rollback')}</p>
               <p className="text-sm text-muted-foreground">
@@ -658,23 +707,6 @@ export function CorrectionExecutionWorkspace({
                 }}
               >
                 {t('Rollback')}
-              </button>
-            </div>
-          )}
-
-          {canSuccessor && (
-            <div className="space-y-2 rounded-md border p-4">
-              <p className="text-sm text-muted-foreground">
-                {t('Generate proposals from the verified revision.')}
-              </p>
-              <button
-                className={primaryButton}
-                onClick={() => {
-                  setAction('successor')
-                  lifecycleAction.mutate('successor')
-                }}
-              >
-                {t('Next correction')}
               </button>
             </div>
           )}

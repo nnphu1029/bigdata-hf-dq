@@ -145,13 +145,16 @@ try:
             df.withColumn(
                 "_concept",
                 F.explode(
-                    F.array(*[
-                        F.struct(
-                            F.lit(c).alias("field_name"),
-                            F.col(c).alias("concept_id")
-                        )
-                        for c in concept_cols
-                    ])
+                    F.filter(
+                        F.array(*[
+                            F.struct(
+                                F.lit(c).alias("field_name"),
+                                F.col(c).alias("concept_id")
+                            )
+                            for c in concept_cols
+                        ]),
+                        lambda entry: entry["concept_id"] < 0,
+                    )
                 )
             )
             .withColumn(

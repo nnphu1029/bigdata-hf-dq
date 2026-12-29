@@ -26,6 +26,35 @@ LINEAGE = [
 ]
 
 
+DIMENSIONS = (
+    "engine", "severity", "category",
+    "scope", "table_name"
+)
+
+
+def dimension_counts(issues):
+    tagged = issues.select(
+        F.explode(
+            F.array(*[
+                F.struct(
+                    F.lit(c).alias("dimension"),
+                    F.col(c).alias("value")
+                )
+                for c in DIMENSIONS
+            ])
+        ).alias("item")
+    ).select("item.*")
+
+    result = {c: {} for c in DIMENSIONS}
+
+    for row in tagged.groupBy(
+        "dimension", "value"
+    ).count().collect():
+        result[row["dimension"]][row["value"]] = row["count"]
+
+    return result
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -278,21 +307,7 @@ def main():
         ).first()
 
         # Bounded aggregates only.
-        dimensions = {}
-
-        for column in [
-            "engine",
-            "severity",
-            "category",
-            "scope",
-            "table_name",
-        ]:
-            dimensions[column] = {
-                row[column]: row["count"]
-                for row in issues.groupBy(column)
-                .count()
-                .collect()
-            }
+        dimensions = dimension_counts(issues)
 
         for dimension, counts in dimensions.items():
             if sum(counts.values()) != stats["total_issues"]:

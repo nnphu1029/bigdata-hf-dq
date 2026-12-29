@@ -31,7 +31,7 @@ from lakehouse.manual_edit_policy_v4 import (
     build_manual_proposal,
 )
 
-from lakehouse.silver_publication_v4 import read_json
+from lakehouse.silver_publication_v4 import read_json, write_once
 from lakehouse.correction_storage_v4 import read_json_rows
 from lakehouse.validation_contract_v4 import digest
 
@@ -66,9 +66,12 @@ def init_manual_review(engine):
         """)
 
 
-def read_manual_proposal(s3, key, snapshot):
+def read_manual_proposal(
+    s3, key, snapshot, *, manifest=None,
+):
 
-    manifest = read_json(s3, key)
+    if manifest is None:
+        manifest = read_json(s3, key)
 
     require(
         manifest["status"] == "PENDING_REVIEW"
@@ -408,3 +411,133 @@ def record_manual_decision(
             reviewer,
             reason,
         )
+
+
+def publish_manual_from_context(
+    s3,
+    snapshot,
+    selection_key,
+    context_key,
+    context_manifest_sha256,
+    manual_id,
+    value,
+    reviewer,
+    reason,
+    source_ref,
+    *,
+    confirm_existing_unit=False,
+):
+    """Publish a proposal using an existing verified context.
+
+    Does not launch Spark or modify CDM data.
+    """
+
+    require(
+        bool(re.fullmatch(r"[a-f0-9]{32}", manual_id)),
+        "Invalid manual proposal ID",
+    )
+
+    root = snapshot["manifest_key"].rsplit("/", 1)[0]
+
+    require(
+        root.startswith("correction_proposals_v4/"),
+        "Invalid correction snapshot",
+    )
+
+    selection_root = (
+        "manual_candidates_v4/" + root.split("/", 1)[1]
+    )
+
+    require(
+        bool(re.fullmatch(
+            re.escape(selection_root)
+            + r"/selection_id=[a-f0-9]{32}/manifest\.json",
+            selection_key,
+        )),
+        "Invalid selection path",
+    )
+
+    prefix = selection_key.rsplit("/", 1)[0]
+
+    require(
+        bool(re.fullmatch(
+            re.escape(prefix)
+            + r"/contexts/context_id=[a-f0-9]{32}/manifest\.json",
+            context_key,
+        )),
+        "Invalid context path",
+    )
+
+    selection = read_json(s3, selection_key)
+
+    context_manifest = read_json(
+        s3,
+        context_key,
+        context_manifest_sha256,
+    )
+
+    context_prefix = context_key.rsplit("/", 1)[0]
+
+    s3.head_object(
+        Bucket="silver",
+        Key=context_prefix + "/data/_SUCCESS",
+    )
+
+    rows = read_json_rows(
+        s3, context_prefix + "/data/"
+    )
+
+    require(
+        len(rows) == 1,
+        "Invalid context coverage",
+    )
+
+    payload = rows[0]["context_json"]
+
+    require(
+        hashlib.sha256(payload.encode("utf-8")).hexdigest()
+        == context_manifest["context_sha256"]
+        == rows[0]["context_sha256"],
+        "Context checksum mismatch",
+    )
+
+    context = json.loads(payload)
+
+    proposal = build_manual_proposal(
+        context,
+        value,
+        reviewer,
+        reason,
+        source_ref,
+        confirm_existing_unit=confirm_existing_unit,
+    )
+
+    proposal["manual_proposal_id"] = manual_id
+
+    key = (
+        "manual_proposals_v4/"
+        + prefix.split("/", 1)[1]
+        + "/manual_proposal_id="
+        + manual_id
+        + "/manifest.json"
+    )
+
+    manifest = {
+        "schema_version": 1,
+        "status": "PENDING_REVIEW",
+        "identity": selection["identity"],
+        "context_manifest_key": context_key,
+        "context_manifest_sha256": digest(context_manifest),
+        "selection_manifest_key": selection_key,
+        "proposal": proposal,
+        "cdm_mutations": 0,
+    }
+
+    # Reuse the existing review policy before publication.
+    _, metadata, _ = read_manual_proposal(
+        s3, key, snapshot, manifest=manifest,
+    )
+
+    write_once(s3, key, manifest)
+
+    return metadata

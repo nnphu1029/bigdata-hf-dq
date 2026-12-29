@@ -53,12 +53,37 @@ def normalize_lineage(spark, contract, table):
     )
 
 
-def resolve_lineage(spark, contract):
+def frame_stats(df, invalid=None, key=None):
+    expressions = [F.count("*").alias("rows")]
+
+    if invalid is not None:
+        expressions.append(
+            F.count(F.when(invalid, 1)).alias("invalid")
+        )
+
+    if key is not None:
+        expressions.append(
+            F.countDistinct(
+                F.struct(F.col(key))
+            ).alias("unique")
+        )
+
+    return df.agg(*expressions).first().asDict()
+
+
+def resolve_lineage(spark, contract, issue_ids=None):
 
     issues = open_delta(
         spark,
         contract["dq_artifacts"]["issues_detail"],
     ).filter(F.col("scope") == "RECORD")
+
+    if issue_ids is not None:
+        issues = issues.join(
+            issue_ids.select("issue_id"),
+            "issue_id",
+            "left_semi"
+        )
 
     lineage = reduce(
         lambda a, b: a.unionByName(b),

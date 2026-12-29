@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
-import { RefreshCw, Wrench, ShieldCheck, Play, History } from 'lucide-react'
+import { RefreshCw, Wrench } from 'lucide-react'
 
 import { PipelineWorkspace } from '@/shared/components/PipelineWorkspace'
 import { LiveTaskProgress } from '@/shared/components/LiveTaskProgress'
@@ -39,11 +39,12 @@ const secondaryButton =
 
 
 
-type CorrectionPanel = 'input' | 'review' | 'execution' | 'history'
 
-function Workspace({ source, batchId }: {
+
+export function CorrectionWorkspace({ source, batchId, initialDQ }: {
   source: string
   batchId: string
+  initialDQ?: string
 }) {
   const { t } = useTranslation()
   const [params] = useSearchParams()
@@ -54,17 +55,12 @@ function Workspace({ source, batchId }: {
   const submit = useSubmitCorrection()
 
   const [selectedDQ, setSelectedDQ] = useState(
-    params.get('dq') ?? '',
+    initialDQ ?? params.get('dq') ?? '',
   )
   const [selectedCorrection, setSelectedCorrection] = useState('')
   const [submittedRun, setSubmittedRun] = useState('')
   const [lifecycleLocked, setLifecycleLocked] = useState(true)
-
-  const [selectedPanel, setSelectedPanel] = useState<{
-    runId: string
-    panel: CorrectionPanel
-  } | null>(null)
-
+  const [successorFrom, setSuccessorFrom] = useState('')
 
   const requestKey = useRef<{
     fingerprint: string
@@ -119,28 +115,27 @@ function Workspace({ source, batchId }: {
       ?? null
     : null
 
-  const panelRunId = selectedRegistered?.correction_run_id ?? ''
+  const successorPending = Boolean(
+    successorFrom
+    && (
+      !activeRegistered[0]
+      || activeRegistered[0].correction_run_id === successorFrom
+    )
+  )
 
-  const defaultPanel: CorrectionPanel = !selectedRegistered
-    ? 'input'
-    : selectedRegistered.status === 'OPEN'
-      ? 'review'
-      : 'execution'
+  useEffect(() => {
+    if (!successorPending) return
 
-  const panel = selectedPanel?.runId === panelRunId
-    ? selectedPanel.panel
-    : defaultPanel
+    const timer = window.setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        void queryClient.invalidateQueries({
+          queryKey: ['correction', 'history', source, batchId],
+        })
+      }
+    }, 5000)
 
-  const panels = [
-    { id: 'input', icon: Wrench, title: 'Correction proposals',
-      description: 'Select a verified DQ publication.' },
-    { id: 'review', icon: ShieldCheck, title: 'Human review',
-      description: 'Review evidence and approve proposals.' },
-    { id: 'execution', icon: Play, title: 'Execution and results',
-      description: 'Apply, recheck, rollback or continue.' },
-    { id: 'history', icon: History, title: 'Correction history',
-      description: 'View previous correction sessions.' },
-  ] as const
+    return () => window.clearInterval(timer)
+  }, [successorPending, queryClient, source, batchId])
 
   const airflowRunId = activeExecutions[0]?.run_id
     || submittedRun
@@ -165,7 +160,8 @@ function Workspace({ source, batchId }: {
   const busy = Boolean(
     activeExecutions.length
     || (airflowRunId && !terminal)
-    || submit.isPending,
+    || submit.isPending
+    || successorPending,
   )
 
   const publication = useCorrectionPublication(selectedRegistered)
@@ -227,41 +223,20 @@ function Workspace({ source, batchId }: {
   })
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-2">
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        {panels.map(item => (
-          <button
-            key={item.id}
-            type="button"
-            aria-pressed={panel === item.id}
-            disabled={
-              !selectedRegistered
-              && (item.id === 'review' || item.id === 'execution')
-            }
-            onClick={() => setSelectedPanel({
-              runId: panelRunId,
-              panel: item.id,
-            })}
-            className={
-              'rounded-lg border bg-card p-5 text-left transition-colors ' +
-              'disabled:opacity-40 disabled:cursor-not-allowed ' +
-              (panel === item.id
-                ? 'border-primary ring-1 ring-primary'
-                : 'hover:border-primary/60')
-            }
-          >
-            <item.icon className="mb-3 size-6 text-primary"/>
-            <p className="font-semibold">{t(item.title)}</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              {t(item.description)}
-            </p>
-          </button>
-        ))}
-      </div>
-
-      <div hidden={panel !== 'input'} className="space-y-4">
-        <section className="rounded-lg border bg-card p-5">
+      <div className="space-y-2">
+        <section
+          hidden={
+            activeRegistered.length > 0
+            && !busy
+            && !conflict
+            && !submit.isError
+            && !input.isError
+            && !dqManifest.isError
+          }
+          className="rounded-md border bg-card p-3"
+        >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <h2 className="font-semibold">
@@ -395,7 +370,23 @@ function Workspace({ source, batchId }: {
           </div>
         </section>
 
-        <section className="rounded-lg border bg-card p-5">
+        <details
+          key={busy || conflict || history.isError || state === 'failed'
+            ? 'correction-expanded' : 'correction-compact'}
+          open={
+            busy || conflict || history.isError
+            || state === 'failed' || !selectedRegistered
+          }
+          className="rounded-md border bg-card px-3 py-1 text-xs"
+        >
+          <summary className="cursor-pointer py-0.5 font-medium">
+            {t('Correction execution')}
+            {selectedRegistered && (
+              <span className="ml-2 text-muted-foreground">
+                · {selectedRegistered.status}
+              </span>
+            )}
+          </summary>
           <div className="flex items-center justify-between gap-3">
             <h2 className="font-semibold">
               {t('Correction execution')}
@@ -463,11 +454,23 @@ function Workspace({ source, batchId }: {
               {t('No correction session found.')}
             </p>
           )}
+        </details>
+
+
+
+      </div>
+
+      {successorPending && (
+        <section
+          role="status"
+          className="rounded-lg border bg-card p-3 text-sm"
+        >
+          <RefreshCw className="mr-2 inline size-4 animate-spin"/>
+          {t('Preparing next correction review')}
         </section>
+      )}
 
-
-
-      </div>      {selectedRegistered && !publication.isSuccess && (
+      {selectedRegistered && !publication.isSuccess && (
         <section className="rounded-lg border bg-card p-5">
           <p className="text-sm">
             {t(publication.isError
@@ -487,33 +490,34 @@ function Workspace({ source, batchId }: {
       )}
 
       {publication.isSuccess && (
-        <div hidden={panel !== 'review'} className="space-y-4">
+        <div className="space-y-4">
           <CorrectionReviewWorkspace
             key={`review:${publication.data.correction_run_id}`}
             publication={publication.data}
             enabled={
               !busy && !conflict && !history.isError
               && !lifecycleLocked
+              && !successorPending
               && activeRegistered[0]?.correction_run_id
                 === publication.data.correction_run_id
+            }
+            executionPanel={
+              <CorrectionExecutionWorkspace
+                key={`execution:${publication.data.correction_run_id}`}
+                publication={publication.data}
+                allowPartial={publication.data.allow_partial}
+                onLockChange={setLifecycleLocked}
+                onSuccessorSubmitted={setSuccessorFrom}
+              />
             }
           />
         </div>
       )}
 
-
-      {publication.isSuccess && (
-        <div hidden={panel !== 'execution'} className="space-y-4">
-          <CorrectionExecutionWorkspace
-            key={`execution:${publication.data.correction_run_id}`}
-            publication={publication.data}
-            allowPartial={publication.data.allow_partial}
-            onLockChange={setLifecycleLocked}
-          />
-        </div>
-      )}
-
-      <div hidden={panel !== 'history'} className="space-y-4">
+      <details className="rounded-lg border bg-card p-3">
+        <summary className="cursor-pointer font-semibold">
+          {t('Correction history')}
+        </summary>
         <section className="rounded-lg border bg-card p-5">
           <h2 className="font-semibold">
             {t('Correction history')}
@@ -537,7 +541,7 @@ function Workspace({ source, batchId }: {
             ))}
           </div>
         </section>
-      </div>
+      </details>
     </div>
   )
 }
@@ -551,7 +555,7 @@ export default function Page() {
       description="B4 · Correction proposals, review and execution."
     >
       {activeBatch && (
-        <Workspace
+        <CorrectionWorkspace
           key={`${activeBatch.source}:${activeBatch.batchId}`}
           source={activeBatch.source}
           batchId={activeBatch.batchId}

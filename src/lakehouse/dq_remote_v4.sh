@@ -18,7 +18,8 @@ PARTIAL="$6"
 [[ "$DQ_RUN" =~ ^[a-f0-9]{32}$ ]]
 [[ "$PARTIAL" =~ ^(yes|no)$ ]]
 
-cd "$HOME/bigdata-hf-dq"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+cd "$ROOT"
 
 source "$HOME/.venvs/medharmoniq-ml/bin/activate"
 source "$HOME/.config/medharmoniq/s3.env"

@@ -23,6 +23,7 @@ interface Props {
   description: string
   children: ReactNode
   requiresBatch?: boolean
+  showStages?: boolean
   actions?: ReactNode
 }
 
@@ -31,6 +32,7 @@ export function PipelineWorkspace({
   description,
   children,
   requiresBatch = true,
+  showStages = false,
   actions,
 }: Props) {
   const { t } = useTranslation()
@@ -50,7 +52,7 @@ export function PipelineWorkspace({
         actions={actions}
       />
 
-      <nav
+      {showStages && <nav
         aria-label={t('Data pipeline stages')}
         className="grid gap-2 rounded-lg border bg-card p-3 sm:grid-cols-5"
       >
@@ -76,7 +78,7 @@ export function PipelineWorkspace({
             </Link>
           )
         })}
-      </nav>
+      </nav>}
 
       {requiresBatch && !activeBatch ? (
         <div className="rounded-lg border bg-card p-10 text-center">

@@ -21,7 +21,7 @@ import { HostCard, SparkCard } from './components/ResourceCards'
 const serviceNames: Record<string, string> = {
   fastapi: 'FastAPI',
   postgresql: 'PostgreSQL',
-  minio: 'MinIO',
+  minio: 'Silo (S3)',
   airflow: 'Airflow',
   spark_master: 'Spark Master',
   spark_worker_1: 'Spark Worker 1',
@@ -195,7 +195,9 @@ export default function Page() {
                       <span className={`inline-flex items-center gap-2 ${
                         service.status === 'healthy'
                           ? 'text-success'
-                          : 'text-destructive'
+                          : service.status === 'degraded'
+                            ? 'text-warning'
+                            : 'text-destructive'
                       }`}>
                         <span className="size-2 rounded-full bg-current" />
                         {t(service.status)}

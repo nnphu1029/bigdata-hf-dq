@@ -174,3 +174,56 @@ export async function getDQManifest(
 
   return result
 }
+
+
+const currentRevisionSchema = z.discriminatedUnion('status', [
+  z.object({ status: z.literal('NO_REVIEW') }),
+  z.object({ status: z.literal('TRANSITIONING') }),
+  z.object({
+    status: z.literal('VERIFIED'),
+    dq_run_id: hex,
+    manifest_sha256: z.string().regex(/^[a-f0-9]{64}$/),
+  }),
+])
+
+export async function getCurrentDQRevision(
+  source: string, batchId: string, signal?: AbortSignal,
+) {
+  return currentRevisionSchema.parse(
+    await api.get<unknown>(
+      `${prefix}/current/${path(source, batchId)}`,
+      signal,
+    ),
+  )
+}
+
+export async function getDQRevisionManifest(
+  id: DQIdentity,
+  dqRunId: string,
+  expectedSha: string,
+  signal?: AbortSignal,
+) {
+  const result = z.object({
+    manifest: manifestSchema,
+    manifest_sha256: z.string(),
+  }).parse(await api.get<unknown>(
+    `${prefix}/revision/${identityPath(id)}/${path(dqRunId)}?allow_partial=${id.allow_partial}`,
+    signal,
+  ))
+
+  const m = result.manifest
+
+  if (
+    !sameSnapshot(id, {
+      ...m,
+      allow_partial: id.allow_partial,
+    })
+    || m.dq_run_id !== dqRunId
+    || result.manifest_sha256 !== expectedSha
+    || (m.partial && !id.allow_partial)
+  ) {
+    throw new Error('DQ revision verification failed')
+  }
+
+  return result
+}

@@ -107,9 +107,15 @@ def lookup_bronze(spark, resolved, plan):
             "source_values_json",
         )
 
+        dataset_requested = requested.filter(
+            F.col("dataset_id") == F.lit(
+                dataset["dataset_id"]
+            )
+        )
+
         candidates.append(
             projected.join(
-                requested,
+                dataset_requested,
                 KEYS,
                 "left_semi",
             )

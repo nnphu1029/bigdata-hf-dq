@@ -276,26 +276,34 @@ try:
             period_end
         )
 
-        for concept_id in concept_ids:
+        concept_columns = {
+            str(concept_id) for concept_id in concept_ids
+        }
 
+        expressions = []
+
+        for concept_id in concept_ids:
             source_col = str(concept_id)
             feature_col = f"condition_{concept_id}"
 
-            features = (
-                features
-                .withColumn(
-                    feature_col,
-                    F.when(
-                        F.col(source_col).isNotNull()
-                        &
-                        (F.col(source_col) <= cutoff),
-                        F.lit(1)
-                    ).otherwise(F.lit(0))
-                )
-                .drop(source_col)
+            expressions.append(
+                F.when(
+                    F.col(source_col).isNotNull()
+                    & (F.col(source_col) <= cutoff),
+                    F.lit(1),
+                ).otherwise(F.lit(0)).alias(feature_col)
             )
 
             condition_features.append(feature_col)
+
+        features = features.select(
+            *[
+                F.col(c)
+                for c in features.columns
+                if c not in concept_columns
+            ],
+            *expressions,
+        )
 
 
     # 5. Aggregate drug exposure count

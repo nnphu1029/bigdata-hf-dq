@@ -22,13 +22,19 @@ DAG_ID = "medharmoniq_ingestion_pipeline"
 BRONZE_DAG_ID = "medharmoniq_bronze_pipeline"
 MAPPING_DAG_ID = "medharmoniq_mapping_pipeline"
 
+# All new executions share the unified ingestion DAG.
 PIPELINE_BY_PHASE = {
-    "bronze": BRONZE_DAG_ID,
-    "mapping": MAPPING_DAG_ID,
+    "bronze": DAG_ID,
+    "mapping": DAG_ID,
     "all": DAG_ID,
 }
 
-SUPPORTED_DAGS = frozenset(PIPELINE_BY_PHASE.values())
+# Preserve historical pipeline status compatibility.
+SUPPORTED_DAGS = frozenset({
+    DAG_ID,
+    BRONZE_DAG_ID,
+    MAPPING_DAG_ID,
+})
 
 
 

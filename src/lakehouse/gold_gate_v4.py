@@ -46,13 +46,15 @@ def reviewable():
     )
 
 
-def build_eligibility(
-    persons,
-    issues,
-    decisions,
-    dq_run_id,
-    dq_manifest_sha256,
+def build_remaining_issues(
+    issues, decisions, dq_run_id, dq_manifest_sha256,
+    *, decisions_empty=False,
 ):
+    blockers = issues.filter(
+        ~F.col("severity").eqNullSafe(F.lit("INFO"))
+    )
+    if decisions_empty:
+        return blockers
 
     window = Window.partitionBy(
         "issue_id"
@@ -93,12 +95,10 @@ def build_eligibility(
         v, match, "left_semi"
     ).select("issue_id")
 
-    remaining = (
-        issues
-        .filter(~F.col("severity").eqNullSafe(F.lit("INFO")))
-        .join(cleared, "issue_id", "left_anti")
-    )
+    return blockers.join(cleared, "issue_id", "left_anti")
 
+
+def eligibility_from_remaining(persons, remaining):
     population_errors = remaining.filter(
         F.col("person_id").isNull()
         & F.col("severity").isin("ERROR", "CRITICAL")
@@ -116,7 +116,22 @@ def build_eligibility(
         .join(affected, "person_id", "left_anti")
     )
 
-    return eligible, remaining, population_errors
+    return eligible, population_errors
+
+
+def build_eligibility(persons, issues, decisions, dq_run_id,
+                      dq_manifest_sha256):
+    remaining = build_remaining_issues(
+        issues, decisions, dq_run_id, dq_manifest_sha256
+    )
+    eligible, errors = eligibility_from_remaining(persons, remaining)
+    return eligible, remaining, errors
+
+
+def eligibility_counts(eligible, population_errors):
+    return eligible.agg(F.count("*").alias("eligible")).crossJoin(
+        population_errors.agg(F.count("*").alias("errors"))
+    ).first()
 
 
 def assess_counts(total, eligible, threshold, population_errors):

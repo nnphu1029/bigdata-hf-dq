@@ -638,5 +638,13 @@
   "Color theme": "Color theme",
   "Light theme": "Light",
   "Dark theme": "Dark",
-  "System theme": "System"
+  "System theme": "System",
+  "Rollback": "Rollback",
+  "Continue Review": "Continue Review",
+  "View logs": "View logs",
+  "Latest attempt": "Latest attempt",
+  "Initial DQ publication": "Initial DQ publication",
+  "Data quality, correction and governed publication.": "Data quality, correction and governed publication.",
+  "Approve & Execute": "Approve & Execute",
+  "Correction execution submitted.": "Correction execution submitted."
 }

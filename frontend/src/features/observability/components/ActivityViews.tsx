@@ -1,3 +1,5 @@
+import { useEffect, useRef } from 'react'
+import { ViewLogsButton } from '../../../shared/components/ViewLogsButton'
 import { useWorkspaceStore } from '../../../stores/workspace'
 import { useQueryClient } from '@tanstack/react-query'
 import { monitoringKeys } from '../../../api/services/monitoring'
@@ -156,7 +158,11 @@ export function JobsView() {
                   className="border-b last:border-0"
                 >
                   <td className="p-2 font-medium" title={job.run_id}>
-                    {job.pipeline}
+                    <ViewLogsButton
+                      dagId={job.dag_id}
+                      runId={job.run_id}
+                      label={job.pipeline}
+                    />
                   </td>
                   <td className="p-2">
                     <StateLabel state={job.state} />
@@ -181,6 +187,32 @@ function jobKey(job: PipelineJob) {
   return JSON.stringify([job.dag_id, job.run_id])
 }
 
+function resolveSelectedJob(value: string): PipelineJob | undefined {
+  try {
+    const parts: unknown = JSON.parse(value)
+
+    if (
+      !Array.isArray(parts) || parts.length !== 2
+      || typeof parts[0] !== 'string'
+      || typeof parts[1] !== 'string'
+      || !parts[0] || !parts[1]
+    ) return undefined
+
+    return {
+      dag_id: parts[0],
+      run_id: parts[1],
+      pipeline: parts[0],
+      state: 'unknown',
+      queued_at: null,
+      start_date: null,
+      end_date: null,
+      duration_seconds: null,
+    }
+  } catch {
+    return undefined
+  }
+}
+
 const selectClass =
   'min-w-0 rounded-md border bg-background px-2 py-1.5 text-xs'
 
@@ -192,26 +224,47 @@ export function LogsView() {
 
   const selectedJob = useWorkspaceStore(s => s.selectedJob)
   const selectedTask = useWorkspaceStore(s => s.selectedTask)
-  const attempt = useWorkspaceStore(s => s.attempt)
+  const requestedAttempt = useWorkspaceStore(s => s.attempt)
 
   const setSelectedJob = useWorkspaceStore(s => s.setSelectedJob)
   const setSelectedTask = useWorkspaceStore(s => s.setSelectedTask)
   const setAttempt = useWorkspaceStore(s => s.setAttempt)
 
   const jobs = activity.data?.jobs ?? []
-  const job = jobs.find(item => jobKey(item) === selectedJob)
+  const listedJob = jobs.find(item => jobKey(item) === selectedJob)
+  const job = listedJob ?? resolveSelectedJob(selectedJob)
+  const jobOptions = job && !listedJob ? [job, ...jobs] : jobs
+
+  const jobActive = job?.state === 'running' || job?.state === 'queued'
 
   const tasks = useSystemTasks(
     job?.dag_id ?? '',
     job?.run_id ?? '',
     Boolean(job),
+    job?.state === 'unknown' ? null : jobActive,
   )
 
-  const task = tasks.data?.tasks.find(
-    item => item.task_id === selectedTask,
-  )
+  const availableTasks = tasks.data?.tasks ?? []
+  const defaultTask =
+    availableTasks.find(item => item.state === 'running')
+    ?? availableTasks.find(item => (item.try_number ?? 0) > 0)
+    ?? availableTasks[0]
+
+  const task = selectedTask
+    ? availableTasks.find(item => item.task_id === selectedTask)
+    : defaultTask
 
   const attempts = Math.max(0, task?.try_number ?? 0)
+  const attempt = requestedAttempt > 0 && requestedAttempt <= attempts
+    ? requestedAttempt
+    : attempts
+
+  const liveState =
+    (jobActive || job?.state === 'unknown') && attempt === attempts
+      && ['running', 'queued', 'up_for_retry', 'up_for_reschedule', 'restarting']
+        .includes(task?.state ?? '')
+      ? task?.state ?? null
+      : null
 
   const logs = useTechnicalLogs(
     job?.dag_id ?? '',
@@ -219,11 +272,33 @@ export function LogsView() {
     task?.task_id ?? '',
     attempt,
     Boolean(job && task && attempt <= attempts),
+    liveState,
   )
 
   const events = logs.data?.pages.flatMap(
     page => page.events,
   ) ?? []
+
+  const logEnd = useRef<HTMLDivElement>(null)
+  const { hasNextPage, isFetching, isError, fetchNextPage } = logs
+
+  useEffect(() => {
+    const target = logEnd.current
+
+    if (!target || !hasNextPage || isFetching || isError) return
+
+    const observer = new IntersectionObserver(entries => {
+      if (
+        entries.some(entry => entry.isIntersecting)
+        && document.visibilityState === 'visible'
+      ) {
+        void fetchNextPage({ cancelRefetch: false })
+      }
+    })
+
+    observer.observe(target)
+    return () => observer.disconnect()
+  }, [hasNextPage, isFetching, isError, fetchNextPage])
 
   function refreshLogs() {
     if (!job || !task) return
@@ -239,7 +314,7 @@ export function LogsView() {
     })
   }
 
-  if (!activity.data) {
+  if (!activity.data && !job) {
     return (
       <QueryState
         state={activity.isError ? 'error' : 'loading'}
@@ -250,7 +325,7 @@ export function LogsView() {
 
   return (
     <div className="space-y-3">
-      {(activity.isError || activity.data.status !== 'available') && (
+      {(activity.isError || activity.data?.status !== 'available') && (
         <p className="text-warning">
           {t('Activity data may be incomplete or stale')}
         </p>
@@ -266,7 +341,7 @@ export function LogsView() {
           }}
         >
           <option value="">{t('Select job')}</option>
-          {jobs.map(item => (
+          {jobOptions.map(item => (
             <option key={jobKey(item)} value={jobKey(item)}>
               {item.pipeline} — {item.state} — {formatTime(item.start_date)}
             </option>
@@ -276,7 +351,7 @@ export function LogsView() {
         <select
           aria-label={t('Select task')}
           className={selectClass}
-          value={task ? selectedTask : ''}
+          value={task?.task_id ?? ''}
           disabled={!job || !tasks.data}
           onChange={event => {
             setSelectedTask(event.target.value)
@@ -294,11 +369,16 @@ export function LogsView() {
           aria-label={t('Attempt')}
           className={selectClass}
           disabled={!task || attempts === 0}
-          value={attempts ? attempt : ''}
+          value={attempts ? (requestedAttempt === 0 ? 0 : attempt) : ''}
           onChange={event => setAttempt(Number(event.target.value))}
         >
           {attempts === 0 && (
             <option value="">{t('Attempt')}</option>
+          )}
+          {attempts > 0 && (
+            <option value={0}>
+              {t('Latest attempt')} ({attempts})
+            </option>
           )}
           {Array.from({ length: attempts }, (_, index) => (
             <option key={index + 1} value={index + 1}>
@@ -382,16 +462,13 @@ export function LogsView() {
               </p>
 
               {logs.hasNextPage && (
-                <button
-                  type="button"
-                  disabled={logs.isFetching}
-                  onClick={() => void logs.fetchNextPage()}
-                  className="mt-2 rounded-md border px-3 py-1.5 hover:bg-muted disabled:opacity-50"
-                >
-                  {t(logs.isFetchingNextPage
-                    ? 'Loading'
-                    : 'Load more logs')}
-                </button>
+                <div ref={logEnd} className="min-h-px">
+                  {logs.isFetchingNextPage && (
+                    <p className="py-2 text-muted-foreground">
+                      {t('Loading')}
+                    </p>
+                  )}
+                </div>
               )}
             </div>
           )}

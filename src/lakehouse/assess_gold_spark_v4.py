@@ -10,7 +10,9 @@ from spark_session import (
     finish_spark_session,
 )
 from gold_gate_v4 import (
-    build_eligibility,
+    build_remaining_issues,
+    eligibility_from_remaining,
+    eligibility_counts,
     assess_counts,
     require,
 )
@@ -104,26 +106,30 @@ try:
         "DQ findings count mismatch",
     )
 
+    decision_count = decisions.count()
     require(
-        decisions.count() == snapshot["decision_count"],
+        decision_count == snapshot["decision_count"],
         "Review snapshot count mismatch",
     )
 
-    eligible, remaining, global_errors = build_eligibility(
-        persons, issues, decisions,
-        contract["dq_run_id"],
+    remaining = persist(build_remaining_issues(
+        issues, decisions, contract["dq_run_id"],
         contract["dq_manifest_sha256"],
-    )
+        decisions_empty=(decision_count == 0),
+    ).select("person_id", "severity"))
+    eligible, global_errors = eligibility_from_remaining(persons, remaining)
 
-    persist(remaining)
-    eligible = persist(eligible)
+    if "release_plan" in plan:
+        eligible = persist(eligible)
 
+    counts = eligibility_counts(eligible, global_errors)
     gate = assess_counts(
-        stats.total,
-        eligible.count(),
-        plan["threshold"],
-        global_errors.count(),
+        stats.total, counts.eligible, plan["threshold"], counts.errors,
     )
+
+    remaining.unpersist()
+    issues.unpersist()
+    persons.unpersist()
 
     gate.update({
         "dq_run_id": contract["dq_run_id"],
@@ -197,6 +203,7 @@ try:
         stage = stage_gold(
             spark, frames, eligible,
             "s3a://gold/" + expected_prefix,
+            eligible_count=gate["eligible_people"],
         )
 
         gate["stage"] = stage

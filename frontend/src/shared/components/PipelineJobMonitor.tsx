@@ -1,3 +1,4 @@
+import { ViewLogsButton } from './ViewLogsButton'
 import { useTranslation } from 'react-i18next'
 import {
   CheckCircle2, Circle, LoaderCircle,
@@ -66,7 +67,10 @@ export function PipelineJobMonitor({ status }: Props) {
       </div>
 
       <div>
-        <h3 className="mb-3 font-semibold">{t("Execution timeline")}</h3>
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <h3 className="font-semibold">{t("Execution timeline")}</h3>
+          <ViewLogsButton dagId={status.dag_id} runId={status.run_id} />
+        </div>
 
         <div className="divide-y rounded-lg border">
           {status.tasks.map(task => (
@@ -100,6 +104,11 @@ export function PipelineJobMonitor({ status }: Props) {
               <span className="w-20 text-right font-mono text-xs text-muted-foreground">
                 {duration(task.duration_seconds)}
               </span>
+              <ViewLogsButton
+                dagId={status.dag_id}
+                runId={status.run_id}
+                taskId={task.task_id}
+              />
             </div>
           ))}
         </div>

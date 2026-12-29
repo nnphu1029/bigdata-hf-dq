@@ -278,7 +278,16 @@ class ApprovalPublicationTests(unittest.TestCase):
     def test_I01_invalid_reviewer(self):
 
         with self.assertRaises(ValueError):
-            self.identity(reviewer="invalid reviewer")
+            self.identity(reviewer="invalid\nreviewer")
+
+    def test_I01_unicode_reviewer(self):
+        identity = self.identity(
+            reviewer="Nguyễn Ngọc Phú",
+        )
+        self.assertEqual(
+            identity.audit.reviewer,
+            "Nguyễn Ngọc Phú",
+        )
 
     def test_I02_invalid_reason(self):
 

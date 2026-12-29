@@ -22,8 +22,10 @@ type TabId = typeof tabs[number]['id']
 
 export function DQResultsWorkspace({
   manifest,
+  expectedManifestSha,
 }: {
   manifest: DQManifest
+  expectedManifestSha?: string
 }) {
   const { t } = useTranslation()
   const [tab, setTab] = useState<TabId>('overview')
@@ -38,47 +40,17 @@ export function DQResultsWorkspace({
     && serving.data.attempt_id === manifest.attempt_id
     && serving.data.publication_sha256 === manifest.publication_sha256
     && serving.data.partial === manifest.partial
+    && (!expectedManifestSha
+      || serving.data.manifest_sha256 === expectedManifestSha)
 
   const selected = tabs.find(item => item.id === tab)
 
   return (
     <div className="space-y-4">
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card p-4">
-        <div>
-          <h2 className="font-semibold">
-            {t('Data quality results')}
-          </h2>
-          <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-            {runId}
-          </p>
-        </div>
-
-        <div className="flex items-center gap-3">
-          <span className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-            ready
-              ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
-              : 'bg-amber-500/10 text-amber-700 dark:text-amber-400'
-          }`}>
-            {t(ready
-              ? 'Serving ready'
-              : serving.isPending
-                ? 'Checking serving results...'
-                : 'Serving unavailable or unverified')}
-          </span>
-
-          <button
-            className="rounded-md border px-3 py-1.5 text-sm hover:bg-muted disabled:opacity-40"
-            disabled={serving.isFetching}
-            onClick={() => void serving.refetch()}
-          >
-            {t('Refresh')}
-          </button>
-        </div>
-      </section>
-
+      <div className="flex flex-wrap items-center gap-2 rounded-lg border bg-card p-1.5">
       <nav
         aria-label={t('Data quality results')}
-        className="flex gap-1 overflow-x-auto rounded-lg border bg-card p-1.5"
+        className="flex min-w-0 flex-1 gap-1 overflow-x-auto"
       >
         {tabs.map(item => (
           <button
@@ -86,7 +58,7 @@ export function DQResultsWorkspace({
             type="button"
             aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`whitespace-nowrap rounded-md px-4 py-2.5 text-sm font-medium transition-colors ${
+            className={`whitespace-nowrap rounded-md px-3 py-2 text-xs font-medium transition-colors ${
               tab === item.id
                 ? 'bg-primary text-primary-foreground'
                 : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -96,6 +68,31 @@ export function DQResultsWorkspace({
           </button>
         ))}
       </nav>
+
+        <div className="ml-auto flex shrink-0 items-center gap-2 px-1">
+          <span
+            title={runId}
+            className={`whitespace-nowrap text-xs font-medium ${
+              ready ? 'text-success' : 'text-warning'
+            }`}
+          >
+            ● {t(ready
+              ? 'Serving ready'
+              : serving.isPending
+                ? 'Checking serving results...'
+                : 'Serving unavailable or unverified')}
+          </span>
+
+          <button
+            type="button"
+            className="rounded-md border px-2 py-1.5 text-xs hover:bg-muted disabled:opacity-40"
+            disabled={serving.isFetching}
+            onClick={() => void serving.refetch()}
+          >
+            {t('Refresh')}
+          </button>
+        </div>
+      </div>
 
       {tab === 'overview' ? (
         <DQOverview manifest={manifest}/>

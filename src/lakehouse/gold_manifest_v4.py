@@ -2,6 +2,8 @@
 
 import hashlib
 import json
+from concurrent.futures import ThreadPoolExecutor
+from itertools import islice
 
 from botocore.exceptions import ClientError
 
@@ -22,6 +24,27 @@ TABLES = (
 def require(condition, message):
     if not condition:
         raise RuntimeError(message)
+
+
+def iter_heads(s3, bucket, items, key_of):
+    items = iter(items)
+
+    def fetch(item):
+        return s3.head_object(
+            Bucket=bucket, Key=key_of(item)
+        )
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        while True:
+            batch = list(islice(items, 4))
+
+            if not batch:
+                return
+
+            if len(batch) == 1:
+                yield batch[0], fetch(batch[0])
+            else:
+                yield from zip(batch, pool.map(fetch, batch))
 
 
 def build_manifest(s3, plan, receipt):
@@ -75,6 +98,7 @@ def build_manifest(s3, plan, receipt):
     )
 
     artifacts = {}
+    entries = []
 
     for name in sorted(expected):
 
@@ -108,10 +132,11 @@ def build_manifest(s3, plan, receipt):
             "00000000000000000000.json"
         )
 
-        head = s3.head_object(
-            Bucket="gold", Key=key,
-        )
+        entries.append((name, artifact, key))
 
+    for (name, artifact, key), head in iter_heads(
+        s3, "gold", entries, lambda item: item[2]
+    ):
         artifacts[name] = {
             **artifact,
             "delta_log_receipt": {

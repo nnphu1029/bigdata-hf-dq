@@ -22,57 +22,73 @@ DUPLICATE_RULES = [
 ]
 
 
-def prepare_targets(issues):
-
-    sql = issues.filter(
+def _record_scope():
+    return (
         (F.col("engine") == "SPARK_SQL")
         & (F.col("scope") == "RECORD")
     )
 
-    direct = sql.select(
-        "group_id",
-        F.lower("table_name").alias("table_name"),
-        F.col("record_id").cast("long").alias("record_id"),
+
+def _duplicate_ids():
+    return F.from_json(
+        F.get_json_object(
+            "evidence_json",
+            "$.duplicate_record_ids",
+        ),
+        "array<long>",
     )
 
-    duplicates = (
-        sql.filter(F.col("rule_id").isin(DUPLICATE_RULES))
-        .withColumn(
-            "duplicate_ids",
-            F.from_json(
-                F.get_json_object(
-                    "evidence_json",
-                    "$.duplicate_record_ids",
-                ),
-                "array<long>",
-            ),
-        )
+
+def _invalid_duplicate():
+    ids = _duplicate_ids()
+    return (
+        _record_scope()
+        & F.col("rule_id").isin(DUPLICATE_RULES)
+        & (ids.isNull() | (F.size(ids) < 2))
     )
 
-    if duplicates.filter(
-        F.col("duplicate_ids").isNull()
-        | (F.size("duplicate_ids") < 2)
-    ).limit(1).count():
 
-        raise RuntimeError("Invalid duplicate evidence")
-
-    additional = duplicates.select(
-        "group_id",
-        F.lower("table_name").alias("table_name"),
-        F.explode("duplicate_ids").alias("record_id"),
-    )
-
-    targets = direct.unionByName(
-        additional
-    ).distinct()
-
-    invalid = targets.filter(
+def _invalid_target():
+    return (
         F.col("record_id").isNull()
         | (F.col("record_id") <= 0)
         | ~F.col("table_name").isin(list(PK))
     )
 
-    if invalid.limit(1).count():
+
+def _build_targets(issues):
+    direct = F.array(
+        F.col("record_id").cast("long")
+    )
+
+    ids = F.when(
+        F.col("rule_id").isin(DUPLICATE_RULES),
+        F.concat(direct, _duplicate_ids()),
+    ).otherwise(direct)
+
+    return (
+        issues.filter(_record_scope())
+        .select(
+            "group_id",
+            F.lower("table_name").alias("table_name"),
+            F.explode(ids).alias("record_id"),
+        )
+        .distinct()
+    )
+
+
+def prepare_targets(issues):
+    # Preserve validation for standalone callers.
+    if issues.filter(
+        _invalid_duplicate()
+    ).limit(1).count():
+        raise RuntimeError("Invalid duplicate evidence")
+
+    targets = _build_targets(issues)
+
+    if targets.filter(
+        _invalid_target()
+    ).limit(1).count():
         raise RuntimeError("Invalid correction target")
 
     return targets
@@ -185,15 +201,30 @@ def main():
             contract["dq_artifacts"]["issue_groups"],
         )
 
-        invalid_group = issues.filter(
+        invalid_group = (
             F.col("group_id").isNull()
-            | ~F.col("group_id").rlike("^[a-f0-9]{32}$")
+            | ~F.col("group_id").rlike(
+                "^[a-f0-9]{32}$"
+            )
         )
 
-        if invalid_group.limit(1).count():
+        issue_stats = issues.agg(
+            F.count("*").alias("total"),
+            F.count(
+                F.when(invalid_group, 1)
+            ).alias("invalid_group"),
+            F.count(
+                F.when(_invalid_duplicate(), 1)
+            ).alias("invalid_duplicate"),
+        ).first()
+
+        if issue_stats["invalid_group"]:
             raise RuntimeError("Invalid group identifier")
 
-        issue_count = issues.count()
+        if issue_stats["invalid_duplicate"]:
+            raise RuntimeError("Invalid duplicate evidence")
+
+        issue_count = issue_stats["total"]
         group_count = groups.count()
 
         if issue_count != contract[
@@ -207,10 +238,20 @@ def main():
             raise RuntimeError("Group count mismatch")
 
         targets = persist(
-            prepare_targets(issues)
+            _build_targets(issues)
         )
 
-        target_count = targets.count()
+        target_stats = targets.agg(
+            F.count("*").alias("total"),
+            F.count(
+                F.when(_invalid_target(), 1)
+            ).alias("invalid"),
+        ).first()
+
+        if target_stats["invalid"]:
+            raise RuntimeError("Invalid correction target")
+
+        target_count = target_stats["total"]
 
         snapshots = persist(
             prepare_snapshots(

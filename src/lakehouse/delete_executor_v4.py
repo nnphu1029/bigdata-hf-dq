@@ -7,6 +7,7 @@ from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from validation_contract_v4 import digest
+from source_verification_v4 import frame_stats
 
 from delete_preflight_v4 import (
     require,
@@ -25,13 +26,31 @@ from spark_session import (
 
 
 def assert_equal(left, right, message):
+    require(left.dtypes == right.dtypes, message)
 
-    require(
-        left.dtypes == right.dtypes
-        and left.exceptAll(right).limit(1).count() == 0
-        and right.exceptAll(left).limit(1).count() == 0,
-        message,
+    keys = [
+        f"_value_{i}"
+        for i in range(len(left.columns))
+    ]
+
+    positive = left.toDF(*keys).withColumn(
+        "_balance", F.lit(1)
     )
+
+    negative = right.toDF(*keys).withColumn(
+        "_balance", F.lit(-1)
+    )
+
+    mismatch = (
+        positive.union(negative)
+        .groupBy(*keys)
+        .agg(F.sum("_balance").alias("_balance"))
+        .filter(F.col("_balance") != 0)
+        .limit(1)
+        .count()
+    )
+
+    require(mismatch == 0, message)
 
 
 def main():
@@ -151,15 +170,17 @@ def main():
             open_delta(spark, artifact)
         )
 
-        source_count = base.count()
+        stats = frame_stats(
+            base,
+            invalid=F.col(pk).isNull(),
+            key=pk,
+        )
+        source_count = stats["rows"]
 
         require(
             source_count == contract["tables"][table]
-            and base.select(pk)
-            .distinct().count() == source_count
-            and base.filter(
-                F.col(pk).isNull()
-            ).count() == 0,
+            and stats["unique"] == source_count
+            and stats["invalid"] == 0,
             "Invalid base table identity",
         )
 

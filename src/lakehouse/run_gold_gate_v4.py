@@ -29,6 +29,7 @@ from lakehouse.validation_contract_v4 import (
     digest,
 )
 from lakehouse.silver_publication_v4 import write_once
+from lakehouse.gold_manifest_v4 import iter_heads
 
 
 def pending_edits(conn, result):
@@ -51,11 +52,9 @@ def pending_edits(conn, result):
 
 def verify_shards(s3, snapshot):
 
-    for shard in snapshot["shards"]:
-        head = s3.head_object(
-            Bucket="silver",
-            Key=shard["key"],
-        )
+    for shard, head in iter_heads(
+        s3, "silver", snapshot["shards"], lambda item: item["key"]
+    ):
 
         if (
             head["ETag"] != shard["etag"]

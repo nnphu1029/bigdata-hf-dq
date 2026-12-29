@@ -25,3 +25,23 @@ describe('Workspace state', () => {
     expect(useWorkspaceStore.getState().activityTab).toBe('Jobs')
   })
 })
+
+
+describe('Log shortcuts', () => {
+  it('opens logs for the exact job and task', () => {
+    useWorkspaceStore.getState().setAttempt(2)
+    useWorkspaceStore.getState().openLogs(
+      'test_dag', 'test_run', 'test_task',
+    )
+
+    const state = useWorkspaceStore.getState()
+
+    expect(state.activityExpanded).toBe(true)
+    expect(state.activityTab).toBe('Technical Logs')
+    expect(state.selectedJob).toBe(
+      JSON.stringify(['test_dag', 'test_run']),
+    )
+    expect(state.selectedTask).toBe('test_task')
+    expect(state.attempt).toBe(0)
+  })
+})

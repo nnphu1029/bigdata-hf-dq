@@ -306,3 +306,51 @@ export async function getGoldHistory(
 
   return result
 }
+
+const recoverySchema = z.object({
+  source: z.string(),
+  batch_id: hex,
+  complete: z.boolean(),
+  active: z.array(submissionSchema),
+  latest_assessment: submissionSchema.nullable(),
+  latest_release: releaseSchema.nullable(),
+})
+
+export type GoldRecovery = z.infer<typeof recoverySchema>
+
+export async function getGoldRecovery(
+  source: string,
+  batchId: string,
+  signal?: AbortSignal,
+) {
+  const result = recoverySchema.parse(
+    await api.get<unknown>(
+      `${prefix}/recovery/${encodeURIComponent(source)}/${hex.parse(batchId)}`,
+      signal,
+    ),
+  )
+
+  if (
+    result.source !== source ||
+    result.batch_id !== batchId ||
+    (result.latest_release && (
+      result.latest_release.source !== source ||
+      result.latest_release.batch_id !== batchId
+    )) ||
+    (result.latest_assessment && (
+      result.latest_assessment.mode !== 'assess' ||
+      result.latest_assessment.state !== 'success' ||
+      !result.latest_assessment.assessment_id
+    )) ||
+    result.active.some(run =>
+      !['queued', 'running'].includes(run.state) ||
+      (run.mode === 'assess'
+        ? !run.assessment_id
+        : !run.release_id)
+    )
+  ) {
+    throw new Error('Gold recovery identity mismatch')
+  }
+
+  return result
+}

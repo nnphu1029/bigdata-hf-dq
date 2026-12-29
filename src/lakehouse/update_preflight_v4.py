@@ -9,6 +9,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from validation_contract_v4 import digest
+from source_verification_v4 import frame_stats
 
 from delete_preflight_v4 import (
     require,
@@ -132,12 +133,17 @@ def validate_update(spark, plan, proposal, base):
         ]),
     )
 
-    source_count = base.count()
+    stats = frame_stats(
+        base,
+        invalid=F.col(pk).isNull(),
+        key=pk,
+    )
+    source_count = stats["rows"]
 
     require(
         source_count == plan["source_count"]
-        and base.select(pk).distinct().count() == source_count
-        and base.filter(F.col(pk).isNull()).count() == 0,
+        and stats["unique"] == source_count
+        and stats["invalid"] == 0,
         "Invalid source table integrity",
     )
 

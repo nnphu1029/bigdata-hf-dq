@@ -7,8 +7,7 @@ import re
 from pathlib import Path
 
 from lakehouse.bronze_reader import get_s3_client
-from lakehouse.dq_reader import DQReader
-from lakehouse.dq_results_reader_v4 import DQResultsReader
+from lakehouse.correction_input_resolver_v4 import resolve_inputs
 
 from lakehouse.silver_publication_v4 import (
     read_json,
@@ -104,13 +103,14 @@ def main():
             contract["partial"]
         )
 
-        silver = DQReader(
+        silver, dq, predecessor = resolve_inputs(
             s3, **identity
-        ).contract
+        )
 
-        dq = DQResultsReader(
-            s3, **identity
-        ).manifest
+        require(
+            contract.get("predecessor_execution_id") == predecessor,
+            "Correction predecessor mismatch",
+        )
 
         require(
             silver["publication_sha256"]
@@ -275,6 +275,17 @@ def main():
                     == receipt["source_matched"]
                     + receipt["review_required"],
                     "Candidate receipt count mismatch",
+                )
+
+                s3.head_object(
+                    Bucket="silver",
+                    Key=output_prefix + "/serving/_SUCCESS",
+                )
+
+                require(
+                    receipt["serving_rows"]
+                    == receipt["candidate_count"],
+                    "Manual serving coverage mismatch",
                 )
 
                 log_key = (

@@ -19,6 +19,7 @@ interface WorkspaceState {
   setSelectedJob: (job: string) => void
   setSelectedTask: (task: string) => void
   setAttempt: (attempt: number) => void
+  openLogs: (dag: string, run: string, task?: string) => void
 }
 
 export const useWorkspaceStore = create<WorkspaceState>()(
@@ -63,6 +64,15 @@ export const useWorkspaceStore = create<WorkspaceState>()(
         }),
 
       setAttempt: attempt => set({ attempt }),
+
+      openLogs: (dag, run, task = '') =>
+        set({
+          activityExpanded: true,
+          activityTab: 'Technical Logs',
+          selectedJob: JSON.stringify([dag, run]),
+          selectedTask: task,
+          attempt: 0,
+        }),
     }),
     {
       name: 'medharmoniq-workspace-v9',

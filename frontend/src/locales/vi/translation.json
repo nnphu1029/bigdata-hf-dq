@@ -638,5 +638,13 @@
   "Color theme": "Giao diện",
   "Light theme": "Sáng",
   "Dark theme": "Tối",
-  "System theme": "Hệ thống"
+  "System theme": "Hệ thống",
+  "Rollback": "Hoàn tác",
+  "Continue Review": "Tiếp tục phê duyệt",
+  "View logs": "Xem log",
+  "Latest attempt": "Lần chạy mới nhất",
+  "Initial DQ publication": "Kết quả DQ ban đầu",
+  "Data quality, correction and governed publication.": "Chất lượng dữ liệu, hiệu chỉnh và công bố.",
+  "Approve & Execute": "Phê duyệt và thực thi",
+  "Correction execution submitted.": "Đã gửi yêu cầu thực thi hiệu chỉnh."
 }

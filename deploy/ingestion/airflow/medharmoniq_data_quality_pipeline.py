@@ -22,12 +22,12 @@ ssh -i "$HOME/.ssh/id_ed25519_airflow" \
     -o ServerAliveInterval=30 \
     -o ServerAliveCountMax=3 \
     ngocphu@192.168.1.186 \
-    "bash ~/bigdata-hf-dq/src/lakehouse/dq_remote_v4.sh '$SOURCE' '$BATCH' '$APPROVAL' '$ATTEMPT' '$DQ_RUN' '$PARTIAL'"
+    "bash ~/bigdata-hf-dq-v9/src/lakehouse/dq_remote_v4.sh '$SOURCE' '$BATCH' '$APPROVAL' '$ATTEMPT' '$DQ_RUN' '$PARTIAL'"
 '''
 
 
 SERVING_COMMAND = COMMAND.replace(
-    "~/bigdata-hf-dq/src/lakehouse/dq_remote_v4.sh",
+    "~/bigdata-hf-dq-v9/src/lakehouse/dq_remote_v4.sh",
     "~/bigdata-hf-dq-v9/src/lakehouse/dq_serving_remote_v4.sh",
 )
 

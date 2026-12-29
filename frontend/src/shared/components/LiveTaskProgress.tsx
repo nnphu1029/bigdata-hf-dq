@@ -1,3 +1,4 @@
+import { ViewLogsButton } from './ViewLogsButton'
 import { useQuery } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
@@ -55,6 +56,9 @@ export function LiveTaskProgress({
 
   return (
     <div className="mt-4 space-y-3">
+      <div className="flex justify-end">
+        <ViewLogsButton dagId={dagId} runId={runId} />
+      </div>
       {query.isError && (
         <p className="text-xs text-amber-600">
           {t('Task status unavailable')}
@@ -97,6 +101,11 @@ export function LiveTaskProgress({
                     ? '—'
                     : `${task.duration_seconds.toFixed(1)}s`}
                 </span>
+                <ViewLogsButton
+                  dagId={dagId}
+                  runId={runId}
+                  taskId={task.task_id}
+                />
               </div>
             ))}
           </div>

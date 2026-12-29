@@ -1,4 +1,4 @@
-from functools import reduce
+from pyspark.sql import Window
 from pyspark.sql import functions as F
 
 
@@ -17,32 +17,19 @@ def source_key(concept_col, source_col, lowercase=True):
 
 def find_duplicates(df, pk, keys):
 
-    groups = (
-        df.groupBy(*keys)
-        .agg(
-            F.count("*").alias("duplicate_count"),
-            F.sort_array(
-                F.collect_list(pk)
-            ).alias("duplicate_record_ids")
-        )
-        .filter(F.col("duplicate_count") > 1)
-    )
-
-    condition = reduce(
-        lambda a, b: a & b,
-        [
-            F.col(f"r.{key}").eqNullSafe(F.col(f"g.{key}"))
-            for key in keys
-        ]
-    )
+    partition = Window.partitionBy(*keys)
 
     return (
-        df.alias("r")
-        .join(groups.alias("g"), condition, "inner")
-        .select(
-            "r.*",
-            "g.duplicate_count",
-            "g.duplicate_record_ids"
+        df.withColumn(
+            "duplicate_count",
+            F.count("*").over(partition)
+        )
+        .filter(F.col("duplicate_count") > 1)
+        .withColumn(
+            "duplicate_record_ids",
+            F.sort_array(
+                F.collect_list(pk).over(partition)
+            )
         )
     )
 

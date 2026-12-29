@@ -1,5 +1,7 @@
-import { Fragment, useState } from 'react'
+import { ManualCorrectionWorkspace } from './ManualCorrectionWorkspace'
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { RefreshCw, ChevronDown } from 'lucide-react'
 
@@ -15,6 +17,12 @@ import {
 } from '@/api/services/correction-review'
 
 import { formatNumber } from '@/shared/utils/format'
+
+import {
+  getLifecycleState,
+  canStartExecution,
+  executeCorrection,
+} from '@/api/services/correction-lifecycle'
 
 const PAGE_SIZE = 25
 
@@ -40,6 +48,8 @@ function ProposalDetail({
   const [reviewer, setReviewer] = useState('')
   const [reason, setReason] = useState('')
   const [confirmed, setConfirmed] = useState(false)
+  const [approvalRecorded, setApprovalRecorded] = useState(false)
+  const submitting = useRef(false)
 
   const detail = useQuery({
     queryKey: [
@@ -55,7 +65,7 @@ function ProposalDetail({
   })
 
   const mutation = useMutation({
-    mutationFn: (decision: ReviewDecision) => {
+    mutationFn: async (decision: ReviewDecision) => {
       if (
         !detail.data
         || !allowedDecisions(row, approvedCount).includes(decision)
@@ -63,7 +73,7 @@ function ProposalDetail({
         throw new Error('Decision is not permitted')
       }
 
-      return recordDecision(
+      const result = await recordDecision(
         publication.correction_run_id,
         row.proposal_id,
         {
@@ -74,10 +84,42 @@ function ProposalDetail({
           decision,
         },
       )
+
+      if (decision === 'approved_pending_apply') {
+        setApprovalRecorded(true)
+
+        const lifecycle = await getLifecycleState(
+          publication.correction_run_id,
+        )
+
+        const identity = lifecycle.correction_run
+
+        if (
+          identity.source !== publication.source
+          || identity.batch_id !== publication.batch_id
+          || identity.dq_run_id !== publication.dq_run_id
+          || !canStartExecution(lifecycle)
+        ) {
+          throw new Error(
+            'Approval recorded. Verify execution status before continuing.',
+          )
+        }
+
+        await executeCorrection(
+          publication.correction_run_id,
+          publication.allow_partial,
+        )
+      }
+
+      return result
     },
     retry: false,
     onSettled: async () => {
-      await onRefresh()
+      try {
+        await onRefresh()
+      } finally {
+        submitting.current = false
+      }
     },
   })
 
@@ -94,7 +136,8 @@ function ProposalDetail({
     && reason.trim().length <= 2000
     && confirmed
     && !mutation.isPending
-    && !mutation.isSuccess,
+    && !mutation.isSuccess
+    && !approvalRecorded,
   )
 
   if (row.origin !== 'agent') {
@@ -130,7 +173,7 @@ function ProposalDetail({
   }
 
   return (
-    <div className="space-y-4 rounded-lg border bg-background p-5">
+    <div className="min-w-0 space-y-3 rounded-lg border bg-background p-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <div>
           <p className="text-xs text-muted-foreground">
@@ -315,11 +358,15 @@ function ProposalDetail({
                     canSubmit
                     && decisions.includes('approved_pending_apply')
                   ) {
+                    if (submitting.current) return
+                    submitting.current = true
                     mutation.mutate('approved_pending_apply')
                   }
                 }}
               >
-                {t('Approve correction')}
+                {t(mutation.isPending
+                  ? 'Submitting'
+                  : 'Approve & Execute')}
               </button>
             ) : (
               <button
@@ -352,7 +399,9 @@ function ProposalDetail({
 
       {mutation.isSuccess && (
         <p className="text-sm font-medium text-emerald-600">
-          {t('Decision recorded. No execution has been triggered.')}
+          {t(mutation.variables === 'approved_pending_apply'
+            ? 'Correction execution submitted.'
+            : 'Decision recorded. No execution has been triggered.')}
         </p>
       )}
     </div>
@@ -362,9 +411,11 @@ function ProposalDetail({
 export function CorrectionReviewWorkspace({
   publication,
   enabled,
+  executionPanel,
 }: {
   publication: CorrectionPublication
   enabled: boolean
+  executionPanel?: ReactNode
 }) {
   const { t } = useTranslation()
 
@@ -384,6 +435,43 @@ export function CorrectionReviewWorkspace({
       getReviewBundle(publication, signal),
     staleTime: 5000,
   })
+
+  const lifecycle = useQuery({
+    queryKey: [
+      'correction', 'lifecycle',
+      publication.correction_run_id,
+    ],
+    queryFn: ({ signal }) =>
+      getLifecycleState(publication.correction_run_id, signal),
+    enabled: false,
+  })
+
+  const lifecycleMatches = Boolean(
+    lifecycle.data
+    && lifecycle.data.correction_run.source === publication.source
+    && lifecycle.data.correction_run.batch_id === publication.batch_id
+    && lifecycle.data.correction_run.dq_run_id === publication.dq_run_id,
+  )
+
+  const executedProposalId = lifecycleMatches
+    ? lifecycle.data?.execution?.proposal_id
+    : undefined
+
+  const approvedRows = (review.data?.proposals ?? []).filter(
+    row => row.review_status === 'approved_pending_apply'
+      && row.ops_count > 0,
+  )
+
+  const executionProposalId = executedProposalId
+    ?? (approvedRows.length === 1
+      ? approvedRows[0].proposal_id
+      : undefined)
+
+  useEffect(() => {
+    if (executionProposalId) {
+      setSelected(executionProposalId)
+    }
+  }, [executionProposalId])
 
   const counts = review.data?.summary.counts
 
@@ -536,8 +624,14 @@ export function CorrectionReviewWorkspace({
 
                     {selected === row.proposal_id && (
                       <tr>
-                        <td colSpan={6} className="bg-muted/30 p-4">
-                          <ProposalDetail
+                        <td colSpan={6} className="bg-muted/30 p-3">
+                          <div className={
+                            row.proposal_id === executionProposalId
+                              ? 'grid min-w-0 items-start gap-3 xl:grid-cols-[minmax(0,45fr)_minmax(0,55fr)]'
+                              : 'min-w-0'
+                          }>
+                            <div className="min-w-0">
+                              <ProposalDetail
                             key={row.proposal_id}
                             publication={publication}
                             row={row}
@@ -562,6 +656,15 @@ export function CorrectionReviewWorkspace({
                               ])
                             }}
                           />
+                            </div>
+
+                            {row.proposal_id === executionProposalId && (
+                              <div
+                                id="inline-correction-execution"
+                                className="min-w-0 rounded-lg border bg-background"
+                              />
+                            )}
+                          </div>
                         </td>
                       </tr>
                     )}
@@ -603,8 +706,10 @@ export function CorrectionReviewWorkspace({
             </button>
           </div>
 
-          <div className="space-y-3 border-t p-5">
-            <h3 className="font-semibold">{t('Review history')}</h3>
+          <details className="space-y-3 border-t p-5">
+            <summary className="cursor-pointer font-semibold">
+              {t('Review history')}
+            </summary>
 
             {review.data.history.map(item => (
               <div
@@ -627,9 +732,69 @@ export function CorrectionReviewWorkspace({
                 {t('No review decisions yet.')}
               </p>
             )}
-          </div>
+          </details>
         </>
       )}
+
+      <ManualCorrectionWorkspace
+        key={publication.correction_run_id}
+        publication={publication}
+        enabled={
+          enabled
+          && review.data?.summary.review_enabled === true
+          && !review.isFetching
+          && review.data.summary.counts.approved_pending_apply === 0
+        }
+      />
+
+      {executionPanel && (
+        <InlineExecutionHost
+          proposalId={executionProposalId}
+          visible={
+            selected === executionProposalId
+            && rows.some(row => row.proposal_id === executionProposalId)
+          }
+        >
+          {executionPanel}
+        </InlineExecutionHost>
+      )}
     </section>
+  )
+}
+
+
+function InlineExecutionHost({
+  proposalId,
+  visible,
+  children,
+}: {
+  proposalId?: string
+  visible: boolean
+  children: ReactNode
+}) {
+  const parking = useRef<HTMLDivElement>(null)
+  const [host] = useState(() => document.createElement('div'))
+
+  useEffect(() => {
+    const target = proposalId && visible
+      ? document.getElementById('inline-correction-execution')
+      : null
+
+    const destination = target ?? parking.current
+
+    if (destination) {
+      destination.appendChild(host)
+    }
+
+    return () => {
+      host.remove()
+    }
+  })
+
+  return (
+    <>
+      <div ref={parking} hidden/>
+      {createPortal(children, host)}
+    </>
   )
 }

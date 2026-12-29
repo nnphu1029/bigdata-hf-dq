@@ -2,8 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { useMemo, useState } from 'react'
 import {
   Plus, Search, RefreshCw, Database,
-  ChevronLeft, ChevronRight, X, ArrowRight,
-} from 'lucide-react'
+  ChevronLeft, ChevronRight, X, } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useBatches } from '../../api/hooks/use-batches'
 import { useActiveBatch } from '../../shared/hooks/use-active-batch'
@@ -27,7 +26,7 @@ export default function Page() {
   const { t } = useTranslation()
   const query = useBatches()
   const {
-    activeBatch, selectBatch, clearBatch, batchPath,
+    activeBatch, selectBatch, clearBatch,
   } = useActiveBatch()
 
   const [search, setSearch] = useState('')
@@ -98,6 +97,14 @@ export default function Page() {
         actions={
           <>
             <button
+              type="button"
+              className={`${buttonClass} !border-red-500/40 !text-red-500 hover:!bg-red-500/10`}
+              onClick={() => void resetAllBatches()}
+            >
+              {t("Reset all")}
+            </button>
+
+            <button
               className={buttonClass}
               disabled={query.isFetching}
               onClick={() => void query.refetch()}
@@ -106,6 +113,8 @@ export default function Page() {
                 size={15}
                 className={query.isFetching ? 'animate-spin' : ''}
               />
+
+
               {t("Refresh")}
             </button>
 
@@ -203,24 +212,6 @@ export default function Page() {
                 </div>
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
-                {[
-                  ['Ingestion', '/ingestion'],
-                  ['Harmonization', '/harmonization'],
-                  ['Data Quality', '/quality'],
-                  ['Correction', '/correction'],
-                  ['Gold Registry', '/gold'],
-                ].map(([label, path]) => (
-                  <Link
-                    key={path}
-                    to={batchPath(path)}
-                    className={buttonClass}
-                  >
-                    {t(String(label))}
-                    <ArrowRight size={13} />
-                  </Link>
-                ))}
-              </div>
             </div>
           )}
 
@@ -412,4 +403,29 @@ export default function Page() {
       )}
     </section>
   )
+}
+
+
+async function resetAllBatches() {
+  if (!window.confirm(
+    "Delete all B1–B5 data? This cannot be undone."
+  )) return;
+
+  try {
+    const response = await fetch(
+      "/api/v1/batches/reset-all?confirm=DELETE_ALL",
+      { method: "POST" }
+    );
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || "Reset failed");
+    }
+
+    window.location.reload();
+  } catch (error) {
+    window.alert(
+      error instanceof Error ? error.message : "Reset failed"
+    );
+  }
 }

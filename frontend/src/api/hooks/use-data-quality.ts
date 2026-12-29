@@ -1,5 +1,7 @@
 import { useQuery, useMutation } from '@tanstack/react-query'
 import {
+  getCurrentDQRevision,
+  getDQRevisionManifest,
   verifyDQInput,
   getDQHistory,
   getDQStatus,
@@ -62,5 +64,40 @@ export function useDQManifest(
     queryFn: ({ signal }) => getDQManifest(id!, dqRunId, signal),
     enabled: Boolean(id && dqRunId),
     staleTime: 300000,
+  })
+}
+
+
+export function useCurrentDQRevision(
+  source: string, batchId: string, enabled: boolean,
+) {
+  return useQuery({
+    queryKey: ['dq', 'current', source, batchId],
+    queryFn: ({ signal }) =>
+      getCurrentDQRevision(source, batchId, signal),
+    enabled,
+    staleTime: 5000,
+    refetchInterval: query => {
+      if (query.state.status === 'error') return 30000
+      return query.state.data?.status === 'TRANSITIONING'
+        ? 5000 : 15000
+    },
+    refetchIntervalInBackground: false,
+    retry: false,
+  })
+}
+
+export function useDQRevisionManifest(
+  id: DQIdentity | null,
+  runId: string,
+  sha: string,
+) {
+  return useQuery({
+    queryKey: ['dq', 'revision', id, runId, sha],
+    queryFn: ({ signal }) =>
+      getDQRevisionManifest(id!, runId, sha, signal),
+    enabled: Boolean(id && runId && sha),
+    staleTime: 300000,
+    retry: false,
   })
 }

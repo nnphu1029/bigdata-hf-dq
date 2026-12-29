@@ -43,6 +43,9 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+from api.middleware.cleanup_guard import CleanupGuardMiddleware
+app.add_middleware(CleanupGuardMiddleware)
+
 
 @app.get("/health", tags=["System"])
 def health_check():
