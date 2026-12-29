@@ -4,111 +4,91 @@ from pyspark.sql import functions as F
 def nonfinite(name):
     return (
         F.isnan(F.col(name))
-        |
-        (F.col(name) == float("inf"))
-        |
-        (F.col(name) == float("-inf"))
+        | (F.col(name) == float("inf"))
+        | (F.col(name) == float("-inf"))
     )
 
 
-def run_validity_rules(tables, emit):
+def run_validity_rules(tables, emit, emit_row=None):
 
-    m = tables["measurement"]
-    d = tables["drug_exposure"]
+    def report(rule, table, predicate, evidence):
+        if emit_row is not None:
+            emit_row(rule, table, predicate, evidence)
+            return
 
-    # 1. MEASUREMENT_RESULT_CONFLICT
-    emit(
+        # Backward-compatible execution.
+        df = tables[table].filter(predicate)
+
+        for name, expression in evidence:
+            df = df.withColumn(name, expression)
+
+        emit(
+            rule,
+            table,
+            df,
+            [name for name, _ in evidence],
+        )
+
+    col = F.col
+
+    report(
         "MEASUREMENT_RESULT_CONFLICT",
         "measurement",
-        m.filter(
-            F.col("value_as_number").isNotNull()
-            &
-            F.col("value_as_concept_id").isNotNull()
-        ).withColumn(
-            "value_as_number",
-            F.col("value_as_number").cast("string")
-        ),
+        col("value_as_number").isNotNull()
+        & col("value_as_concept_id").isNotNull(),
         [
-            "value_as_number",
-            "value_as_concept_id"
-        ]
+            ("value_as_number", col("value_as_number").cast("string")),
+            ("value_as_concept_id", col("value_as_concept_id")),
+        ],
     )
 
-    # 2. MEASUREMENT_RANGE_ORDER
-    emit(
+    report(
         "MEASUREMENT_RANGE_ORDER",
         "measurement",
-        m.filter(
-            F.col("range_low") > F.col("range_high")
-        )
-        .withColumn("range_low", F.col("range_low").cast("string"))
-        .withColumn("range_high", F.col("range_high").cast("string")),
+        col("range_low") > col("range_high"),
         [
-            "range_low",
-            "range_high"
-        ]
+            ("range_low", col("range_low").cast("string")),
+            ("range_high", col("range_high").cast("string")),
+        ],
     )
 
-    # 3. MEASUREMENT_NONFINITE_VALUE
-    invalid_measurements = (
-        m.filter(
-            nonfinite("value_as_number")
-            |
-            nonfinite("range_low")
-            |
-            nonfinite("range_high")
-        )
-        .withColumn(
-            "value_as_number_text",
-            F.col("value_as_number").cast("string")
-        )
-        .withColumn(
-            "range_low_text",
-            F.col("range_low").cast("string")
-        )
-        .withColumn(
-            "range_high_text",
-            F.col("range_high").cast("string")
-        )
-    )
-
-    emit(
+    report(
         "MEASUREMENT_NONFINITE_VALUE",
         "measurement",
-        invalid_measurements,
+        nonfinite("value_as_number")
+        | nonfinite("range_low")
+        | nonfinite("range_high"),
         [
-            "measurement_source_value",
-            "value_as_number_text",
-            "range_low_text",
-            "range_high_text"
-        ]
+            ("measurement_source_value", col("measurement_source_value")),
+            ("value_as_number_text", col("value_as_number").cast("string")),
+            ("range_low_text", col("range_low").cast("string")),
+            ("range_high_text", col("range_high").cast("string")),
+        ],
     )
 
-    # 4. DRUG_NONFINITE_QUANTITY
-    emit(
+    report(
         "DRUG_NONFINITE_QUANTITY",
         "drug_exposure",
-        d.filter(
-            nonfinite("quantity")
-        ).withColumn(
-            "quantity_text",
-            F.col("quantity").cast("string")
-        ),
-        ["quantity_text"]
+        nonfinite("quantity"),
+        [
+            ("quantity_text", col("quantity").cast("string"))
+        ],
     )
 
-    # 5. DRUG_NEGATIVE_DAYS_SUPPLY
-    emit(
+    report(
         "DRUG_NEGATIVE_DAYS_SUPPLY",
         "drug_exposure",
-        d.filter(F.col("days_supply") < 0),
-        ["days_supply"]
+        col("days_supply") < 0,
+        [
+            ("days_supply", col("days_supply"))
+        ],
     )
 
-    # 6. DRUG_NEGATIVE_REFILLS
-    emit(
+    report(
         "DRUG_NEGATIVE_REFILLS",
         "drug_exposure",
-        d.filter(F.col("refills") < 0),
-        ["refills"]
+        col("refills") < 0,
+        [
+            ("refills", col("refills"))
+        ],
     )
