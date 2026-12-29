@@ -2,6 +2,7 @@
 
 import argparse
 import json
+from fractions import Fraction
 
 from pyspark import StorageLevel
 from pyspark.sql import functions as F
@@ -41,7 +42,9 @@ try:
         "spark.sql.adaptive.skewJoin.enabled", "true"
     )
 
-    EPSILON = 1e-6
+    PSEUDOCOUNT = 0.5
+    MIN_OBS_PER_BIN = 10
+    MAX_BINS = 10
     MIN_REFERENCE = 20
     MIN_CURRENT = 10
 
@@ -83,7 +86,24 @@ try:
         F.col("analysis_period") == "current"
     )
 
-    # Reference deciles
+    # Shared quantile grid for adaptive bin counts (2..10).
+    quantile_grid = sorted({
+        Fraction(i, k)
+        for k in range(2, MAX_BINS + 1)
+        for i in range(k + 1)
+    })
+
+    quantile_index = {
+        q: i for i, q in enumerate(quantile_grid)
+    }
+
+    def selected_quantiles(k):
+        return F.array(*[
+            F.col("quantiles")[quantile_index[Fraction(i, k)]]
+            for i in range(k + 1)
+        ])
+
+    # Reference quantiles
     bounds = (
         reference.groupBy(*keys)
         .agg(
@@ -92,17 +112,11 @@ try:
             F.max("canonical_value").alias("max_value"),
             F.percentile_approx(
                 "canonical_value",
-                [i / 10.0 for i in range(11)],
+                [float(q) for q in quantile_grid],
                 10000
             ).alias("quantiles")
         )
         .filter(F.col("reference_n") >= MIN_REFERENCE)
-        .withColumn(
-            "edges",
-            F.sort_array(
-                F.array_distinct("quantiles")
-            )
-        )
     )
 
     current_counts = (
@@ -117,14 +131,40 @@ try:
         "inner"
     )
 
+    # Select the bin count according to available observations.
+    bounds = bounds.withColumn(
+        "requested_bins",
+        F.least(
+            F.lit(MAX_BINS),
+            F.greatest(
+                F.lit(2),
+                F.floor(
+                    F.least("reference_n", "current_n")
+                    / MIN_OBS_PER_BIN
+                ).cast("int")
+            )
+        )
+    )
+
+    active_quantiles = selected_quantiles(2)
+
+    for k in range(3, MAX_BINS + 1):
+        active_quantiles = F.when(
+            F.col("requested_bins") == k,
+            selected_quantiles(k)
+        ).otherwise(active_quantiles)
+
+    bounds = bounds.withColumn(
+        "edges",
+        F.sort_array(F.array_distinct(active_quantiles))
+    ).drop("quantiles")
+
     # Handle constant or low-cardinality distributions
     constant = F.col("min_value") == F.col("max_value")
 
-    fallback_cuts = F.array(*[
-        F.col("min_value")
-        + (F.col("max_value") - F.col("min_value")) * (i / 5.0)
-        for i in range(1, 5)
-    ])
+    fallback_cuts = F.array(
+        (F.col("min_value") + F.col("max_value")) / 2.0
+    )
 
     bounds = (
         bounds
@@ -235,20 +275,20 @@ try:
         all_bins
         .withColumn(
             "reference_share",
-            (F.col("reference_count") + EPSILON)
+            (F.col("reference_count") + PSEUDOCOUNT)
             /
             (
                 F.col("reference_n")
-                + EPSILON * F.col("bin_count")
+                + PSEUDOCOUNT * F.col("bin_count")
             )
         )
         .withColumn(
             "current_share",
-            (F.col("current_count") + EPSILON)
+            (F.col("current_count") + PSEUDOCOUNT)
             /
             (
                 F.col("current_n")
-                + EPSILON * F.col("bin_count")
+                + PSEUDOCOUNT * F.col("bin_count")
             )
         )
         .withColumn(
@@ -334,6 +374,8 @@ try:
                 "drift_level",
                 "reference_n",
                 "current_n",
+                F.lit("ADAPTIVE_QUANTILES_V1").alias("binning_method"),
+                F.lit(PSEUDOCOUNT).alias("pseudocount"),
                 F.lit("2024-01-01..2025-12-31").alias(
                     "reference_period"
                 ),

@@ -271,7 +271,7 @@ def build_single_source_dataset(
         "meas_lvef_range_high": full["lvef_range_high"],
         "meas_creatinine_unit_col": full["creatinine_unit_override"],
         "drug_code": full["drug_code"],
-        "drug_start_date": _format_dates(full["admit_date"], dfmt),
+        "drug_start_date": _format_dates(full["drug_start"], dfmt),
         "drug_end_date": _format_dates(full["drug_end"], dfmt),
         "drug_days_supply": full["drug_days_supply"],
     }
