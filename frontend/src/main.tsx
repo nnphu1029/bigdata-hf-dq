@@ -1,6 +1,7 @@
 import '@fontsource-variable/inter'
 import '@fontsource-variable/jetbrains-mono'
 import { StrictMode } from 'react'
+import { ThemeProvider } from 'next-themes'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App'
@@ -13,7 +14,16 @@ Promise.all([loadRuntimeConfig(), i18nReady])
   .then(() => {
     root.render(
       <StrictMode>
-        <App />
+        <ThemeProvider
+          attribute="class"
+          defaultTheme="light"
+          enableSystem
+          enableColorScheme
+          disableTransitionOnChange
+          storageKey="medharmoniq-theme-v9"
+        >
+          <App />
+        </ThemeProvider>
       </StrictMode>,
     )
   })

@@ -19,6 +19,17 @@ from lakehouse import landing, bronze
 
 
 DAG_ID = "medharmoniq_ingestion_pipeline"
+BRONZE_DAG_ID = "medharmoniq_bronze_pipeline"
+MAPPING_DAG_ID = "medharmoniq_mapping_pipeline"
+
+PIPELINE_BY_PHASE = {
+    "bronze": BRONZE_DAG_ID,
+    "mapping": MAPPING_DAG_ID,
+    "all": DAG_ID,
+}
+
+SUPPORTED_DAGS = frozenset(PIPELINE_BY_PHASE.values())
+
 
 
 class IngestionBatchNotFoundError(RuntimeError):
@@ -137,10 +148,11 @@ def trigger_ingestion(
     validate_ai_policy(request)
     validate_batch(request)
 
+    dag_id = PIPELINE_BY_PHASE[request.phase]
     client = get_airflow_client()
 
     result = client.trigger_dag(
-        DAG_ID,
+        dag_id,
         run_id,
         request.to_airflow_conf(),
     )
@@ -148,7 +160,7 @@ def trigger_ingestion(
     run = result["run"]
 
     return IngestionResponse(
-        dag_id=DAG_ID,
+        dag_id=dag_id,
         run_id=run_id,
         source=identity["source"],
         batch_id=identity["batch_id"],
@@ -158,7 +170,7 @@ def trigger_ingestion(
         state=run["state"],
         reused=result["reused"],
         status_url=(
-            f"/api/v1/pipelines/{DAG_ID}/{run_id}"
+            f"/api/v1/pipelines/{dag_id}/{run_id}"
         ),
     )
 

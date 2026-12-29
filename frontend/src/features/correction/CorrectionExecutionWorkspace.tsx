@@ -1,3 +1,4 @@
+import { LiveTaskProgress } from '@/shared/components/LiveTaskProgress'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -408,6 +409,11 @@ export function CorrectionExecutionWorkspace({
           <p className="break-all font-mono text-xs">{latest.run_id}</p>
           <p>{t('Mode')}: {t(latest.mode)}</p>
           <p>{t('Status')}: {t(latest.state)}</p>
+          <LiveTaskProgress
+            dagId="medharmoniq_correction_lifecycle_pipeline"
+            runId={latest.run_id}
+            active={Boolean(active)}
+          />
         </div>
       )}
 
@@ -416,9 +422,7 @@ export function CorrectionExecutionWorkspace({
           <p className="text-sm text-muted-foreground">
             {t('Correction execution in progress.')}
           </p>
-          <div className="h-2 overflow-hidden rounded-full bg-muted">
-            <div className="h-full w-1/3 animate-pulse rounded-full bg-teal-600"/>
-          </div>
+
         </div>
       )}
 

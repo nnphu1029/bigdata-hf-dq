@@ -3,7 +3,9 @@ import { z } from 'zod'
 import type { components } from '../generated/distributed'
 
 export type IngestionRequest =
-  components['schemas']['IngestionRequest']
+  components['schemas']['IngestionRequest'] & {
+    rates?: Record<string, number>
+  }
 
 export type IngestionResponse =
   components['schemas']['IngestionResponse']

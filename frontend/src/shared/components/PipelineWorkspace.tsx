@@ -78,28 +78,6 @@ export function PipelineWorkspace({
         })}
       </nav>
 
-      {activeBatch && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border bg-card px-5 py-4">
-          <div className="flex items-center gap-3">
-            <Database size={20} className="text-primary" />
-            <div>
-              <p className="text-xs text-muted-foreground">{t('Active batch')}</p>
-              <p className="text-sm font-medium">{activeBatch.source}</p>
-              <p className="break-all font-mono text-xs text-muted-foreground">
-                {activeBatch.batchId}
-              </p>
-            </div>
-          </div>
-
-          <Link
-            to={batchPath('/batches')}
-            className="flex items-center gap-2 text-sm text-primary"
-          >
-            {t('Change batch')} <ArrowRight size={15} />
-          </Link>
-        </div>
-      )}
-
       {requiresBatch && !activeBatch ? (
         <div className="rounded-lg border bg-card p-10 text-center">
           <Database

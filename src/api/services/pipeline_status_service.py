@@ -1,3 +1,6 @@
+import base64
+import binascii
+import json
 from dataclasses import dataclass
 
 from pydantic import ValidationError
@@ -15,6 +18,9 @@ from api.services.airflow_errors import (
 
 from api.services.ingestion_service import (
     DAG_ID,
+    BRONZE_DAG_ID,
+    MAPPING_DAG_ID,
+    SUPPORTED_DAGS,
     resolve_identity,
 )
 
@@ -71,7 +77,7 @@ def validate_pipeline(
     dag_id: str,
     run_id: str,
 ) -> None:
-    if dag_id != DAG_ID:
+    if dag_id not in SUPPORTED_DAGS:
         raise UnsupportedPipelineError(
             "Unsupported pipeline"
         )
@@ -110,9 +116,17 @@ def restore_request(conf: dict) -> IngestionRequest:
         data.pop("batch_id", None)
 
     try:
+        if not data["uploaded"] and "rates64" in conf:
+            data["rates"] = json.loads(
+                base64.b64decode(
+                    conf["rates64"],
+                    validate=True,
+                )
+            )
+
         return IngestionRequest.model_validate(data)
 
-    except ValidationError:
+    except (ValidationError, ValueError, TypeError, binascii.Error):
         raise AirflowResponseError(
             "Unsupported pipeline configuration"
         ) from None
@@ -208,6 +222,14 @@ def fetch_pipeline_snapshot(
     request = restore_request(
         run.get("conf")
     )
+
+    expected_phase = {
+        BRONZE_DAG_ID: "bronze",
+        MAPPING_DAG_ID: "mapping",
+    }.get(dag_id)
+
+    if expected_phase and request.phase != expected_phase:
+        raise AirflowResponseError("Pipeline phase mismatch")
 
     identity = resolve_identity(
         request,

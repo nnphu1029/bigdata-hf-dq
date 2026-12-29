@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { ErrorInjection, defaultRates } from './ErrorInjection'
 import { useIngestionStore } from '../../stores/ingestion'
 import { PipelineJobMonitor } from '../../shared/components/PipelineJobMonitor'
 import { useRef, useState } from 'react'
@@ -21,8 +22,6 @@ import { formatBytes } from '../../shared/utils/format'
 
 type Method = 'synthetic' | 'upload' | 'existing'
 type Preset = NonNullable<IngestionRequest['preset']>
-type Mode = NonNullable<IngestionRequest['mode']>
-type Phase = 'bronze' | 'all'
 
 const methods = [
   {
@@ -71,10 +70,9 @@ export default function Page() {
   const [preset, setPreset] = useState<Preset>('vn_hospital')
   const [n, setN] = useState(1000)
   const [seed, setSeed] = useState(44)
+  const [rates, setRates] = useState({ ...defaultRates })
   const [source, setSource] = useState('')
   const [files, setFiles] = useState<File[]>([])
-  const [phase, setPhase] = useState<Phase>('bronze')
-  const [mode, setMode] = useState<Mode>('heuristic')
 
   const run = useIngestionStore(state => state.run)
   const setRun = useIngestionStore(state => state.setRun)
@@ -101,6 +99,12 @@ export default function Page() {
   const running = Boolean(run && !status.data?.terminal)
   const disabled = busy || running
 
+  const invalidRates = Object.values(rates).some(
+    value => !Number.isFinite(value)
+      || value < 0 || value > 100,
+  ) || Object.values(rates)
+    .reduce((sum, value) => sum + value, 0) > 100 + 1e-7
+
   async function start() {
     if (lock.current || disabled) return
 
@@ -120,13 +124,22 @@ export default function Page() {
           throw new Error('Seed must be between 0 and 999,999,999.')
         }
 
+        if (invalidRates) {
+          throw new Error('Invalid error rates')
+        }
+
         body = {
           uploaded: false,
+          rates: Object.fromEntries(
+            Object.entries(rates).map(
+              ([key, value]) => [key, value / 100],
+            ),
+          ),
           preset,
           n,
           seed,
-          phase,
-          mode,
+          phase: 'bronze',
+          mode: 'heuristic',
         }
       } else {
         let batch = method === 'upload'
@@ -168,8 +181,8 @@ export default function Page() {
           uploaded: true,
           source: batch.source,
           batch_id: batch.batch_id,
-          phase,
-          mode,
+          phase: 'bronze',
+          mode: 'heuristic',
         }
       }
 
@@ -280,6 +293,11 @@ export default function Page() {
                   />
                 </label>
               </div>
+              <ErrorInjection
+                rates={rates}
+                onChange={setRates}
+                records={n}
+              />
             </>
           )}
 
@@ -370,34 +388,6 @@ export default function Page() {
             </div>
           )}
 
-          <div className="grid gap-4 border-t pt-5 sm:grid-cols-2">
-            <label className="text-sm font-medium">
-              {t("Processing phase")}
-              <select
-                className={fieldClass}
-                value={phase}
-                onChange={e => setPhase(e.target.value as Phase)}
-              >
-                <option value="bronze">Landing → Bronze</option>
-                <option value="all">{t("Bronze + Mapping proposals")}</option>
-              </select>
-            </label>
-
-            <label className="text-sm font-medium">
-              {t("Mapping mode")}
-              <select
-                className={fieldClass}
-                value={mode}
-                disabled={phase === 'bronze'}
-                onChange={e => setMode(e.target.value as Mode)}
-              >
-                <option value="heuristic">{t("Heuristic")}</option>
-                <option value="hybrid">{t("Hybrid")}</option>
-                <option value="decision_only">{t("Decision only")}</option>
-                <option value="llm_only">{t("LLM only")}</option>
-              </select>
-            </label>
-          </div>
         </fieldset>
 
         <div className="space-y-4">
@@ -424,13 +414,14 @@ export default function Page() {
 
               <div>
                 <dt className="text-muted-foreground">{t("Processing phase")}</dt>
-                <dd className="mt-1 font-medium">{t(phase)}</dd>
+                <dd className="mt-1 font-medium">Landing → Bronze</dd>
               </div>
             </dl>
 
             <button
               disabled={
                 disabled ||
+                (method === 'synthetic' && invalidRates) ||
                 (method === 'existing' && !activeBatch)
               }
               onClick={() => void start()}

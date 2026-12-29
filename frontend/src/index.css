@@ -4,10 +4,18 @@
 
 @custom-variant dark (&:is(.dark *));
 
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+}
+
 body {
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
 }
 
 @theme inline {
@@ -233,4 +241,80 @@ code, pre {
 :focus-visible {
   outline: 2px solid var(--ring);
   outline-offset: 2px;
+}
+
+
+/* Activity panel UX */
+.activity-panel {
+  --activity-surface: #E8EEF5;
+  --activity-header: #DCE5EF;
+  --activity-tab-surface: #E1E9F2;
+  --activity-tab-active: #CFE4F4;
+  --activity-accent: #0369A1;
+  --activity-border: #B9C8D8;
+
+  background: var(--activity-surface);
+  border-color: var(--activity-border);
+}
+
+.dark .activity-panel {
+  --activity-surface: #111C2C;
+  --activity-header: #18263A;
+  --activity-tab-surface: #142235;
+  --activity-tab-active: #203B50;
+  --activity-accent: #38BDF8;
+  --activity-border: #334155;
+}
+
+.activity-header {
+  background: var(--activity-header);
+}
+
+.activity-accent {
+  color: var(--activity-accent);
+}
+
+.activity-tabs {
+  background: var(--activity-tab-surface);
+  border-color: var(--activity-border);
+}
+
+.activity-tab {
+  color: var(--muted-foreground);
+  border-bottom: 2px solid transparent;
+}
+
+.activity-tab:hover {
+  color: var(--activity-accent);
+}
+
+.activity-tab[aria-pressed="true"] {
+  color: var(--activity-accent);
+  background: var(--activity-tab-active);
+  border-bottom-color: var(--activity-accent);
+  font-weight: 600;
+}
+
+.activity-resize-handle {
+  display: flex;
+  flex-shrink: 0;
+  height: 8px;
+  align-items: center;
+  justify-content: center;
+  background: var(--activity-header);
+  cursor: ns-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.activity-resize-handle span {
+  width: 36px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--activity-border);
+}
+
+.activity-resize-handle:hover span,
+.activity-resize-handle:focus-visible span {
+  background: var(--activity-accent);
 }

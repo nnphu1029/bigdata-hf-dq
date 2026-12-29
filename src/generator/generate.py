@@ -111,8 +111,17 @@ def add_cdm_events(df, rng):
     df["condition_concept_override"] = pd.Series(pd.NA, index=df.index, dtype="Int64")
     df["creatinine_unit_override"] = ""
     df["drug_code"] = np.where(rng.random(n) < 0.7, rng.choice(["DEMO_DRUG_1", "DEMO_DRUG_2", "DEMO_DRUG_3"], n), "")
-    df["drug_days_supply"] = rng.choice([7, 14, 28], n)
-    df["drug_end"] = df["admit_date"] + pd.to_timedelta(df["drug_days_supply"] - 1, unit="D")
+    has_drug = df["drug_code"].ne("")
+    drug_days = rng.choice([7, 14, 28], n)
+
+    df["drug_start"] = df["admit_date"].where(has_drug)
+    df["drug_days_supply"] = (
+        pd.Series(drug_days, index=df.index, dtype="Int64")
+        .where(has_drug)
+    )
+    df["drug_end"] = (
+        df["admit_date"] + pd.to_timedelta(drug_days - 1, unit="D")
+    ).where(has_drug)
 
 
 def inject_errors(clean, rng, rates=None, *, cdm=False):
@@ -128,12 +137,15 @@ def inject_errors(clean, rng, rates=None, *, cdm=False):
     truth = []
     used = np.zeros(n, dtype=bool)
 
-    def pick(rate, eligible=True):
+    def pick_count(count, eligible=True):
         free = np.where(~used & eligible)[0]
-        k = min(int(n * rate), len(free))
+        k = min(count, len(free))
         sel = rng.choice(free, k, replace=False)
         used[sel] = True
         return sel
+
+    def pick(rate, eligible=True):
+        return pick_count(int(n * rate), eligible)
 
     def log(sel, etype, field):
         truth.append(pd.DataFrame({
@@ -155,16 +167,29 @@ def inject_errors(clean, rng, rates=None, *, cdm=False):
         df.loc[s, "_unit_err"] = True
     log(s, "unit", "creatinine")
 
-    s = pick(rates.get("temporal", 0))
-    h = len(s) // 2
-    a, b = s[:h], s[h:]
     if cdm:
+        requested = min(
+            int(n * rates.get("temporal", 0)),
+            int((~used).sum()),
+        )
+
+        b = pick_count(
+            requested - requested // 2,
+            df["drug_start"].notna().to_numpy(),
+        )
+        a = pick_count(requested - len(b))
+
         df.loc[a, "condition_end"] = df.loc[a, "admit_date"] - pd.Timedelta(days=1)
-        df.loc[b, "drug_code"] = "DEMO_DRUG_1"
-        df.loc[b, "drug_end"] = df.loc[b, "admit_date"] - pd.Timedelta(days=1)
+        original_start = df.loc[b, "drug_start"].copy()
+        df.loc[b, "drug_start"] = df.loc[b, "drug_end"]
+        df.loc[b, "drug_end"] = original_start
+
         log(a, "temporal", "condition_end_date")
         log(b, "temporal", "drug_exposure_end_date")
     else:
+        s = pick(rates.get("temporal", 0))
+        h = len(s) // 2
+        a, b = s[:h], s[h:]
         df.loc[a, "discharge_date"] = df.loc[a, "admit_date"] - pd.to_timedelta(rng.integers(1, 10, len(a)), unit="D")
         log(a, "temporal", "discharge_date")
         df.loc[b, "death_date"] = df.loc[b, "admit_date"] - pd.to_timedelta(rng.integers(1, 100, len(b)), unit="D")
@@ -250,7 +275,7 @@ def to_hospital_formats(df, dup, *, cdm=False):
                           "condition_concept_override", "drug_code", "drug_days_supply"):
                 out[name][field] = source[field]
             out[name]["condition_end"] = source["condition_end"].dt.strftime("%Y-%m-%d")
-            out[name]["drug_start"] = source["admit_date"].dt.strftime("%Y-%m-%d")
+            out[name]["drug_start"] = source["drug_start"].dt.strftime("%Y-%m-%d")
             out[name]["drug_end"] = source["drug_end"].dt.strftime("%Y-%m-%d")
     return out
 

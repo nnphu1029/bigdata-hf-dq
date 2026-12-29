@@ -1,3 +1,4 @@
+import { LiveTaskProgress } from '@/shared/components/LiveTaskProgress'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Link, useSearchParams } from 'react-router-dom'
@@ -234,10 +235,12 @@ function Workspace({ source, batchId }: {
             {t('Status')}: {t(state ?? 'unknown')}
           </p>
 
-          {busy && !status.isError && (
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-muted">
-              <div className="h-full w-1/3 animate-pulse rounded-full bg-teal-600"/>
-            </div>
+          {statusMatches && (
+            <LiveTaskProgress
+              dagId="medharmoniq_data_quality_pipeline"
+              runId={runId}
+              active={busy}
+            />
           )}
 
           {status.isError && (

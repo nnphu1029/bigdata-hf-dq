@@ -10,7 +10,7 @@ interface Props {
   status: PipelineStatus
 }
 
-function StateIcon({
+export function StateIcon({
   state,
   expectedSkip = false,
 }: {
@@ -75,7 +75,7 @@ export function PipelineJobMonitor({ status }: Props) {
               className="flex flex-wrap items-center gap-4 p-4"
             >
               <StateIcon
-                state={t(task.state)}
+                state={task.state}
                 expectedSkip={task.expected_skip}
               />
 

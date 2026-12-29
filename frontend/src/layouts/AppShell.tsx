@@ -15,16 +15,16 @@ export function AppShell() {
     .find(item => item.path === pathname)?.label ?? 'Workspace'
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-background text-foreground">
+    <div className="flex h-full min-h-0 w-full overflow-hidden bg-background text-foreground">
       <Sidebar
         collapsed={collapsed}
         onToggle={toggleSidebar}
       />
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <Header title={title} />
 
-        <main className="min-h-0 flex-1 overflow-auto p-6">
+        <main className="min-h-0 min-w-0 flex-1 overflow-auto overscroll-contain p-6">
           <Outlet />
         </main>
 

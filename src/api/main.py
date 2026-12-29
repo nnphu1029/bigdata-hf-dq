@@ -93,3 +93,7 @@ app.include_router(gold.router)
 from api.routers.dq_serving import router as dq_serving_router
 
 app.include_router(dq_serving_router)
+
+
+from api.routers import system_monitor
+app.include_router(system_monitor.router)

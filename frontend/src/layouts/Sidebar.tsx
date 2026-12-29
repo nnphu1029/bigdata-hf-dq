@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useActiveBatch } from '../shared/hooks/use-active-batch'
 import { NavLink } from 'react-router-dom'
-import { HeartPulse, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { navigation } from '../shared/constants/navigation'
 
 interface Props {
@@ -14,16 +14,23 @@ export function Sidebar({ collapsed, onToggle }: Props) {
   const { batchPath } = useActiveBatch()
   return (
     <aside
-      className="flex h-full shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200"
+      className="flex h-full min-h-0 shrink-0 flex-col overflow-hidden border-r transition-[width] duration-200"
       style={{
-        width: collapsed ? 64 : 240,
+        width: collapsed
+          ? 'var(--sidebar-collapsed-width)'
+          : 'var(--sidebar-width)',
         background: 'var(--sidebar)',
         color: 'var(--sidebar-foreground)',
         borderColor: 'var(--sidebar-border)',
       }}
     >
       <div className="flex h-16 shrink-0 items-center gap-3 px-4">
-        <HeartPulse className="size-7 shrink-0 text-teal-400" />
+        <img
+          src="/favicon.svg"
+          alt=""
+          aria-hidden="true"
+          className="size-9 shrink-0"
+        />
         {!collapsed && (
           <div className="whitespace-nowrap">
             <div className="text-lg font-semibold">MedHarmoniQ</div>
@@ -34,7 +41,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
         )}
       </div>
 
-      <nav className="flex-1 overflow-y-auto px-2 py-4">
+      <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-2 py-4">
         {navigation.map(group => (
           <section key={t(group.label)} className="mb-6">
             {!collapsed && (
@@ -71,7 +78,7 @@ export function Sidebar({ collapsed, onToggle }: Props) {
         type="button"
         onClick={onToggle}
         aria-label={collapsed ? t('Expand sidebar') : t('Collapse sidebar')}
-        className="flex h-12 items-center justify-center gap-3 border-t border-slate-700 text-slate-400 hover:text-white"
+        className="flex h-12 shrink-0 items-center justify-center gap-3 border-t border-slate-700 text-slate-400 hover:text-white"
       >
         {collapsed
           ? <PanelLeftOpen size={18} />
@@ -80,8 +87,8 @@ export function Sidebar({ collapsed, onToggle }: Props) {
       </button>
 
       {!collapsed && (
-        <div className="px-4 py-3 text-xs text-slate-500">
-          {t('MedHarmoniQ V9 · Development')}
+        <div className="shrink-0 px-4 py-3 text-xs text-slate-500">
+          {t('MedHarmoniQ')}
         </div>
       )}
     </aside>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Languages, CircleUserRound } from 'lucide-react'
+import { ThemeSelector } from '../shared/components/ThemeSelector'
 import { ActiveBatchStatus } from '../shared/components/ActiveBatchStatus'
 import { useHealth } from '../api/hooks/use-health'
 import { getRuntimeConfig } from '../app/runtime-config'
@@ -57,6 +58,8 @@ export function Header({ title }: Props) {
             <option value="en">EN</option>
           </select>
         </div>
+
+        <ThemeSelector />
 
         <CircleUserRound
           size={22}

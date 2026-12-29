@@ -109,6 +109,9 @@ def normalize_tasks(
     tasks = []
 
     for task_id in TASK_ORDER:
+        if task_id not in required:
+            continue
+
 
         raw = snapshot.tasks.get(
             task_id, {}

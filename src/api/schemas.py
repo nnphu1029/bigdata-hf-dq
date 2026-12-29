@@ -1,3 +1,6 @@
+import base64
+import json
+import math
 from datetime import datetime
 
 from typing import Literal
@@ -30,6 +33,9 @@ GeneratorPreset = Literal[
     "unseen_vn_abbrev",
     "header_blind",
 ]
+
+
+GENERATOR_ERROR_TYPES = frozenset(('missing', 'range', 'unit', 'temporal', 'coding', 'outlier', 'duplicate'))
 
 
 class IngestionRequest(BaseModel):
@@ -70,8 +76,29 @@ class IngestionRequest(BaseModel):
         le=999999999,
     )
 
+    rates: dict[str, float] | None = None
+
     @model_validator(mode="after")
     def validate_ingestion(self):
+        if self.rates is not None:
+            if self.uploaded:
+                raise ValueError(
+                    "Error injection requires synthetic data"
+                )
+
+            if set(self.rates) - GENERATOR_ERROR_TYPES:
+                raise ValueError("Unsupported error type")
+
+            if any(
+                not math.isfinite(value)
+                or not 0 <= value <= 1
+                for value in self.rates.values()
+            ):
+                raise ValueError("Invalid error rate")
+
+            if math.fsum(self.rates.values()) > 1 + 1e-9:
+                raise ValueError("Total error rate exceeds 100%")
+
         if self.uploaded:
             if self.source is None or self.batch_id is None:
                 raise ValueError(
@@ -139,6 +166,16 @@ class IngestionRequest(BaseModel):
                     else 44
                 ),
             })
+
+        if not self.uploaded and self.rates is not None:
+            conf["rates64"] = base64.b64encode(
+                json.dumps(
+                    self.rates,
+                    sort_keys=True,
+                    separators=(",", ":"),
+                    allow_nan=False,
+                ).encode("utf-8")
+            ).decode("ascii")
 
         return conf
 
