@@ -54,7 +54,7 @@ with DAG(
         task_id="sync_verified_dq_serving",
         bash_command=COMMAND.replace(
             "~/bigdata-hf-dq/src/lakehouse/correction_lifecycle_remote_v4.sh",
-            "~/bigdata-hf-dq-v9/src/lakehouse/correction_serving_remote_v4.sh",
+            "~/bigdata-hf-dq/src/lakehouse/correction_serving_remote_v4.sh",
         ),
         env={
             "LIFECYCLE_REQUEST":

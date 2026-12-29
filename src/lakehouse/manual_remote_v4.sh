@@ -13,7 +13,7 @@ ISSUE="$5"
 [[ "$RUN" =~ ^[a-f0-9]{32}$ ]]
 [[ "$SELECTION" =~ ^[a-f0-9]{32}$ ]]
 
-cd "$HOME/bigdata-hf-dq-v9"
+cd "$HOME/bigdata-hf-dq"
 
 source "$HOME/.venvs/medharmoniq-ml/bin/activate"
 source "$HOME/.config/medharmoniq/s3.env"

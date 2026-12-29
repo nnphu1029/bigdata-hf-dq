@@ -15,7 +15,7 @@ from delete_preflight_v4 import (
 )
 
 from delete_executor_v4 import assert_equal
-from update_preflight_v4 import validate_update
+from update_preflight_v4 import RULES, validate_update
 
 from spark_session import (
     create_spark_session,
@@ -29,9 +29,14 @@ def main():
         envelope = json.load(file)
 
     require(
-        envelope["mode"] == "REGISTERED_EXECUTION",
-        "Registered execution required",
+        envelope["mode"] in (
+            "REGISTERED_EXECUTION",
+            "VERIFY_ONLY",
+        ),
+        "Invalid UPDATE execution mode",
     )
+
+    verify_only = envelope["mode"] == "VERIFY_ONLY"
 
     spark = create_spark_session(
         "MedHarmoniQ-UpdateExecutor-V4",
@@ -87,10 +92,18 @@ def main():
         contract = plan["contract"]
         table = plan["table"]
 
+        rule = plan["rule_id"]
+
         require(
-            table == "condition_occurrence"
-            and plan["rule_id"] == "CONDITION_DATE_ORDER",
-            "Unsupported initial UPDATE execution",
+            rule in RULES,
+            "Unsupported UPDATE rule",
+        )
+
+        target_table, *update_columns = RULES[rule]
+
+        require(
+            table == target_table,
+            "UPDATE rule and target table mismatch",
         )
 
         require(
@@ -137,16 +150,18 @@ def main():
         source_count = base.count()
 
         require(
-            affected * 2 == plan["operation_count"],
-            "Incomplete date operations",
+            affected * len(update_columns)
+            == plan["operation_count"],
+            "Incomplete UPDATE operations",
         )
 
         root = "s3a://silver/" + plan["revision_prefix"]
         target_path = f"{root}/tables/{table}"
 
-        expected.write.format("delta").mode(
-            "errorifexists"
-        ).save(target_path)
+        if not verify_only:
+            expected.write.format("delta").mode(
+                "errorifexists"
+            ).save(target_path)
 
         result = persist(
             spark.read.format("delta")
@@ -166,7 +181,11 @@ def main():
             "Exact UPDATE result mismatch",
         )
 
-        print("[PASS] Revision table persisted")
+        print(
+            "[PASS] Existing revision table verified"
+            if verify_only
+            else "[PASS] Revision table persisted"
+        )
         print("[PASS] Exact UPDATE result verification")
 
         audit = (
@@ -184,9 +203,10 @@ def main():
 
         audit_path = f"{root}/update_audit"
 
-        audit.write.format("delta").mode(
-            "errorifexists"
-        ).save(audit_path)
+        if not verify_only:
+            audit.write.format("delta").mode(
+                "errorifexists"
+            ).save(audit_path)
 
         actual_audit = (
             spark.read.format("delta")
@@ -200,7 +220,16 @@ def main():
             "UPDATE audit mismatch",
         )
 
-        print("[PASS] UPDATE audit persisted")
+        require(
+            latest_version(spark, audit_path) == 0,
+            "Invalid UPDATE audit version",
+        )
+
+        print(
+            "[PASS] Existing UPDATE audit verified"
+            if verify_only
+            else "[PASS] UPDATE audit persisted"
+        )
 
         verify_base_versions(spark, contract)
 
@@ -217,9 +246,25 @@ def main():
             "base_mutations": 0,
         }
 
-        spark.createDataFrame([receipt]).coalesce(1).write.mode(
-            "errorifexists"
-        ).json(f"{root}/receipt")
+        if verify_only:
+
+            stored = spark.read.json(
+                f"{root}/receipt"
+            ).take(2)
+
+            require(
+                len(stored) == 1
+                and stored[0].asDict(recursive=True) == receipt,
+                "Existing UPDATE receipt mismatch",
+            )
+
+            print("[PASS] Existing UPDATE receipt verified")
+
+        else:
+
+            spark.createDataFrame([receipt]).coalesce(1).write.mode(
+                "errorifexists"
+            ).json(f"{root}/receipt")
 
         print("[PASS] Parent Silver revision preserved")
 
@@ -230,6 +275,11 @@ def main():
         print("REVISION RECORDS:", result.count())
         print("AUDIT ROWS:", actual_audit.count())
         print("ORIGINAL SILVER MUTATIONS: 0")
+        print("MODE:", envelope["mode"])
+
+        if verify_only:
+            print("REVISION WRITES: 0")
+
         print("RESULT: PASS")
 
     finally:

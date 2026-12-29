@@ -70,6 +70,7 @@ try:
 
     issues = []
     executed_rules = set()
+    row_batches = {}
 
 
     def emit(rule_id, table_name, df, evidence_cols):
@@ -131,6 +132,22 @@ try:
 
         executed_rules.add(rule_id)
         issues.append(result)
+
+
+    def emit_row(rule_id, table_name, predicate, evidence):
+
+        rule = catalog[rule_id]
+
+        if rule["enabled"].strip().lower() not in {
+            "true", "1", "yes", "y"
+        }:
+            return
+
+        executed_rules.add(rule_id)
+
+        row_batches.setdefault(table_name, []).append(
+            (rule_id, predicate, evidence)
+        )
 
 
     # 1. CONCEPT_ID_NEGATIVE
@@ -198,22 +215,11 @@ try:
     # 3. DRUG_DATE_ORDER
     d = tables["drug_exposure"]
 
-    emit(
-        "DRUG_DATE_ORDER",
-        "drug_exposure",
-        d.filter(
-            (F.col("drug_exposure_end_date") <
-             F.col("drug_exposure_start_date"))
-            |
-            (F.col("drug_exposure_end_datetime") <
-             F.col("drug_exposure_start_datetime"))
-        ),
-        [
-            "drug_exposure_start_date",
-            "drug_exposure_end_date",
-            "drug_exposure_start_datetime",
-            "drug_exposure_end_datetime"
-        ]
+    emit_row(
+        'DRUG_DATE_ORDER',
+        'drug_exposure',
+        (F.col('drug_exposure_end_date') < F.col('drug_exposure_start_date')) | (F.col('drug_exposure_end_datetime') < F.col('drug_exposure_start_datetime')),
+        [(name, F.col(name)) for name in ['drug_exposure_start_date', 'drug_exposure_end_date', 'drug_exposure_start_datetime', 'drug_exposure_end_datetime']],
     )
 
 
@@ -367,17 +373,11 @@ try:
         )
     )
 
-    emit(
-        "MEASUREMENT_OUTSIDE_RECORDED_RANGE",
-        "measurement",
-        outside_range,
-        [
-            "measurement_source_value",
-            "value_as_number",
-            "range_low",
-            "range_high",
-            "unit_source_value"
-        ]
+    emit_row(
+        'MEASUREMENT_OUTSIDE_RECORDED_RANGE',
+        'measurement',
+        F.col('value_as_number').isNotNull() & ((F.col('value_as_number') < F.col('range_low')) | (F.col('value_as_number') > F.col('range_high'))),
+        [(name, F.col(name)) for name in ['measurement_source_value', 'value_as_number', 'range_low', 'range_high', 'unit_source_value']],
     )
 
 
@@ -391,13 +391,38 @@ try:
     # Validity and consistency rules
     from validity_rules import run_validity_rules
 
-    run_validity_rules(tables, emit)
+    run_validity_rules(tables, emit, emit_row=emit_row)
 
 
     # Remaining OMOP rules
     from remaining_rules import run_remaining_rules
 
     run_remaining_rules(tables, definitions, emit)
+
+    from row_rule_groups import build_row_findings
+
+    for table_name, rules in row_batches.items():
+
+        pk, date_col = table_spec[table_name]
+
+        findings = build_row_findings(
+            tables[table_name],
+            table_name,
+            pk,
+            date_col,
+            rules,
+            catalog,
+            batch_id,
+            dq_run_id,
+            publication_sha256,
+        )
+
+        issues.append(findings)
+
+        print(
+            f"GROUPED RULES: {table_name} {len(rules)}"
+        )
+
 
     # Validate rule coverage against catalog
     expected_rules = {

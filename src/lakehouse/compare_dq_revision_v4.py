@@ -96,11 +96,6 @@ def main():
             if row.after > row.before
         ]
 
-        require(
-            not regressions,
-            "New rule violations detected",
-        )
-
         print("========== RULE COMPARISON V4 ==========")
 
         for row in rows:
@@ -118,6 +113,19 @@ def main():
         print("TARGET FINDINGS RESOLVED:", selected.before)
         print("REGRESSED RULES:", len(regressions))
         print("CDM MUTATIONS: 0")
+
+        for row in regressions:
+            print(
+                f"[REGRESSION] {row.rule_id}: "
+                f"{row.before} -> {row.after}",
+                flush=True,
+            )
+
+        require(
+            not regressions,
+            "New rule violations detected",
+        )
+
         receipt = {
             "target_rule": target,
             "before_artifact": plan["before"],

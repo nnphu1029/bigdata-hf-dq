@@ -40,8 +40,8 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:8001',
-      '/health': 'http://127.0.0.1:8001',
+      '/api': 'http://127.0.0.1:8000',
+      '/health': 'http://127.0.0.1:8000',
     },
 
   },
@@ -50,8 +50,8 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
     proxy: {
-      '/api': 'http://127.0.0.1:8001',
-      '/health': 'http://127.0.0.1:8001',
+      '/api': 'http://127.0.0.1:8000',
+      '/health': 'http://127.0.0.1:8000',
     },
 
   },

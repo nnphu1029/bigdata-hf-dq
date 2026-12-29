@@ -18,7 +18,7 @@ ssh -i "$HOME/.ssh/id_ed25519_airflow" \
     -o StrictHostKeyChecking=yes \
     -o ConnectTimeout=15 \
     ngocphu@192.168.1.186 \
-    "bash ~/bigdata-hf-dq-v9/src/lakehouse/manual_remote_v4.sh '$MODE' '$RUN' '$SELECTION' '$CONTEXT' '$ISSUE'"
+    "bash ~/bigdata-hf-dq/src/lakehouse/manual_remote_v4.sh '$MODE' '$RUN' '$SELECTION' '$CONTEXT' '$ISSUE'"
 """
 
 with DAG(

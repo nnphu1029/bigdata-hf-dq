@@ -2,6 +2,7 @@
 
 import argparse
 import uuid
+import re
 
 from sqlalchemy import text
 
@@ -61,20 +62,19 @@ def init_ledger(conn):
     """)
 
 
-def build_rollback(conn, s3, execution_id):
+def build_rollback(
+    conn, s3, execution_id, *,
+    dq_run_id=None, recheck_sha=None,
+):
 
     row = conn.execute(text(f"""
         SELECT e.*,
                c.status AS run_status,
-               r.dq_run_id AS recheck_run_id,
-               r.manifest_key AS recheck_key,
-               r.manifest_sha256 AS recheck_sha256,
                d.decision,
                d.proposal_sha256 AS approved_proposal_sha256,
                d.operations_sha256 AS approved_operations_sha256
         FROM {EXECUTION} e
         JOIN {RUN} c USING (correction_run_id)
-        JOIN {RECHECK} r USING (execution_id)
         JOIN {DECISION} d
             USING (correction_run_id, proposal_id)
         WHERE e.execution_id = :id
@@ -104,11 +104,46 @@ def build_rollback(conn, s3, execution_id):
         "Unsupported rollback operation",
     )
 
-    current, _ = build_revision_contract(
+    require(
+        (dq_run_id is None) == (recheck_sha is None),
+        "DQ run ID and manifest SHA required together",
+    )
+
+    registered = None
+
+    if conn.execute(
+        text("SELECT to_regclass(:name)"),
+        {"name": RECHECK},
+    ).scalar_one() is not None:
+        registered = conn.execute(text(f"""
+            SELECT * FROM {RECHECK}
+            WHERE execution_id = :id
+        """), {"id": execution_id}).mappings().one_or_none()
+
+    if registered is not None:
+        require(
+            dq_run_id is None or (
+                dq_run_id == registered["dq_run_id"]
+                and recheck_sha == registered["manifest_sha256"]
+            ),
+            "Conflicting recheck evidence",
+        )
+        dq_run_id = registered["dq_run_id"]
+        recheck_sha = registered["manifest_sha256"]
+
+    require(
+        isinstance(dq_run_id, str)
+        and re.fullmatch(r"[a-f0-9]{32}", dq_run_id)
+        and isinstance(recheck_sha, str)
+        and re.fullmatch(r"[a-f0-9]{64}", recheck_sha),
+        "Valid recheck evidence required",
+    )
+
+    current, before = build_revision_contract(
         conn,
         s3,
         execution_id,
-        row["recheck_run_id"],
+        dq_run_id,
         allow_partial=plan["contract"]["partial"],
     )
 
@@ -120,18 +155,45 @@ def build_rollback(conn, s3, execution_id):
         )
     }
 
-    verified_current, current_dq, resolved_execution = resolve_inputs(
-        s3,
-        **current_identity,
-        allow_partial=current["partial"],
-    )
+    if registered is not None:
+        verified_current, current_dq, resolved_execution = resolve_inputs(
+            s3,
+            **current_identity,
+            allow_partial=current["partial"],
+        )
 
-    require(
-        resolved_execution == execution_id
-        and digest(verified_current) == digest(current)
-        and digest(current_dq) == row["recheck_sha256"],
-        "Current DQ recheck not verified",
-    )
+        require(
+            resolved_execution == execution_id
+            and digest(verified_current) == digest(current)
+            and digest(current_dq) == recheck_sha,
+            "Current DQ recheck not verified",
+        )
+
+    else:
+        from lakehouse.dq_publication_v4 import build_manifest
+
+        current_dq = read_json(
+            s3,
+            current["output_prefix"] + "/manifest.json",
+            recheck_sha,
+        )
+
+        expected = build_manifest(s3, current)
+
+        expected.update({
+            "input_mode": "CORRECTION_REVISION",
+            "execution_id": execution_id,
+            "revision_manifest_sha256":
+                current["publication_sha256"],
+            "previous_dq_manifest_sha256": digest(before),
+        })
+
+        require(
+            digest(current_dq) == digest(expected) == recheck_sha,
+            "Recheck evidence integrity failure",
+        )
+
+        print("[PASS] Unverified correction evidence validated")
 
     parent_identity = {
         name: plan["identity"][name]
@@ -251,6 +313,9 @@ def main():
         action="store_true",
     )
 
+    parser.add_argument("--dq-run-id")
+    parser.add_argument("--recheck-sha")
+
     args = parser.parse_args()
 
     engine = get_engine()
@@ -263,7 +328,9 @@ def main():
             lock(conn)
 
             preview, prefix = build_rollback(
-                conn, s3, args.execution_id
+                conn, s3, args.execution_id,
+                dq_run_id=args.dq_run_id,
+                recheck_sha=args.recheck_sha,
             )
 
         print("========== ROLLBACK PREFLIGHT V4 ==========")
@@ -310,7 +377,9 @@ def main():
             lock(conn)
 
             current, current_prefix = build_rollback(
-                conn, s3, args.execution_id
+                conn, s3, args.execution_id,
+                dq_run_id=args.dq_run_id,
+                recheck_sha=args.recheck_sha,
             )
 
             require(
