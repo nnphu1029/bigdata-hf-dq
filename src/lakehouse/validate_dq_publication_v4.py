@@ -73,6 +73,17 @@ def main():
     try:
         frames = {}
         receipts = {}
+        artifact_statistics = {}
+
+        sum_fields = {
+            "rule_summary": ["issue_count"],
+            "iqr_summary": ["outlier_count"],
+            "issue_groups": ["issue_count"],
+            "table_metrics": [
+                "total_records",
+                "affected_records",
+            ],
+        }
         checks = []
 
         def check(name, condition):
@@ -102,12 +113,59 @@ def main():
                     F.lit(contract[column])
                 )
 
-            stats = df.agg(
+            expressions = [
                 F.count("*").alias("rows"),
                 F.count(
                     F.when(~valid, 1)
                 ).alias("invalid"),
-            ).first()
+            ]
+
+            for field in sum_fields.get(name, []):
+                expressions.append(
+                    F.coalesce(
+                        F.sum(field), F.lit(0)
+                    ).alias(f"sum_{field}")
+                )
+
+            if name == "psi_summary":
+                expressions.append(
+                    F.count(
+                        F.when(F.col("psi") >= 0.10, 1)
+                    ).alias("drift_count")
+                )
+
+            if name == "if_scores":
+                expressions.append(
+                    F.count(
+                        F.when(F.col("anomaly_label") == -1, 1)
+                    ).alias("anomaly_count")
+                )
+
+            if name == "issues_detail":
+                expressions.append(
+                    F.countDistinct(
+                        F.struct(F.col("issue_id"))
+                    ).alias("unique_issue_ids")
+                )
+
+            if name == "issue_groups":
+                expressions.append(
+                    F.countDistinct(
+                        F.struct(F.col("group_id"))
+                    ).alias("unique_group_ids")
+                )
+
+            if name in {"if_summary", "dq_summary"}:
+                expressions.append(
+                    F.first(
+                        F.struct(*[
+                            F.col(c) for c in df.columns
+                        ])
+                    ).alias("summary_row")
+                )
+
+            stats = df.agg(*expressions).first()
+            artifact_statistics[name] = stats
 
             check(
                 f"{name}: lineage",
@@ -129,12 +187,7 @@ def main():
             return receipts[name]["rows"]
 
         def sum_column(name, column):
-            return frames[name].agg(
-                F.coalesce(
-                    F.sum(column),
-                    F.lit(0),
-                )
-            ).first()[0]
+            return artifact_statistics[name][f"sum_{column}"]
 
         # Verify cross-artifact consistency.
 
@@ -163,9 +216,8 @@ def main():
 
         check(
             "PSI summary consistency",
-            frames["psi_summary"].filter(
-                F.col("psi") >= 0.10
-            ).count() == count("psi_issues"),
+            artifact_statistics["psi_summary"]["drift_count"]
+            == count("psi_issues"),
         )
 
         check(
@@ -173,9 +225,9 @@ def main():
             count("if_summary") == 1,
         )
 
-        if_summary = frames[
+        if_summary = artifact_statistics[
             "if_summary"
-        ].first().asDict()
+        ]["summary_row"].asDict()
 
         check(
             "Isolation Forest score coverage",
@@ -188,9 +240,7 @@ def main():
             "Isolation Forest anomaly count",
             if_summary["anomaly_count"]
             == count("if_issues")
-            == frames["if_scores"].filter(
-                F.col("anomaly_label") == -1
-            ).count(),
+            == artifact_statistics["if_scores"]["anomaly_count"],
         )
 
         check(
@@ -231,16 +281,13 @@ def main():
 
         check(
             "Unique issue IDs",
-            issues.select(
-                "issue_id"
-            ).distinct().count() == total,
+            artifact_statistics["issues_detail"]["unique_issue_ids"]
+            == total,
         )
 
         check(
             "Unique group IDs",
-            frames["issue_groups"].select(
-                "group_id"
-            ).distinct().count()
+            artifact_statistics["issue_groups"]["unique_group_ids"]
             == count("issue_groups"),
         )
 
@@ -249,9 +296,9 @@ def main():
             count("dq_summary") == 1,
         )
 
-        summary = frames[
+        summary = artifact_statistics[
             "dq_summary"
-        ].first().asDict()
+        ]["summary_row"].asDict()
 
         summary.pop("computed_at", None)
 
