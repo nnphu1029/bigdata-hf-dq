@@ -113,10 +113,10 @@ docker run --rm \
   apache/spark:3.5.10-python3 \
   --master spark://192.168.1.186:7077 \
   --deploy-mode client \
-  --driver-memory 2g \
+  --driver-memory "${SPARK_DRIVER_MEMORY:-2g}" \
   --executor-memory "${SPARK_EXECUTOR_MEMORY:-2g}" \
-  --executor-cores 2 \
-  --total-executor-cores 6 \
+  --executor-cores "${SPARK_EXECUTOR_CORES:-2}" \
+  --total-executor-cores "${SPARK_TOTAL_EXECUTOR_CORES:-8}" \
   --driver-class-path "$CLASSPATH" \
   --conf "spark.executor.extraClassPath=$CLASSPATH" \
   --conf spark.driver.host=192.168.1.186 \
