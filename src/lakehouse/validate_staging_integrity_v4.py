@@ -14,7 +14,7 @@ def count_if(condition):
     )
 
 
-def profile_table(frame, table, expected_rows):
+def profile_table(frame, table, expected_rows, person_keys=None):
 
     schema = SCHEMA[table]
     pk = schema["primary_key"]
@@ -73,6 +73,16 @@ def profile_table(frame, table, expected_rows):
             ).alias(f"length__{name}")
         )
 
+    if person_keys is not None:
+        # validate_integrity supplies the distinct person keys.
+        frame = frame.join(
+            person_keys.withColumn("_fk_found", F.lit(1)),
+            "person_id", "left",
+        )
+        expressions.append(
+            count_if(F.col("_fk_found").isNull()).alias("orphan_fk")
+        )
+
     stats = frame.agg(
         *expressions
     ).first().asDict()
@@ -108,7 +118,7 @@ def profile_table(frame, table, expected_rows):
         ),
     }
 
-    return {
+    result = {
         "expected_rows": expected_rows,
         "actual_rows": rows,
         "distinct_primary_keys": stats["distinct_pk"],
@@ -120,6 +130,12 @@ def profile_table(frame, table, expected_rows):
         "data_scan_completed": True,
         "checks": checks,
     }
+
+    if person_keys is not None:
+        result["orphan_person_fk"] = stats["orphan_fk"]
+        result["checks"]["person_fk"] = stats["orphan_fk"] == 0
+
+    return result
 
 
 def validate_foreign_keys(frame, person_keys):
@@ -142,7 +158,7 @@ def validate_integrity(frames, contract):
 
     person_keys = (
         frames["person"]
-        .select("person_id")
+        .select("person_id").distinct()
         .persist(StorageLevel.MEMORY_AND_DISK)
     )
 
@@ -159,20 +175,8 @@ def validate_integrity(frames, contract):
                 frames[table],
                 table,
                 contract["tables"][table],
+                person_keys=person_keys if table != "person" else None,
             )
-
-            if table != "person":
-
-                orphan_count = validate_foreign_keys(
-                    frames[table],
-                    person_keys,
-                )
-
-                result["orphan_person_fk"] = orphan_count
-
-                result["checks"]["person_fk"] = (
-                    orphan_count == 0
-                )
 
             passed = all(
                 result["checks"].values()
@@ -458,6 +462,16 @@ def validate_lineage(frames, contract):
             "left_anti",
         ).count()
 
+    def missing_both(left, right, keys):
+        # Preserve row multiplicities, including duplicate and NULL keys.
+        lhs = left.groupBy(*keys).agg(F.count("*").alias("_left_n"))
+        rhs = right.groupBy(*keys).agg(F.count("*").alias("_right_n"))
+        counts = lhs.join(rhs, keys, "full_outer").agg(
+            F.coalesce(F.sum(F.when(F.col("_right_n").isNull(), F.col("_left_n"))), F.lit(0)).alias("left_only"),
+            F.coalesce(F.sum(F.when(F.col("_left_n").isNull(), F.col("_right_n"))), F.lit(0)).alias("right_only"),
+        ).first()
+        return counts["left_only"], counts["right_only"]
+
     def profile_keys(frame, required_keys, unique_keys):
 
         missing_condition = F.lit(False)
@@ -533,13 +547,10 @@ def validate_lineage(frames, contract):
         },
     )
 
+    orphan, absent = missing_both(person_map, person, pair)
     violations.update({
-        "orphan_mappings": missing(
-            person_map, person, pair
-        ),
-        "missing_mappings": missing(
-            person, person_map, pair
-        ),
+        "orphan_mappings": orphan,
+        "missing_mappings": absent,
     })
 
     record("_person_key_map", violations, rows)
@@ -591,13 +602,10 @@ def validate_lineage(frames, contract):
             },
         )
 
+        orphan, absent = missing_both(lineage, target, [pk])
         violations.update({
-            "orphan_lineage": missing(
-                lineage, target, [pk]
-            ),
-            "targets_without_lineage": missing(
-                target, lineage, [pk]
-            ),
+            "orphan_lineage": orphan,
+            "targets_without_lineage": absent,
         })
 
         record(name, violations, rows)
@@ -620,7 +628,7 @@ def validate_quarantine(frames, contract):
 
     valid_tables = sorted(SCHEMA.keys())
 
-    stats = frame.agg(
+    grouped = frame.groupBy("target_table", "reason_code").agg(
         F.count(F.lit(1)).alias("rows"),
 
         count_if(
@@ -648,16 +656,15 @@ def validate_quarantine(frames, contract):
             | (F.trim(F.col("source_record_id")) == "")
         ).alias("missing_source_record_id"),
 
-    ).first().asDict()
+    ).orderBy("target_table", "reason_code").collect()
 
+    metrics = ("rows", "missing_dataset_id", "invalid_target_table",
+               "missing_reason_code", "missing_semantic_slot", "missing_source_record_id")
+    stats = {name: sum(row[name] for row in grouped) for name in metrics}
     groups = [
-        row.asDict()
-        for row in (
-            frame.groupBy("target_table", "reason_code")
-            .count()
-            .orderBy("target_table", "reason_code")
-            .collect()
-        )
+        {"target_table": row["target_table"], "reason_code": row["reason_code"],
+         "count": row["rows"]}
+        for row in grouped
     ]
 
     expected = contract["record_quarantine_count"]

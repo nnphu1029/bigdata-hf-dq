@@ -80,6 +80,8 @@ def profile_bronze_dataset(
     batch_id,
     dataset_id=None,
     sample_rows=DEFAULT_SAMPLE_ROWS,
+    *,
+    sample_snapshot=None,
 ):
     """Read and profile a Bronze dataset without Spark."""
 
@@ -89,6 +91,7 @@ def profile_bronze_dataset(
         batch_id,
         dataset_id=dataset_id,
         sample_rows=sample_rows,
+        sample_snapshot=sample_snapshot,
     )
 
     profile = build_bronze_profile(

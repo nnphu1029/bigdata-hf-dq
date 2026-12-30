@@ -2,82 +2,35 @@ from datetime import datetime, timezone, timedelta
 
 from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
+from _medharmoniq_common import SSH_PREAMBLE, remote_env
 
 
 STAGES = [('propose_mapping', 'propose_mapping', 2)]
 
 
-COMMAND = r"""
-set -euo pipefail
-
-STAGE="__STAGE__"
-
+COMMAND = SSH_PREAMBLE + r'''
 [[ "$PHASE" == mapping ]]
 [[ "$UPLOADED" =~ ^(yes|no)$ ]]
 [[ "$MODE" =~ ^(hybrid|heuristic|decision_only|llm_only)$ ]]
 [[ "$RATES64" =~ ^[A-Za-z0-9+/=]+$ ]]
 [[ "$RECORD_COUNT" =~ ^[1-9][0-9]{0,5}$ ]]
 [[ "$SEED" =~ ^[0-9]{1,9}$ ]]
-
 (( RECORD_COUNT <= 100000 ))
 
-if [[ "$PHASE" == mapping ]]; then
-
-    # Mapping-only always uses an existing Bronze batch.
-    BATCH="$UPLOAD_BATCH"
-    SOURCE="$UPLOAD_SOURCE"
-    PRESET=uploaded
-    UPLOADED=yes
-
-elif [[ "$UPLOADED" == yes ]]; then
-
-    BATCH="$UPLOAD_BATCH"
-    PRESET=uploaded
-    SOURCE="$UPLOAD_SOURCE"
-
-else
-
-    [[ "$PRESET" =~ ^(vn_hospital|eu_si_hospital|compact_jsonl|unseen_vn_abbrev|header_blind)$ ]]
-
-    BATCH="$(printf '%s' "ingestion:$DAG_RUN_ID" \
-        | sha256sum | cut -c1-32)"
-
-    SOURCE="$PRESET"
-
-fi
-
+STAGE="__STAGE__"
+BATCH="$UPLOAD_BATCH"
+SOURCE="$UPLOAD_SOURCE"
 [[ "$BATCH" =~ ^[a-f0-9]{32}$ ]]
 [[ "$SOURCE" =~ ^[A-Za-z0-9_-]+$ ]]
-
-PROPOSAL_ID="$(
-    printf '%s' \
-        "medharmoniq_ingestion_pipeline:$DAG_RUN_ID:$SOURCE:$BATCH" \
-        | sha256sum | cut -c1-32
-)"
-
-[[ "$PROPOSAL_ID" =~ ^[a-f0-9]{32}$ ]]
-
-echo "STAGE: $STAGE"
+PROPOSAL_ID="$(printf '%s' "medharmoniq_ingestion_pipeline:$DAG_RUN_ID:$SOURCE:$BATCH" | sha256sum | cut -c1-32)"
+echo "RESULT: B2_DAG_REVISION=mapping-b24"
 echo "BATCH: $BATCH"
 echo "SOURCE: $SOURCE"
-echo "PHASE: $PHASE"
-echo "UPLOADED: $UPLOADED"
-echo "MODE: $MODE"
 echo "PROPOSAL ID: $PROPOSAL_ID"
-
-ssh -i "$HOME/.ssh/id_ed25519_airflow" \
-    -o BatchMode=yes \
-    -o IdentitiesOnly=yes \
-    -o StrictHostKeyChecking=yes \
-    -o ConnectTimeout=15 \
-    -o ServerAliveInterval=30 \
-    -o ServerAliveCountMax=3 \
-    ngocphu@192.168.1.186 \
-    "bash ~/bigdata-hf-dq/src/lakehouse/ingestion_remote.sh \
-    '$STAGE' '$BATCH' '$RECORD_COUNT' '$SEED' \
-    '$PRESET' '$MODE' '$RATES64' '$UPLOADED' \
-    '$SOURCE' '$PROPOSAL_ID'"
-"""
+mh_remote_exec "src/lakehouse/ingestion_remote.sh" \
+    "$STAGE" "$BATCH" "$RECORD_COUNT" "$SEED" \
+    uploaded "$MODE" "$RATES64" yes "$SOURCE" "$PROPOSAL_ID"
+'''
 
 
 with DAG(
@@ -110,7 +63,7 @@ with DAG(
             bash_command=COMMAND.replace(
                 "__STAGE__", stage
             ),
-            env={
+            env=remote_env({
                 "DAG_RUN_ID": "{{ run_id }}",
                 "RECORD_COUNT": "{{ dag_run.conf.get('n', 10000) }}",
                 "SEED": "{{ dag_run.conf.get('seed', 44) }}",
@@ -121,10 +74,10 @@ with DAG(
                 "PHASE": "{{ dag_run.conf.get('phase', 'mapping') }}",
                 "UPLOAD_BATCH": "{{ dag_run.conf.get('batch_id', '') }}",
                 "UPLOAD_SOURCE": "{{ dag_run.conf.get('source', '') }}",
-            },
+            }),
             append_env=True,
             trigger_rule="all_success",
-            skip_on_exit_code=99,
+            skip_on_exit_code=None,
             do_xcom_push=False,
             retries=retries,
             retry_delay=timedelta(seconds=30),

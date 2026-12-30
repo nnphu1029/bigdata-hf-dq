@@ -232,26 +232,26 @@ class VocabularyResolver:
 
         # Resolve only measurements with sufficiently
         # specific semantics in the existing catalog.
-        definitions = self.spark.createDataFrame(
-            [
-                ("Heart rate", "8867-4"),
-                ("Systolic BP", "8480-6"),
-                ("Diastolic BP", "8462-4"),
-            ],
-            "_label STRING, _loinc STRING",
-        )
+        definitions = {
+            "8867-4": "Heart rate",
+            "8480-6": "Systolic BP",
+            "8462-4": "Diastolic BP",
+        }
+        labels = F.create_map(*[
+            F.lit(value) for pair in definitions.items() for value in pair
+        ])
 
         loinc = (
             self.standard
             .filter(
                 (F.col("vocabulary_id") == "LOINC")
                 & (F.col("domain_id") == "Measurement")
+                & F.col("concept_code").isin(*definitions)
             )
             .select(
-                F.col("concept_code").alias("_loinc"),
+                F.element_at(labels, F.col("concept_code")).alias("_label"),
                 F.col("concept_id").alias("_id"),
             )
-            .join(F.broadcast(definitions), "_loinc")
         )
 
         lookup = self.unique_mapping(

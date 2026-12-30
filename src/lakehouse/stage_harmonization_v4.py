@@ -76,10 +76,24 @@ def verify_cdm(df, table, person_map=None):
     for name in required:
         invalid = invalid | F.col(name).isNull()
 
-    stats = df.agg(
+    checks = df.select(
+        pk, *([] if person_map is None else ["person_id"]),
+        invalid.alias("_invalid_required"),
+    )
+    orphan = F.lit(False)
+    if person_map is not None:
+        # The person map is checked for uniqueness before event validation.
+        checks = checks.join(
+            person_map.select("person_id").withColumn("_matched_person", F.lit(1)),
+            "person_id", "left",
+        )
+        orphan = F.col("_matched_person").isNull()
+
+    stats = checks.agg(
         F.count("*").alias("rows"),
         F.countDistinct(pk).alias("unique_keys"),
-        F.count(F.when(invalid, 1)).alias("invalid"),
+        F.count(F.when(F.col("_invalid_required"), 1)).alias("invalid"),
+        F.count(F.when(orphan, 1)).alias("orphans"),
     ).first()
 
     if stats["rows"] != stats["unique_keys"]:
@@ -88,18 +102,30 @@ def verify_cdm(df, table, person_map=None):
     if stats["invalid"]:
         raise RuntimeError(f"{table}: missing required values")
 
-    if person_map is not None:
-
-        orphan = df.join(
-            person_map.select("person_id"),
-            "person_id",
-            "left_anti",
-        ).limit(1).count()
-
-        if orphan:
-            raise RuntimeError(f"{table}: orphan person ID")
+    if stats["orphans"]:
+        raise RuntimeError(f"{table}: orphan person ID")
 
     return stats["rows"]
+
+
+def quarantine_summary(frame, table):
+    return [
+        {"target_table": table, "reason_code": row["reason_code"],
+         "count": row["count"]}
+        for row in frame.groupBy("reason_code").count().collect()
+    ]
+
+
+def stage_shuffle_partitions(plan, cores):
+    # Estimate the largest table's fan-out using verified plan metadata.
+    # AQE can coalesce small partitions at runtime.
+    work = {}
+    for dataset in executable_datasets(plan):
+        for table in dataset["tables"]:
+            fanout = len(dataset["measurements"]) if table == "measurement" else 1
+            work[table] = work.get(table, 0) + dataset["source"]["total_rows"] * fanout
+    rows = max(work.values(), default=0)
+    return max(8, cores, (rows + 99999) // 100000)
 
 
 def write_report(spark, path, report):
@@ -135,6 +161,12 @@ def execute(spark, plan, attempt_id, source_cache):
 
     base = staging_path(plan, attempt_id)
 
+    cores = int(spark.sparkContext.getConf().get(
+        "spark.cores.max", str(spark.sparkContext.defaultParallelism)
+    ))
+    partitions = stage_shuffle_partitions(plan, cores)
+    spark.conf.set("spark.sql.shuffle.partitions", str(partitions))
+    print("RESULT: STAGE_SHUFFLE_PARTITIONS=", partitions)
     print("Staging path:", base)
 
     candidates = load_person_candidates(
@@ -165,7 +197,9 @@ def execute(spark, plan, attempt_id, source_cache):
 
     accepted_rows = persons["accepted_observations"]
 
-    person_quarantine = persons["quarantine"].count()
+    persons["quarantine"] = persons["quarantine"].persist(StorageLevel.MEMORY_AND_DISK)
+    quarantine_counts = quarantine_summary(persons["quarantine"], "person")
+    person_quarantine = sum(item["count"] for item in quarantine_counts)
 
     if source_rows != accepted_rows + person_quarantine:
         raise RuntimeError("Person reconciliation failed")
@@ -183,6 +217,8 @@ def execute(spark, plan, attempt_id, source_cache):
         == person_rows
     ):
         raise RuntimeError("Person key map mismatch")
+
+    persons["grouped"].unpersist()
 
     results, bases = build_events(
         spark,
@@ -226,7 +262,10 @@ def execute(spark, plan, attempt_id, source_cache):
             persons["person_map"],
         )
 
-        rejected = result["quarantine"].count()
+        result["quarantine"] = result["quarantine"].persist(StorageLevel.MEMORY_AND_DISK)
+        summary = quarantine_summary(result["quarantine"], table)
+        rejected = sum(item["count"] for item in summary)
+        quarantine_counts.extend(summary)
 
         if rows != result["accepted_count"]:
             raise RuntimeError("Event count mismatch")
@@ -237,6 +276,8 @@ def execute(spark, plan, attempt_id, source_cache):
         if result["key_map"].count() != rows:
             raise RuntimeError("Event lineage mismatch")
 
+        # CDM, key map and quarantine are materialized by these checks.
+        result["candidates"].unpersist()
         tables[table] = rows
 
         details[table] = {
@@ -274,12 +315,15 @@ def execute(spark, plan, attempt_id, source_cache):
             "_person_key",
             "person_id",
         )
-    )
+    ).persist(StorageLevel.MEMORY_AND_DISK)
 
     if person_lineage.count() != accepted_rows:
         raise RuntimeError("Person lineage count mismatch")
 
     save(person_lineage, "_person_lineage")
+    person_lineage.unpersist()
+    candidates.unpersist()
+    persons["person_map"].unpersist()
 
     quarantine = persons["quarantine"].select(
         F.col("dataset_id").alias("dataset_id"),
@@ -299,6 +343,7 @@ def execute(spark, plan, attempt_id, source_cache):
             result["key_map"],
             f"_{table}_lineage",
         )
+        result["key_map"].unpersist()
 
         rejected = result["quarantine"].select(
             F.col("_dataset_id").alias("dataset_id"),
@@ -311,22 +356,17 @@ def execute(spark, plan, attempt_id, source_cache):
 
         quarantine = quarantine.unionByName(rejected)
 
-    quarantine_counts = [
-        row.asDict()
-        for row in (
-            quarantine
-            .groupBy("target_table", "reason_code")
-            .count()
-            .orderBy("target_table", "reason_code")
-            .collect()
-        )
-    ]
+    # Reuse the reason counts collected during reconciliation.
+    quarantine_counts.sort(key=lambda item: (item["target_table"], item["reason_code"]))
 
     quarantined_records = sum(
         item["count"] for item in quarantine_counts
     )
 
     save(quarantine, "_quarantine")
+    persons["quarantine"].unpersist()
+    for result in results.values():
+        result["quarantine"].unpersist()
 
     status = (
         "STAGED_PARTIAL"

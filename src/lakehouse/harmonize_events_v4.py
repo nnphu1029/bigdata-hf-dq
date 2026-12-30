@@ -126,7 +126,6 @@ def prepare_event_base(raw, dataset, person_map):
         .withColumn("_dataset_id", F.lit(dataset["dataset_id"]))
         .withColumn("_person_key", text(raw, "person_source_value"))
         .withColumn("_record_key", text(raw, "source_record_id"))
-        .join(person_map, "_person_key", "left")
     )
 
     # Missing record IDs are already invalid.
@@ -149,7 +148,11 @@ def prepare_event_base(raw, dataset, person_map):
         )
     )
 
-    base = with_id.unionByName(without_id)
+    # The stage has already verified person_map uniqueness.
+    # Count duplicate source keys before the single person join.
+    base = with_id.unionByName(without_id).join(
+        person_map, "_person_key", "left"
+    )
 
     return base.withColumn(
         "_common_error",

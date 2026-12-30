@@ -7,8 +7,6 @@ from datetime import datetime, timezone
 
 from lakehouse import bronze_reader
 
-from lakehouse.hashing import canonical_sha256
-
 from lakehouse.propose_harmonization import (
     propose_dataset,
     MODES,
@@ -39,15 +37,10 @@ def propose_batch(
 
     t0 = time.perf_counter()
 
-    manifest = bronze_reader.load_batch(
-        s3,
-        source,
-        batch_id,
-    )
-
-    manifest_hash = canonical_sha256(manifest)
-
-    datasets = bronze_reader.list_datasets(manifest)
+    sample_snapshot = bronze_reader.BatchSampleSnapshot(s3, source, batch_id)
+    manifest = sample_snapshot.manifest
+    manifest_hash = sample_snapshot.manifest_sha256
+    datasets = sample_snapshot.datasets
 
     if proposal_id is None:
         proposal_id = uuid.uuid4().hex
@@ -84,6 +77,7 @@ def propose_batch(
                 sample_rows=sample_rows,
                 mode=mode,
                 expected_total_rows=dataset["records"],
+                sample_snapshot=sample_snapshot,
             )
 
             identity = artifact["source"]
@@ -166,16 +160,7 @@ def propose_batch(
                 f"completed={len(results)}/{len(datasets)}"
             ) from exc
 
-    current_manifest = bronze_reader.load_batch(
-        s3,
-        source,
-        batch_id,
-    )
-
-    if canonical_sha256(current_manifest) != manifest_hash:
-        raise RuntimeError(
-            "Bronze manifest changed during batch processing"
-        )
+    sample_snapshot.verify_current()
 
     if total_rows != manifest["total_records"]:
         raise RuntimeError("Batch row count mismatch")

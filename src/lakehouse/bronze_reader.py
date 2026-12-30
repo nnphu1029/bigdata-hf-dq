@@ -160,6 +160,52 @@ def resolve_dataset(
     }
 
 
+class BatchSampleSnapshot:
+    """One authoritative metadata snapshot per proposal batch.
+
+    Only metadata is retained. Each sample still validates the live Bronze
+    object before and after reading it, including conditional/versioned GETs.
+    """
+
+    def __init__(self, s3, source, batch_id):
+        self._s3 = s3
+        self.source = source
+        self.batch_id = batch_id
+        self.manifest = load_batch(s3, source, batch_id)
+        self.manifest_sha256 = bronze.manifest_digest(self.manifest)
+        self.datasets = tuple(list_datasets(self.manifest))
+        self._by_id = {item["dataset_id"]: item for item in self.datasets}
+
+    def resolve(self, s3, source, batch_id, dataset_id):
+        if (s3 is not self._s3 or source != self.source
+                or batch_id != self.batch_id):
+            raise ValueError("Sample snapshot identity mismatch")
+
+        if dataset_id is None:
+            if len(self.datasets) != 1:
+                raise ValueError(
+                    "Multiple datasets available; dataset_id must be specified"
+                )
+            dataset = self.datasets[0]
+        else:
+            if dataset_id not in self._by_id:
+                raise ValueError(f"Dataset not found: {dataset_id}")
+            dataset = self._by_id[dataset_id]
+
+        return {
+            "manifest_version": self.manifest["schema_version"],
+            "manifest_sha256": self.manifest_sha256,
+            "source": source,
+            "batch_id": batch_id,
+            "dataset": dataset,
+        }
+
+    def verify_current(self):
+        current = load_batch(self._s3, self.source, self.batch_id)
+        if bronze.manifest_digest(current) != self.manifest_sha256:
+            raise RuntimeError("Bronze manifest changed during batch processing")
+
+
 def get_s3_client():
     return landing.get_s3_client()
 
@@ -538,18 +584,21 @@ def read_sample(
     source,
     batch_id,
     dataset_id=None,
-    sample_rows=DEFAULT_SAMPLE_ROWS
+    sample_rows=DEFAULT_SAMPLE_ROWS,
+    *,
+    sample_snapshot=None,
 ):
     """Unified bounded sample interface for mapping agents."""
 
     validate_sample_rows(sample_rows)
 
-    resolved = resolve_dataset(
-        s3,
-        source,
-        batch_id,
-        dataset_id
-    )
+    if sample_snapshot is None:
+        sample_snapshot = BatchSampleSnapshot(s3, source, batch_id)
+    resolved = sample_snapshot.resolve(s3, source, batch_id, dataset_id)
+
+    # Both leaf readers perform a live identity check before the first GET:
+    # read_stream_sample directly, read_parquet_sample via S3RangeReader.
+    # Do not repeat the same HEAD in the resolver.
 
     dataset = resolved["dataset"]
 

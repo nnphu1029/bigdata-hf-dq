@@ -43,6 +43,7 @@ def propose_dataset(
     sample_rows=1000,
     mode="heuristic",
     expected_total_rows=None,
+    sample_snapshot=None,
 ):
     """Generate and validate a proposal without publishing."""
 
@@ -55,6 +56,7 @@ def propose_dataset(
         batch_id,
         dataset_id=dataset_id,
         sample_rows=sample_rows,
+        sample_snapshot=sample_snapshot,
     )
 
     if expected_total_rows is not None:

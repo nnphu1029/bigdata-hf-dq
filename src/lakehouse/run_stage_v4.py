@@ -11,8 +11,10 @@ import uuid
 from pathlib import Path
 
 from lakehouse.bronze_reader import get_s3_client
-from lakehouse.compile_mapping_plan_v3 import compile_batch
-from lakehouse.execution_guard import verify_execution_plan
+from lakehouse.execution_guard import (
+    compile_authorized_plan,
+    verify_execution_plan,
+)
 from lakehouse.mapping_storage import encode_json
 from lakehouse.staging_reader_v4 import read_verified_staging
 
@@ -32,13 +34,8 @@ def run(source, batch_id, approval_id, allow_partial):
     }
 
     try:
-        plan = compile_batch(
-            s3, source, batch_id, approval_id
-        )
-
-        plan = verify_execution_plan(
+        plan = compile_authorized_plan(
             s3,
-            plan,
             **identity,
             allow_partial=allow_partial,
         )

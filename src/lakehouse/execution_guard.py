@@ -11,21 +11,13 @@ from lakehouse.mapping_storage import (
 from lakehouse.hashing import canonical_sha256
 
 
-def verify_execution_plan(
-    s3,
-    plan,
-    *,
-    source,
-    batch_id,
-    approval_id,
-    allow_partial=False,
-):
-    """Return a freshly verified plan, never the caller's plan."""
-
+def _validate_identity(source, batch_id, approval_id):
     validate_source(source)
     validate_id(batch_id, "batch ID")
     validate_id(approval_id, "approval ID")
 
+
+def _validate_plan(plan, source, batch_id, approval_id):
     if not isinstance(plan, dict):
         raise ValueError("Invalid execution plan")
 
@@ -57,6 +49,32 @@ def verify_execution_plan(
     ):
         raise ValueError("Execution plan SHA256 mismatch")
 
+def _require_authorized_status(plan, allow_partial):
+    allowed = {"READY"}
+    if allow_partial is True:
+        allowed.add("PARTIAL_READY")
+    if plan["status"] not in allowed:
+        raise ValueError("Execution not permitted: " + plan["status"])
+
+
+def compile_authorized_plan(
+    s3, *, source, batch_id, approval_id, allow_partial=False,
+):
+    """Compile once from authoritative approval; no caller plan is trusted."""
+    _validate_identity(source, batch_id, approval_id)
+    plan = compile_batch(s3, source, batch_id, approval_id)
+    _validate_plan(plan, source, batch_id, approval_id)
+    _require_authorized_status(plan, allow_partial)
+    return plan
+
+
+def verify_execution_plan(
+    s3, plan, *, source, batch_id, approval_id, allow_partial=False,
+):
+    """Return a freshly verified plan, never the caller's plan."""
+    _validate_identity(source, batch_id, approval_id)
+    _validate_plan(plan, source, batch_id, approval_id)
+
     # A valid checksum alone does not establish authenticity.
     # Recompile from the authoritative approval and Bronze.
     authoritative = compile_batch(
@@ -69,15 +87,5 @@ def verify_execution_plan(
     if encode_json(plan) != encode_json(authoritative):
         raise ValueError("Execution plan differs from approved plan")
 
-    allowed = {"READY"}
-
-    if allow_partial is True:
-        allowed.add("PARTIAL_READY")
-
-    if authoritative["status"] not in allowed:
-        raise ValueError(
-            "Execution not permitted: "
-            + authoritative["status"]
-        )
-
+    _require_authorized_status(authoritative, allow_partial)
     return authoritative

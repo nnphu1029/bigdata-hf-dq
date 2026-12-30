@@ -117,7 +117,24 @@ def validate_schema(frames, contract):
     return results
 
 
+def validation_shuffle_partitions(contract, cores):
+    rows = max(
+        *contract["tables"].values(),
+        contract["record_quarantine_count"],
+        contract["details"]["person"]["accepted_observations"],
+    )
+    return max(8, cores, (rows + 99999) // 100000)
+
+
 def execute(spark, contract):
+
+    validate_contract(contract)
+    cores = int(spark.sparkContext.getConf().get(
+        "spark.cores.max", str(spark.sparkContext.defaultParallelism)
+    ))
+    partitions = validation_shuffle_partitions(contract, cores)
+    spark.conf.set("spark.sql.shuffle.partitions", str(partitions))
+    print(f"RESULT: VALIDATION_SHUFFLE_PARTITIONS={partitions}", flush=True)
 
     frames = open_snapshots(
         spark, contract
