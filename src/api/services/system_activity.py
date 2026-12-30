@@ -14,6 +14,8 @@ DAGS = {
     "medharmoniq_ingestion_pipeline": "B1 Ingestion",
     "medharmoniq_harmonization_pipeline": "B2 Harmonization",
     "medharmoniq_data_quality_pipeline": "B3 Data Quality",
+    "medharmoniq_correction_pipeline": "B4 Correction",
+    "medharmoniq_manual_review_pipeline": "B4 Manual",
     "medharmoniq_correction_proposal_pipeline": "B4 Proposal",
     "medharmoniq_correction_lifecycle_pipeline": "B4 Lifecycle",
     "medharmoniq_gold_pipeline": "B5 Gold",

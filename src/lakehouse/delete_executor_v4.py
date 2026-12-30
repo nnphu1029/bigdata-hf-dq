@@ -7,6 +7,7 @@ from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from validation_contract_v4 import digest
+from row_rule_groups import shuffle_partitions
 from source_verification_v4 import frame_stats
 
 from delete_preflight_v4 import (
@@ -33,24 +34,33 @@ def assert_equal(left, right, message):
         for i in range(len(left.columns))
     ]
 
-    positive = left.toDF(*keys).withColumn(
-        "_balance", F.lit(1)
+    # One exact multiset aggregation proves both equality and persisted
+    # row counts. NULL values remain grouping keys, not dropped join keys.
+    positive = left.toDF(*keys).withColumn("_left", F.lit(1)).withColumn("_right", F.lit(0))
+    negative = right.toDF(*keys).withColumn("_left", F.lit(0)).withColumn("_right", F.lit(1))
+    grouped = positive.union(negative).groupBy(*keys).agg(
+        F.sum("_left").alias("_left"), F.sum("_right").alias("_right")
     )
+    stats = grouped.agg(
+        F.count(F.when(F.col("_left") != F.col("_right"), 1)).alias("mismatch"),
+        F.coalesce(F.sum("_right"), F.lit(0)).alias("rows"),
+    ).first()
+    require(stats["mismatch"] == 0, message)
+    return stats["rows"]
 
-    negative = right.toDF(*keys).withColumn(
-        "_balance", F.lit(-1)
+
+def check_delete_membership(spark, result, pk, deleted, keepers):
+    members = spark.createDataFrame(
+        [(rid, True) for rid in sorted(deleted)] +
+        [(rid, False) for rid in sorted(keepers)],
+        f"{pk} INT, _deleted BOOLEAN",
     )
-
-    mismatch = (
-        positive.union(negative)
-        .groupBy(*keys)
-        .agg(F.sum("_balance").alias("_balance"))
-        .filter(F.col("_balance") != 0)
-        .limit(1)
-        .count()
-    )
-
-    require(mismatch == 0, message)
+    stats = result.join(members, pk, "inner").agg(
+        F.count(F.when(F.col("_deleted"), 1)).alias("deleted"),
+        F.count(F.when(~F.col("_deleted"), 1)).alias("keepers"),
+    ).first()
+    require(stats["deleted"] == 0, "Deleted targets still present")
+    require(stats["keepers"] == len(keepers), "Keeper preservation failure")
 
 
 def main():
@@ -91,12 +101,8 @@ def main():
             {"path": path, "version": 0},
         )
 
-        assert_equal(
-            df, saved,
-            "Revision persistence mismatch",
-        )
-
-        return saved
+        count = assert_equal(df, saved, "Revision persistence mismatch")
+        return saved, count
 
     try:
 
@@ -166,9 +172,10 @@ def main():
             "Base snapshot identity mismatch",
         )
 
-        base = persist(
-            open_delta(spark, artifact)
-        )
+        spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+            contract["tables"][table], spark.sparkContext.defaultParallelism
+        )))
+        base = persist(open_delta(spark, artifact))
 
         stats = frame_stats(
             base,
@@ -208,9 +215,13 @@ def main():
             "Unexpected revision row count",
         )
 
+        lineage_name = f"_{table}_lineage"
+        original_lineage = open_delta(
+            spark, contract["silver_artifacts"][lineage_name],
+        )
         redirects = persist(
             build_lineage_v4(
-                spark, plan, pairs
+                spark, plan, pairs, source=original_lineage
             ).withColumn(
                 "execution_id",
                 F.lit(plan["execution_id"]),
@@ -221,13 +232,6 @@ def main():
                 "table_name",
                 F.lit(table),
             )
-        )
-
-        lineage_name = f"_{table}_lineage"
-
-        original_lineage = open_delta(
-            spark,
-            contract["silver_artifacts"][lineage_name],
         )
 
         active_lineage = persist(
@@ -262,36 +266,11 @@ def main():
         lineage_path = root + "/lineage/" + lineage_name
         redirect_path = root + "/delete_lineage"
 
-        result = write_verified(
-            expected, table_path
-        )
+        result, result_count = write_verified(expected, table_path)
+        _, lineage_count = write_verified(active_lineage, lineage_path)
+        _, redirect_count = write_verified(redirects, redirect_path)
 
-        saved_lineage = write_verified(
-            active_lineage, lineage_path
-        )
-
-        saved_redirects = write_verified(
-            redirects, redirect_path
-        )
-
-        keeper_df = spark.createDataFrame(
-            [(rid,) for rid in sorted(keepers)],
-            f"{pk} INT",
-        )
-
-        require(
-            result.join(
-                targets, pk, "inner"
-            ).count() == 0,
-            "Deleted targets still present",
-        )
-
-        require(
-            result.join(
-                keeper_df, pk, "inner"
-            ).count() == len(keepers),
-            "Keeper preservation failure",
-        )
+        check_delete_membership(spark, result, pk, deleted, keepers)
 
         verify_base_versions(
             spark, contract
@@ -303,16 +282,13 @@ def main():
             "table": table,
 
             "source_rows": source_count,
-            "result_rows": result.count(),
+            "result_rows": result_count,
 
             "deleted_records": len(deleted),
             "preserved_keepers": len(keepers),
 
-            "active_lineage_rows":
-                saved_lineage.count(),
-
-            "redirect_rows":
-                saved_redirects.count(),
+            "active_lineage_rows": lineage_count,
+            "redirect_rows": redirect_count,
 
             "base_mutations": 0,
             "result_version": 0,

@@ -263,7 +263,7 @@ def main():
         )
 
         recheck_args = [
-            "--execution-id", execution_id,
+            "--execution-id", execution_id, "--register",
         ]
 
         if args.allow_partial:
@@ -279,13 +279,8 @@ def main():
             receipts
         )
 
-        run_module(
-            "recheck_ledger_v4",
-            "--execution-id", execution_id,
-            "--dq-run-id", dq_run_id,
-            "--recheck-sha", recheck_sha,
-        )
-
+        # Recheck registered the comparison in the same grouped Spark run.
+        # Never launch a second Spark application on the normal path.
         verified = verified_recheck(
             engine, execution_id
         )

@@ -70,7 +70,7 @@ def main():
 
         print("[PASS] DQ findings identity")
 
-        proposals = spark.read.schema(
+        proposals = persist(spark.read.schema(
             """
             group_id STRING,
             ops ARRAY<STRUCT<
@@ -80,21 +80,25 @@ def main():
                 new: STRING
             >>
             """
-        ).json(plan["proposals_path"])
+        ).json(plan["proposals_path"]))
 
+        proposal_stats = proposals.agg(
+            F.count("*").alias("proposals"),
+            F.coalesce(F.sum(
+                F.when(F.col("ops").isNull(), 0).otherwise(F.size("ops"))
+            ), F.lit(0)).alias("operations"),
+        ).first()
         require(
-            proposals.count() == plan["total_proposals"],
+            proposal_stats["proposals"] == plan["total_proposals"],
             "Proposal count mismatch",
         )
 
-        operations = persist(
-            proposals.select(
-                F.explode("ops").alias("op")
-            ).select("op.*")
-        )
+        operations = proposals.select(
+            F.explode("ops").alias("op")
+        ).select("op.*")
 
         require(
-            operations.count() == plan["total_operations"],
+            proposal_stats["operations"] == plan["total_operations"],
             "Operation count mismatch",
         )
 
@@ -103,15 +107,12 @@ def main():
         )
 
         reserved = persist(
-            measurement_ops.select("record_id")
-            .unionByName(
-                measurement_ops.filter(
-                    F.col("kind") == "delete"
-                ).select(
-                    F.col("new").cast("long")
-                    .alias("record_id")
-                )
-            ).distinct()
+            measurement_ops.select(F.explode(
+                F.when(
+                    F.col("kind") == "delete",
+                    F.array("record_id", F.col("new").cast("long"))
+                ).otherwise(F.array("record_id"))
+            ).alias("record_id")).distinct()
         )
 
         stats = frame_stats(
@@ -124,7 +125,7 @@ def main():
 
         reserved_count = stats["rows"]
 
-        operations.unpersist()
+        proposals.unpersist()
 
         print("[PASS] Agent reservation control")
 
@@ -204,18 +205,21 @@ def main():
             )
         )
 
-        stats = frame_stats(
-            joined,
-            invalid=(
-                F.col("_snapshot_found").isNull()
-                | F.col("person_id").isNull()
-                | F.col("snapshot_person_id").isNull()
-                | (
-                    F.col("person_id")
-                    != F.col("snapshot_person_id")
-                )
-            ),
+        invalid_snapshot = (
+            F.col("_snapshot_found").isNull()
+            | F.col("person_id").isNull()
+            | F.col("snapshot_person_id").isNull()
+            | (F.col("person_id") != F.col("snapshot_person_id"))
         )
+        valid_filter = (
+            (F.col("kind") != "MEASUREMENT_RESULT_MISSING")
+            | F.col("value_as_number").isNull()
+        )
+        stats = joined.agg(
+            F.count("*").alias("rows"),
+            F.count(F.when(invalid_snapshot, 1)).alias("invalid"),
+            F.count(F.when(valid_filter, 1)).alias("valid"),
+        ).first()
 
         require(
             stats["rows"] == unreserved_count,
@@ -231,18 +235,8 @@ def main():
 
         print("[PASS] Silver snapshot identity")
 
-        valid = persist(
-            joined.filter(
-                (
-                    F.col("kind")
-                    != "MEASUREMENT_RESULT_MISSING"
-                )
-                | F.col("value_as_number").isNull()
-            )
-        )
-
-        valid_count = valid.count()
-        joined.unpersist()
+        valid = joined.filter(valid_filter)
+        valid_count = stats["valid"]
 
         rank = F.lit(999)
 
@@ -287,7 +281,7 @@ def main():
             "Duplicate manual candidates"
         )
 
-        valid.unpersist()
+        joined.unpersist()
 
         print("[PASS] Candidate uniqueness")
 
@@ -394,11 +388,13 @@ def main():
 
         resolved.unpersist()
 
-        status_counts = {
-            row["bronze_status"]: row["count"]
-            for row in verified.groupBy("bronze_status").count()
-            .collect()
-        }
+        status_counts = {}
+        kind_counts = {}
+        for row in verified.groupBy("bronze_status", "kind").count().collect():
+            status = row["bronze_status"]
+            kind = row["kind"]
+            status_counts[status] = status_counts.get(status, 0) + row["count"]
+            kind_counts[kind] = kind_counts.get(kind, 0) + row["count"]
 
         matched = status_counts.get("BRONZE_MATCHED", 0)
 
@@ -461,16 +457,8 @@ def main():
 
         print("\n========== MANUAL CANDIDATES V4 ==========")
 
-        for row in (
-            candidates.groupBy("kind")
-            .count()
-            .orderBy("kind")
-            .collect()
-        ):
-            print(
-                f"{row['kind']:40} "
-                f"{row['count']:6}"
-            )
+        for kind, count in sorted(kind_counts.items()):
+            print(f"{kind:40} {count:6}")
 
         print("------------------------------------------")
         print("Eligible findings:       ", eligible_count)

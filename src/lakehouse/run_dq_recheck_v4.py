@@ -9,20 +9,25 @@ import tempfile
 import uuid
 
 from pathlib import Path
+from sqlalchemy import text
 
 from hf_omop_demo.db import get_engine
 
 from lakehouse.bronze_reader import get_s3_client
 from lakehouse.statistical_ledger_v4 import lock
+from lakehouse.execution_publication_v4 import EXECUTION
+from lakehouse.recheck_ledger_v4 import register_recheck
+from lakehouse.b42_rule_comparison_v4 import MARKER, bind_receipt
 
 from lakehouse.revision_dq_reader_v4 import (
     build_revision_contract,
+    verify_artifact,
     require,
 )
 
 from lakehouse.dq_publication_v4 import build_manifest
 
-from lakehouse.silver_publication_v4 import write_once
+from lakehouse.silver_publication_v4 import read_json, write_once
 from lakehouse.validation_contract_v4 import digest
 
 
@@ -43,6 +48,9 @@ def main():
         action="store_true",
     )
 
+    # Only the registered execution pipeline enables the grouped comparison.
+    # Standalone recheck and independent ledger recovery retain their CLI.
+    parser.add_argument("--register", action="store_true")
     args = parser.parse_args()
 
     dq_run_id = uuid.uuid4().hex
@@ -64,7 +72,27 @@ def main():
                 allow_partial=args.allow_partial,
             )
 
+            if args.register:
+                registered = conn.execute(text(f"""
+                    SELECT plan_key, plan_sha256 FROM {EXECUTION}
+                    WHERE execution_id = :id
+                """), {"id": args.execution_id}).mappings().one()
+                execution = read_json(s3, registered["plan_key"], registered["plan_sha256"])
+                target = execution["rule_id"]
+                before_artifact = before["artifacts"]["rule_summary"]
+                verify_artifact(s3, before_artifact)
+
         contract_sha = digest(contract)
+        grouped_receipts = []
+        spark_plan = contract
+        command = ["run_spark_group.py", "dq-v4", "--plan", "/execution-plan.json"]
+        if args.register:
+            spark_plan = {
+                "contract": contract,
+                "comparison": {"mode": "execution", "before": before_artifact,
+                               "target_rule": target},
+            }
+            command = ["run_correction_recheck_group_v4.py"]
 
         print("========== DQ RECHECK V4 ==========")
         print("EXECUTION ID:", args.execution_id)
@@ -84,7 +112,7 @@ def main():
             plan_path = tmp / "plan.json"
 
             plan_path.write_text(
-                json.dumps(contract),
+                json.dumps(spark_plan),
                 encoding="utf-8",
             )
 
@@ -102,10 +130,7 @@ def main():
                 [
                     "bash",
                     "src/lakehouse/run_spark.sh",
-                    "run_spark_group.py",
-                    "dq-v4",
-                    "--plan",
-                    "/execution-plan.json",
+                    *command,
                 ],
                 cwd=ROOT,
                 env=env,
@@ -115,6 +140,10 @@ def main():
             ) as proc:
 
                 for line in proc.stdout:
+
+                    if line.startswith(MARKER):
+                        grouped_receipts.append(json.loads(line.split(":", 1)[1]))
+                        continue
 
                     if re.match(
                         r"^\d{2}/\d{2}/\d{2}.* (INFO|DEBUG) ",
@@ -208,7 +237,18 @@ def main():
         print("OUTPUT: s3a://silver/" + key)
         print("SHA256:", digest(manifest))
 
-        print("CORRECTION COMPARISON: REQUIRED")
+        if args.register:
+            require(len(grouped_receipts) == 1,
+                    "Missing successful grouped comparison; DQ publication retained")
+            receipt = bind_receipt(
+                s3, grouped_receipts[0], before_artifact,
+                manifest["artifacts"]["rule_summary"], "execution", target,
+            )
+            register_recheck(engine, s3, args.execution_id, dq_run_id,
+                             digest(manifest), receipt)
+            print("CORRECTION COMPARISON: VERIFIED")
+        else:
+            print("CORRECTION COMPARISON: REQUIRED")
         print("RESULT: SUCCESS")
 
     finally:

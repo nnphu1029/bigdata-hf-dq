@@ -85,11 +85,22 @@ def resolve_lineage(spark, contract, issue_ids=None):
             "left_semi"
         )
 
+    tables = list(contract["tables"])
+    if issue_ids is not None and len(tables) > 1:
+        # Inspect only bounded table names, not the findings themselves.
+        present = {
+            row["table_name"]
+            for row in issues.where(
+                F.col("table_name").isin([t.upper() for t in tables])
+            ).select("table_name").distinct().collect()
+        }
+        tables = [t for t in tables if t.upper() in present] or tables
+
     lineage = reduce(
         lambda a, b: a.unionByName(b),
         [
             normalize_lineage(spark, contract, table)
-            for table in contract["tables"]
+            for table in tables
         ],
     )
 

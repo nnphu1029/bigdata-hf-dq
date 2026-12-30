@@ -94,11 +94,16 @@ def prepare_targets(issues):
     return targets
 
 
-def prepare_snapshots(spark, contract, targets):
+def prepare_snapshots(spark, contract, targets, active_tables=None):
 
     frames = []
 
-    for table in contract["tables"]:
+    tables = list(contract["tables"])
+    if active_tables is not None:
+        # Keep the original empty-frame construction for empty input.
+        tables = [t for t in tables if t in active_tables] or tables
+
+    for table in tables:
 
         artifact = contract["silver_artifacts"][table]
 
@@ -246,6 +251,10 @@ def main():
             F.count(
                 F.when(_invalid_target(), 1)
             ).alias("invalid"),
+            F.collect_set(
+                F.when(F.col("table_name").isin(list(PK)),
+                       F.col("table_name"))
+            ).alias("active_tables"),
         ).first()
 
         if target_stats["invalid"]:
@@ -258,6 +267,7 @@ def main():
                 spark,
                 contract,
                 targets,
+                active_tables=target_stats["active_tables"],
             )
         )
 
@@ -301,7 +311,9 @@ def main():
         )
 
         (
-            snapshots.write
+            # Group-scoped readers need fewer small objects. Findings are
+            # intentionally not repartitioned: their order can affect ops.
+            snapshots.repartition("group_id").write
             .mode("errorifexists")
             .option("ignoreNullFields", "false")
             .partitionBy("group_id")

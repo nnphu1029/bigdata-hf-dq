@@ -278,6 +278,8 @@ def read_task_progress(
 
     supported = {
         "medharmoniq_data_quality_pipeline",
+        "medharmoniq_correction_pipeline",
+        "medharmoniq_manual_review_pipeline",
         "medharmoniq_correction_proposal_pipeline",
         "medharmoniq_correction_lifecycle_pipeline",
         "medharmoniq_gold_pipeline",

@@ -34,6 +34,7 @@ from lakehouse.silver_publication_v4 import (
 )
 
 from lakehouse.validation_contract_v4 import digest
+from lakehouse.b42_rule_comparison_v4 import MARKER, bind_receipt
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -174,7 +175,8 @@ def run_spark(command, plan):
             **os.environ,
             "MEDHARMONIQ_PLAN_FILE": str(path),
             "MEDHARMONIQ_ENABLE_IF":
-                "1" if "dq-v4" in command else "0",
+                "1" if ("dq-v4" in command or
+                        command[0] == "run_correction_recheck_group_v4.py") else "0",
         }
 
         with subprocess.Popen(
@@ -192,7 +194,7 @@ def run_spark(command, plan):
 
             for line in proc.stdout:
 
-                if line.startswith("ROLLBACK_RECEIPT:"):
+                if line.startswith(MARKER):
 
                     receipts.append(json.loads(
                         line.split(":", 1)[1]
@@ -244,14 +246,14 @@ def main():
         print("ROLLBACK ID:", args.rollback_id)
         print("DQ RUN ID:", dq_run_id)
 
-        run_spark(
-            [
-                "run_spark_group.py",
-                "dq-v4",
-                "--plan",
-                "/execution-plan.json",
-            ],
-            contract,
+        before_artifact = parent_dq["artifacts"]["rule_summary"]
+        verify_artifact(s3, before_artifact)
+        receipts = run_spark(
+            ["run_correction_recheck_group_v4.py"],
+            {"contract": contract, "comparison": {
+                "mode": "rollback", "before": before_artifact,
+                "target_rule": rollback["rule_id"],
+            }},
         )
 
         manifest = build_manifest(s3, contract)
@@ -271,17 +273,15 @@ def main():
             "target_rule": rollback["rule_id"],
         }
 
-        receipts = run_spark(
-            ["verify_rollback_rules_v4.py"],
-            comparison_plan,
-        )
-
         require(
             len(receipts) == 1,
             "Missing rollback comparison receipt",
         )
 
-        receipt = receipts[0]
+        receipt = bind_receipt(
+            s3, receipts[0], comparison_plan["expected"],
+            comparison_plan["actual"], "rollback", comparison_plan["target_rule"],
+        )
 
         require(
             receipt["rules_compared"] == 33

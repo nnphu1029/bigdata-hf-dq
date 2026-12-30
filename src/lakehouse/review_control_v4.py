@@ -196,9 +196,9 @@ def register_run(conn, snapshot):
 
     if created:
 
-        for proposal in snapshot["proposals"].values():
+        from itertools import islice
 
-            conn.execute(text(f"""
+        statement = text(f"""
                 INSERT INTO {PROPOSAL} (
                     correction_run_id,
                     proposal_id,
@@ -220,10 +220,16 @@ def register_run(conn, snapshot):
                     :proposal_sha256,
                     :operations_sha256
                 )
-            """), {
-                **proposal,
-                "run_id": run_id,
-            })
+            """)
+        proposals = iter(snapshot["proposals"].values())
+        while True:
+            chunk = [
+                {**proposal, "run_id": run_id}
+                for proposal in islice(proposals, 500)
+            ]
+            if not chunk:
+                break
+            conn.execute(statement, chunk)
 
     rows = conn.execute(text(f"""
         SELECT

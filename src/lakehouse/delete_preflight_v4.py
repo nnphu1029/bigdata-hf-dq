@@ -6,6 +6,7 @@ from pyspark import StorageLevel
 from pyspark.sql import functions as F
 
 from validation_contract_v4 import digest
+from row_rule_groups import shuffle_partitions
 from source_verification_v4 import frame_stats
 
 from spark_session import (
@@ -248,7 +249,7 @@ def validate_delete(spark, plan, proposal, base):
     return deleted, keepers, pairs
 
 
-def build_lineage_v4(spark, plan, pairs):
+def build_lineage_v4(spark, plan, pairs, *, source=None):
 
     table = plan["table"]
     pk = table + "_id"
@@ -257,9 +258,8 @@ def build_lineage_v4(spark, plan, pairs):
         "silver_artifacts"
     ][f"_{table}_lineage"]
 
-    source = open_delta(
-        spark, artifact
-    )
+    if source is None:
+        source = open_delta(spark, artifact)
 
     redirects = spark.createDataFrame(
         pairs,
@@ -303,31 +303,23 @@ def build_lineage_v4(spark, plan, pairs):
         )
     )
 
-    require(
-        result.count() == len(pairs),
-        "Lineage cardinality mismatch",
+    missing = (
+        F.col("deleted_dataset_id").isNull()
+        | F.col("keeper_dataset_id").isNull()
+        | F.col("deleted_source_key").isNull()
+        | F.col("keeper_source_key").isNull()
+        | F.col("deleted_slot").isNull()
+        | F.col("keeper_slot").isNull()
     )
-
-    require(
-        result.filter(
-            F.col("deleted_dataset_id").isNull()
-            | F.col("keeper_dataset_id").isNull()
-            | F.col("deleted_source_key").isNull()
-            | F.col("keeper_source_key").isNull()
-            | F.col("deleted_slot").isNull()
-            | F.col("keeper_slot").isNull()
-        ).count() == 0,
-        "Missing source lineage",
-    )
-
-    require(
-        result.filter(
-            ~F.col("deleted_slot").eqNullSafe(
-                F.col("keeper_slot")
-            )
-        ).count() == 0,
-        "Semantic slot mismatch",
-    )
+    bad_slot = ~F.col("deleted_slot").eqNullSafe(F.col("keeper_slot"))
+    stats = result.agg(
+        F.count("*").alias("rows"),
+        F.count(F.when(missing, 1)).alias("missing"),
+        F.count(F.when(bad_slot, 1)).alias("bad_slot"),
+    ).first()
+    require(stats["rows"] == len(pairs), "Lineage cardinality mismatch")
+    require(stats["missing"] == 0, "Missing source lineage")
+    require(stats["bad_slot"] == 0, "Semantic slot mismatch")
 
     print("[PASS] Published lineage resolution")
     print("[PASS] Semantic slot alignment")
@@ -395,9 +387,10 @@ def main():
             "Proposal snapshot version mismatch",
         )
 
-        base = persist(
-            open_delta(spark, artifact)
-        )
+        spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+            contract["tables"][table], spark.sparkContext.defaultParallelism
+        )))
+        base = persist(open_delta(spark, artifact))
 
         stats = frame_stats(
             base,
@@ -477,7 +470,7 @@ def main():
         print("DELETE TARGETS:", len(deleted))
         print("PRESERVED KEEPERS:", len(keepers))
         print("EXPECTED REVISION RECORDS:", expected_count)
-        print("LINEAGE ROWS:", lineage.count())
+        print("LINEAGE ROWS:", len(pairs))
         print("BASE VERSION:", artifact["version"])
         print("REVISION WRITES: 0")
         print("CDM MUTATIONS: 0")

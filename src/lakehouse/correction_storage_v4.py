@@ -12,58 +12,65 @@ MAX_GROUP_ROWS = 10000
 MAX_GROUP_BYTES = 64 * 1024 * 1024
 
 
+def list_json_objects(s3, prefix):
+    paginator = s3.get_paginator("list_objects_v2")
+    for page in paginator.paginate(Bucket="silver", Prefix=prefix):
+        for obj in page.get("Contents", []):
+            if obj["Key"].endswith(".json"):
+                yield obj
+
+
+def index_group_objects(s3, root, limit=50000):
+    """Bound object metadata, never materialize cross-group evidence rows."""
+    result = {}
+    for i, obj in enumerate(list_json_objects(s3, root), 1):
+        if i > limit:
+            return None  # Fall back to the original group-scoped listing.
+        part, sep, _ = obj["Key"][len(root):].partition("/")
+        if sep and re.fullmatch(r"group_id=[a-f0-9]{32}", part):
+            result.setdefault(root + part + "/", []).append(obj)
+    return result
+
+
+def group_objects(index, prefix):
+    if index is None or not re.search(r"/group_id=[a-f0-9]{32}/$", prefix):
+        return None
+    return index.get(prefix, [])
+
+
 def read_json_rows(
     s3,
     prefix,
     max_rows=MAX_GROUP_ROWS,
     max_bytes=MAX_GROUP_BYTES,
+    *,
+    objects=None,
 ):
 
     rows = []
     total_bytes = 0
 
-    paginator = s3.get_paginator("list_objects_v2")
+    if objects is None:
+        objects = list_json_objects(s3, prefix)
 
-    for page in paginator.paginate(
-        Bucket="silver",
-        Prefix=prefix,
-    ):
+    for obj in objects:
+        key = obj["Key"]
+        if not key.startswith(prefix) or not key.endswith(".json"):
+            raise RuntimeError("Invalid correction group object")
+        total_bytes += obj["Size"]
+        if total_bytes > max_bytes:
+            raise RuntimeError("Correction group byte limit exceeded")
 
-        for obj in page.get("Contents", []):
-
-            key = obj["Key"]
-
-            if not key.endswith(".json"):
-                continue
-
-            total_bytes += obj["Size"]
-
-            if total_bytes > max_bytes:
-                raise RuntimeError(
-                    "Correction group byte limit exceeded"
-                )
-
-            body = s3.get_object(
-                Bucket="silver",
-                Key=key,
-            )["Body"]
-
-            try:
-
-                for line in body.iter_lines():
-
-                    if not line:
-                        continue
-
-                    if len(rows) >= max_rows:
-                        raise RuntimeError(
-                            "Correction group row limit exceeded"
-                        )
-
-                    rows.append(json.loads(line))
-
-            finally:
-                body.close()
+        body = s3.get_object(Bucket="silver", Key=key)["Body"]
+        try:
+            for line in body.iter_lines():
+                if not line:
+                    continue
+                if len(rows) >= max_rows:
+                    raise RuntimeError("Correction group row limit exceeded")
+                rows.append(json.loads(line))
+        finally:
+            body.close()
 
     return rows
 
@@ -77,6 +84,8 @@ class CorrectionStorageV4:
         group_id,
         table,
         expected_ids,
+        *,
+        object_index=None,
     ):
 
         if not re.fullmatch(r"[a-f0-9]{32}", group_id):
@@ -100,7 +109,9 @@ class CorrectionStorageV4:
             + f"/snapshots/group_id={group_id}/"
         )
 
-        snapshots = read_json_rows(s3, prefix)
+        snapshots = read_json_rows(
+            s3, prefix, objects=group_objects(object_index, prefix)
+        )
 
         schema = set(SCHEMA_SPEC[table]["columns"])
 

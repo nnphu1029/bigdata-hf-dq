@@ -43,6 +43,7 @@ router = APIRouter(
 )
 
 DAG_ID = "medharmoniq_correction_proposal_pipeline"
+from api.services.correction_dispatch import trigger, status, UNIFIED_DAG
 PREFIX = "/api/v1/pipelines/correction"
 
 
@@ -185,14 +186,14 @@ def submit(
     }
 
     result = airflow_call(
-        get_airflow_client().trigger_dag,
+        lambda dag, run, conf: trigger(get_airflow_client(), dag, run, conf, "proposal"),
         DAG_ID,
         run_id,
         conf,
     )
 
     return {
-        "dag_id": DAG_ID,
+        "dag_id": result.get("run", {}).get("dag_id", UNIFIED_DAG),
         "run_id": run_id,
         "correction_run_id": correction_run_id,
         "state": result["run"]["state"],
@@ -215,7 +216,7 @@ def status(run_id: str, response: Response):
         raise HTTPException(422, "Invalid run ID")
 
     result = airflow_call(
-        get_airflow_client().get_dag_run,
+        lambda dag, run: status(get_airflow_client(), dag, run, "proposal"),
         DAG_ID,
         run_id,
     )

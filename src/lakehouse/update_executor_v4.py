@@ -141,13 +141,11 @@ def main():
             "ops": plan["ops"],
         }
 
-        expected, patch = validate_update(
-            spark, validation_plan, proposal, base
+        expected, patch, source_count, affected = validate_update(
+            spark, validation_plan, proposal, base, return_counts=True
         )
 
         expected = persist(expected)
-        affected = patch.count()
-        source_count = base.count()
 
         require(
             affected * len(update_columns)
@@ -163,23 +161,17 @@ def main():
                 "errorifexists"
             ).save(target_path)
 
-        result = persist(
-            spark.read.format("delta")
-            .option("versionAsOf", 0)
-            .load(target_path)
-        )
+        result = spark.read.format("delta").option("versionAsOf", 0).load(target_path)
 
         require(
-            latest_version(spark, target_path) == 0
-            and result.count() == source_count,
+            latest_version(spark, target_path) == 0,
             "Invalid revised table",
         )
 
-        assert_equal(
-            expected,
-            result.select(*base.columns),
-            "Exact UPDATE result mismatch",
+        result_count = assert_equal(
+            expected, result.select(*base.columns), "Exact UPDATE result mismatch",
         )
+        require(result_count == source_count, "Invalid revised table")
 
         print(
             "[PASS] Existing revision table verified"
@@ -214,11 +206,7 @@ def main():
             .load(audit_path)
         )
 
-        assert_equal(
-            audit,
-            actual_audit,
-            "UPDATE audit mismatch",
-        )
+        audit_count = assert_equal(audit, actual_audit, "UPDATE audit mismatch")
 
         require(
             latest_version(spark, audit_path) == 0,
@@ -238,10 +226,10 @@ def main():
             "plan_sha256": digest(plan),
             "table": table,
             "source_rows": source_count,
-            "result_rows": result.count(),
+            "result_rows": result_count,
             "updated_records": affected,
             "updated_operations": plan["operation_count"],
-            "audit_rows": actual_audit.count(),
+            "audit_rows": audit_count,
             "result_version": 0,
             "base_mutations": 0,
         }
@@ -272,8 +260,8 @@ def main():
         print("SOURCE RECORDS:", source_count)
         print("UPDATED RECORDS:", affected)
         print("UPDATE OPERATIONS:", plan["operation_count"])
-        print("REVISION RECORDS:", result.count())
-        print("AUDIT ROWS:", actual_audit.count())
+        print("REVISION RECORDS:", result_count)
+        print("AUDIT ROWS:", audit_count)
         print("ORIGINAL SILVER MUTATIONS: 0")
         print("MODE:", envelope["mode"])
 

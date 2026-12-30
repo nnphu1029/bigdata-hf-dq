@@ -46,11 +46,24 @@ def lookup_bronze(spark, resolved, plan):
         .distinct()
     )
 
+    datasets = [
+        d for d in executable_datasets(plan)
+        if "source_record_id" in d["columns"]
+    ]
+    known = [d["dataset_id"] for d in datasets]
+    # Only collect IDs present in the verified, finite mapping plan.
+    active = {
+        row["dataset_id"]
+        for row in requested.where(
+            F.col("dataset_id").isin(known)
+        ).select("dataset_id").distinct().collect()
+    } if len(known) > 1 else set(known)
+
     candidates = []
 
-    for dataset in executable_datasets(plan):
+    for dataset in datasets:
 
-        if "source_record_id" not in dataset["columns"]:
+        if dataset["dataset_id"] not in active:
             continue
 
         raw = read_mapped_dataset(spark, dataset)
@@ -87,10 +100,8 @@ def lookup_bronze(spark, resolved, plan):
             }
         ]
 
-        evidence = F.to_json(
-            F.struct(*fields),
-            {"ignoreNullFields": "false"},
-        )
+        # Serialize the full evidence only after record membership filtering.
+        evidence = F.struct(*fields)
 
         projected = raw.select(
             F.lit(dataset["dataset_id"])
@@ -99,12 +110,12 @@ def lookup_bronze(spark, resolved, plan):
             F.explode(F.array(*variants))
             .alias("key"),
 
-            evidence.alias("source_values_json"),
+            evidence.alias("_source_values"),
 
         ).select(
             "dataset_id",
             "key.*",
-            "source_values_json",
+            "_source_values",
         )
 
         dataset_requested = requested.filter(
@@ -118,7 +129,10 @@ def lookup_bronze(spark, resolved, plan):
                 dataset_requested,
                 KEYS,
                 "left_semi",
-            )
+            ).withColumn(
+                "source_values_json",
+                F.to_json("_source_values", {"ignoreNullFields": "false"}),
+            ).drop("_source_values")
         )
 
     if candidates:

@@ -9,6 +9,7 @@ from pyspark.sql import functions as F
 from pyspark.sql import types as T
 
 from validation_contract_v4 import digest
+from row_rule_groups import shuffle_partitions
 from source_verification_v4 import frame_stats
 
 from correction_policy_v4 import (
@@ -41,8 +42,11 @@ RULES = {
 }
 
 
-def validate_update(spark, plan, proposal, base):
+def validate_update(spark, plan, proposal, base, *, return_counts=False):
 
+    spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+        plan["source_count"], spark.sparkContext.defaultParallelism
+    )))
     rule = plan["rule_id"]
 
     require(rule in RULES, "Unsupported UPDATE rule")
@@ -157,11 +161,6 @@ def validate_update(spark, plan, proposal, base):
         "inner",
     )
 
-    require(
-        targets.count() == len(grouped),
-        "Missing UPDATE targets",
-    )
-
     guard = (
         F.col(f"t.{start_col}").eqNullSafe(
             F.col("p.old_start")
@@ -171,55 +170,37 @@ def validate_update(spark, plan, proposal, base):
         )
     )
 
-    require(
-        targets.filter(~guard).count() == 0,
-        "Stale original values",
-    )
+    stamps = [c.replace("_date", "_datetime") for c in columns
+              if c.replace("_date", "_datetime") in base.columns]
+    has_stamp = F.lit(False)
+    for stamp in stamps:
+        has_stamp = has_stamp | F.col(f"t.{stamp}").isNotNull()
 
+    regression = F.lit(False)
+    if rule == "DRUG_DATE_ORDER":
+        supply = F.col("t.days_supply")
+        interval = F.datediff(F.col("p.new_end"), F.col("p.new_start")) + 1
+        regression = supply.isNotNull() & (
+            F.abs(supply - interval) > DRUG_DURATION_TOLERANCE_DAYS
+        )
+
+    stats = targets.agg(
+        F.count("*").alias("rows"),
+        F.count(F.when(~guard, 1)).alias("stale"),
+        F.count(F.when(has_stamp, 1)).alias("datetime"),
+        F.count(F.when(regression, 1)).alias("regression"),
+    ).first()
+
+    require(stats["rows"] == len(grouped), "Missing UPDATE targets")
+    require(stats["stale"] == 0, "Stale original values")
     print("[PASS] Original values verified")
     print("[PASS] Deterministic date swap")
-
-    for col in columns:
-
-        stamp = col.replace("_date", "_datetime")
-
-        if stamp in base.columns:
-
-            require(
-                targets.filter(
-                    F.col(f"t.{stamp}").isNotNull()
-                ).count() == 0,
-                "Datetime alignment requires manual review",
-            )
-
+    require(stats["datetime"] == 0, "Datetime alignment requires manual review")
     print("[PASS] Datetime alignment")
-
     if rule == "DRUG_DATE_ORDER":
-
-        supply = F.col("t.days_supply")
-
-        interval = (
-            F.datediff(
-                F.col("p.new_end"),
-                F.col("p.new_start"),
-            ) + 1
-        )
-
-        regression = (
-            supply.isNotNull()
-            & (
-                F.abs(supply - interval)
-                > DRUG_DURATION_TOLERANCE_DAYS
-            )
-        )
-
-        require(
-            targets.filter(regression).limit(1).count() == 0,
-            "Correction would introduce DRUG_DURATION_MISMATCH",
-        )
-
+        require(stats["regression"] == 0,
+                "Correction would introduce DRUG_DURATION_MISMATCH")
         print("[PASS] Drug duration consistency")
-
 
     findings = open_delta(
         spark, plan["rule_issues"]
@@ -232,11 +213,11 @@ def validate_update(spark, plan, proposal, base):
 
     expected_ids = patch.select("_rid")
 
-    require(
-        findings.exceptAll(expected_ids).count() == 0
-        and expected_ids.exceptAll(findings).count() == 0,
-        "Proposal no longer matches current DQ findings",
-    )
+    unmatched = findings.withColumn("_finding", F.lit(1)).join(
+        expected_ids.withColumn("_patch", F.lit(1)), "_rid", "full"
+    ).filter(F.col("_finding").isNull() | F.col("_patch").isNull())
+    require(unmatched.limit(1).count() == 0,
+            "Proposal no longer matches current DQ findings")
 
     print("[PASS] Current DQ finding coverage")
 
@@ -250,12 +231,12 @@ def validate_update(spark, plan, proposal, base):
         "inner",
     )
 
-    require(
-        lineage_targets.count() == len(grouped)
-        and lineage_targets.select(pk).distinct().count()
-        == len(grouped),
-        "UPDATE source lineage mismatch",
-    )
+    lineage_stats = lineage_targets.agg(
+        F.count("*").alias("rows"), F.countDistinct(pk).alias("unique")
+    ).first()
+    require(lineage_stats["rows"] == len(grouped)
+            and lineage_stats["unique"] == len(grouped),
+            "UPDATE source lineage mismatch")
 
     print("[PASS] Source lineage")
 
@@ -280,21 +261,16 @@ def validate_update(spark, plan, proposal, base):
         for c in base.columns
     ])
 
-    require(
-        expected.count() == source_count
-        and expected.dtypes == base.dtypes,
-        "Unexpected revision structure",
-    )
+    stats = expected.agg(
+        F.count("*").alias("rows"),
+        F.count(F.when(F.col(start_col) > F.col(end_col), 1)).alias("invalid"),
+    ).first()
+    require(stats["rows"] == source_count and expected.dtypes == base.dtypes,
+            "Unexpected revision structure")
+    require(stats["invalid"] == 0, "Date-order violations remain")
 
-    invalid_dates = expected.filter(
-        F.col(start_col) > F.col(end_col)
-    ).count()
-
-    require(
-        invalid_dates == 0,
-        "Date-order violations remain",
-    )
-
+    if return_counts:
+        return expected, patch, source_count, len(grouped)
     return expected, patch
 
 
@@ -348,8 +324,8 @@ def main():
 
         base = open_delta(spark, artifact)
 
-        expected, patch = validate_update(
-            spark, plan, proposal, base
+        expected, patch, source_count, affected = validate_update(
+            spark, plan, proposal, base, return_counts=True
         )
 
         require(
@@ -363,8 +339,8 @@ def main():
         print("TABLE:", RULES[plan["rule_id"]][0])
         print("SOURCE RECORDS:", plan["source_count"])
         print("UPDATE OPERATIONS:", len(proposal["ops"]))
-        print("AFFECTED RECORDS:", patch.count())
-        print("EXPECTED REVISION RECORDS:", expected.count())
+        print("AFFECTED RECORDS:", affected)
+        print("EXPECTED REVISION RECORDS:", source_count)
         print("REMAINING DATE VIOLATIONS: 0")
         print("REVISION WRITES: 0")
         print("CDM MUTATIONS: 0")

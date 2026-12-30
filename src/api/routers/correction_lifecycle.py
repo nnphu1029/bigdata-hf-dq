@@ -31,6 +31,7 @@ from lakehouse.review_control_v4 import RUN, DECISION
 
 
 DAG_ID = "medharmoniq_correction_lifecycle_pipeline"
+from api.services.correction_dispatch import trigger, status, UNIFIED_DAG
 
 EXECUTION = "analytics.lakehouse_execution_v4"
 RECHECK = "analytics.lakehouse_recheck_v4"
@@ -307,7 +308,7 @@ def submit(mode, body, key):
     run_id = build_run_id(mode, key)
 
     result = airflow_call(
-        get_airflow_client().trigger_dag,
+        lambda dag, run, conf: trigger(get_airflow_client(), dag, run, conf, "lifecycle"),
         DAG_ID,
         run_id,
         conf,
@@ -316,7 +317,7 @@ def submit(mode, body, key):
     return {
         "mode": mode,
         "run_id": run_id,
-        "dag_id": DAG_ID,
+        "dag_id": result.get("run", {}).get("dag_id", UNIFIED_DAG),
         "airflow": result,
         "status_url": f"{PREFIX}/runs/{run_id}",
     }
@@ -373,7 +374,7 @@ def run_status(run_id: str, response: Response):
     response.headers["Cache-Control"] = "no-store"
 
     return airflow_call(
-        get_airflow_client().get_dag_run,
+        lambda dag, run: status(get_airflow_client(), dag, run, "lifecycle"),
         DAG_ID,
         run_id,
     )

@@ -504,6 +504,7 @@ from lakehouse.validation_contract_v4 import digest
 
 
 MANUAL_DAG = "medharmoniq_manual_review_pipeline"
+from api.services.correction_dispatch import trigger, status, UNIFIED_DAG
 
 
 class ManualSelectionRequest(BaseModel):
@@ -533,14 +534,14 @@ def launch_manual_job(row, mode, selection_id, **extra):
     job_id = "api_manual_" + digest(conf)
 
     result = airflow_call(
-        get_airflow_client().trigger_dag,
+        lambda dag, run, conf: trigger(get_airflow_client(), dag, run, conf, "manual"),
         MANUAL_DAG,
         job_id,
         conf,
     )
 
     return {
-        "dag_id": MANUAL_DAG,
+        "dag_id": result.get("run", {}).get("dag_id", UNIFIED_DAG),
         "run_id": job_id,
         "state": result["run"]["state"],
         "reused": result["reused"],
@@ -600,7 +601,7 @@ def manual_job_status(job_id: str, response: Response):
         raise HTTPException(422, "Invalid manual job ID")
 
     result = airflow_call(
-        get_airflow_client().get_dag_run,
+        lambda dag, run: status(get_airflow_client(), dag, run, "manual"),
         MANUAL_DAG,
         job_id,
     )

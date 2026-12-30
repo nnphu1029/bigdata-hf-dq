@@ -16,6 +16,8 @@ from lakehouse.correction_reader_v4 import CorrectionReader
 from lakehouse.correction_storage_v4 import (
     CorrectionStorageV4,
     read_json_rows,
+    index_group_objects,
+    group_objects,
 )
 
 from lakehouse.silver_publication_v4 import (
@@ -54,7 +56,7 @@ def verify_group(group, contract):
             )
 
 
-def load_group_findings(s3, manifest, group):
+def load_group_findings(s3, manifest, group, object_index=None):
 
     gid = group["group_id"]
 
@@ -63,7 +65,9 @@ def load_group_findings(s3, manifest, group):
         + f"/findings/group_id={gid}/"
     )
 
-    rows = read_json_rows(s3, prefix)
+    rows = read_json_rows(
+        s3, prefix, objects=group_objects(object_index, prefix)
+    )
 
     if len(rows) != int(group["issue_count"]):
         raise ValueError("Group finding count mismatch")
@@ -193,6 +197,16 @@ def main():
         ) != receipt["issue_count"]:
             raise RuntimeError("Issue reconciliation failed")
 
+        findings_index = snapshots_index = None
+        if len(groups) > 1:
+            findings_index = index_group_objects(
+                s3, manifest["output_prefix"] + "/findings/"
+            )
+        if sum(g["engine"] == "SPARK_SQL" for g in groups) > 1:
+            snapshots_index = index_group_objects(
+                s3, manifest["output_prefix"] + "/snapshots/"
+            )
+
         output = manifest["output_prefix"].replace(
             "correction_input_v4/",
             "correction_proposals_v4/",
@@ -215,6 +229,7 @@ def main():
                     s3,
                     manifest,
                     group,
+                    object_index=findings_index,
                 )
 
                 reader = None
@@ -231,6 +246,7 @@ def main():
                         group["group_id"],
                         table,
                         expected_ids,
+                        object_index=snapshots_index,
                     )
 
                     snapshots_read += len(reader.rows)
