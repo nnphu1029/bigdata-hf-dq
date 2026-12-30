@@ -160,10 +160,11 @@ def read_manifest(s3, source, batch_id):
     return manifest
 
 
-def prepare_batch(s3, source, batch_id):
-    original = landing.read_manifest(
-        s3, source, batch_id
-    )
+def prepare_batch(s3, source, batch_id, *, original=None):
+    if original is None:
+        original = landing.read_manifest(s3, source, batch_id)
+    else:
+        landing.validate_manifest(original, source, batch_id)
 
     digest = manifest_digest(original)
 

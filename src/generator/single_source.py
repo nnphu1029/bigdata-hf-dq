@@ -216,6 +216,7 @@ def build_single_source_dataset(
     rates: dict[str, float] | None = None,
     preset: str = "vn_hospital",
     on_progress=None,
+    *, retain_intermediates=True,
 ) -> dict:
     """Generate one flat hospital DataFrame and ground truth mapping for harmonization.
 
@@ -234,8 +235,20 @@ def build_single_source_dataset(
     if on_progress:
         on_progress(f"Đã chèn {len(truth):,} lỗi, gồm {len(dup):,} bản ghi trùng.")
 
-    full = pd.concat([dirty, dup.drop(columns=["_dup_of"])], ignore_index=True)
-    full = full.sample(frac=1.0, random_state=seed).reset_index(drop=True)
+    duplicate_count = len(dup)
+
+    if not retain_intermediates:
+        del clean
+
+    full = pd.concat(
+        [dirty, dup.drop(columns=["_dup_of"])],
+        ignore_index=True
+    )
+    del dirty
+
+    if not retain_intermediates:
+        del dup
+    full = full.sample(frac=1.0, random_state=seed, ignore_index=True)
 
     creat_vals = (
         (full["creatinine"] * CREAT_FACTOR).round(1)
@@ -312,11 +325,16 @@ def build_single_source_dataset(
             "gender_map": None,
         }
 
-    return {
+    result = {
         "df": df,
         "truth": truth,
-        "clean": clean,
-        "dup": dup,
         "preset": preset,
         "ground_truth_mapping": gt_mapping,
     }
+
+    if retain_intermediates:
+        result.update(clean=clean, dup=dup)
+    else:
+        result["duplicate_count"] = duplicate_count
+
+    return result

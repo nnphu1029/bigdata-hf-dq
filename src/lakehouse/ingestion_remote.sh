@@ -38,6 +38,32 @@ echo "SEED: $SEED"
 
 case "$TASK" in
 
+    run_ingestion)
+        PROPOSAL_ID=""
+        PHASE="${11:?Missing phase}"
+        [[ "$PHASE" == bronze ]]
+
+        run_stage() {
+            local stage="$1"
+            local rc
+            echo "RESULT B1_STAGE_START stage=$stage"
+            if bash "$ROOT/src/lakehouse/ingestion_remote.sh" \
+                "$stage" "$BATCH" "$N" "$SEED" \
+                "$PRESET" "$MODE" "$RATES64" "$UPLOADED" \
+                "$SOURCE" "$PROPOSAL_ID"; then
+                echo "PASS B1_STAGE_DONE stage=$stage"
+            else
+                rc=$?
+                echo "ERROR B1_STAGE_FAILED stage=$stage exit=$rc" >&2
+                return "$rc"
+            fi
+        }
+
+        run_stage prepare_landing
+        run_stage ingest_landing
+        echo "RESULT B1_COMPLETE phase=$PHASE batch=$BATCH"
+        ;;
+
     prepare_landing)
         if [[ "$UPLOADED" == yes ]]; then
 

@@ -35,7 +35,13 @@ def make_clean(n, rng, *, cdm=False):
     base = np.exp(rng.normal(7.0, 1.0, n)) * (1 + (45 - lvef).clip(0) / 30)
     ntp = base.round(0)
     # NYHA tương quan với NT-proBNP
-    q = pd.qcut(pd.Series(ntp).rank(method="first"), 4, labels=[1, 2, 3, 4]).astype(int).values
+    if n == 1:
+        q = np.full(1, 2, dtype=int)
+    else:
+        q = pd.qcut(
+            pd.Series(ntp).rank(method="first"),
+            4, labels=[1, 2, 3, 4]
+        ).astype(int).values
     flip = rng.random(n) < 0.2
     nyha = np.clip(q + np.where(flip, rng.integers(-1, 2, n), 0), 1, 4)
     creat = np.clip(rng.lognormal(0.2, 0.35, n), 0.4, 6.0).round(2)  # mg/dL

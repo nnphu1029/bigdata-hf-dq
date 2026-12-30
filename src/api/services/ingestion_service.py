@@ -1,5 +1,9 @@
 import hashlib
 import os
+from threading import Lock
+from api.services.airflow_errors import (
+    AirflowNotFoundError, AirflowConflictError,
+)
 
 from api.schemas import (
     IngestionRequest,
@@ -22,12 +26,13 @@ DAG_ID = "medharmoniq_ingestion_pipeline"
 BRONZE_DAG_ID = "medharmoniq_bronze_pipeline"
 MAPPING_DAG_ID = "medharmoniq_mapping_pipeline"
 
-# All new executions share the unified ingestion DAG.
+# Bronze belongs to B1; mapping belongs to B2.
 PIPELINE_BY_PHASE = {
     "bronze": DAG_ID,
-    "mapping": DAG_ID,
-    "all": DAG_ID,
+    "mapping": MAPPING_DAG_ID,
 }
+
+_ROUTE_LOCK = Lock()
 
 # Preserve historical pipeline status compatibility.
 SUPPORTED_DAGS = frozenset({
@@ -39,6 +44,10 @@ SUPPORTED_DAGS = frozenset({
 
 
 class IngestionBatchNotFoundError(RuntimeError):
+    pass
+
+
+class IngestionPhaseError(RuntimeError):
     pass
 
 
@@ -146,10 +155,12 @@ def trigger_ingestion(
     request: IngestionRequest,
     run_id: str,
 ) -> IngestionResponse:
-    identity = resolve_identity(
-        request,
-        run_id,
-    )
+    if request.phase == "all":
+        raise IngestionPhaseError(
+            "Submit Bronze and Mapping separately"
+        )
+
+    identity = resolve_identity(request, run_id)
 
     validate_ai_policy(request)
     validate_batch(request)
@@ -157,11 +168,29 @@ def trigger_ingestion(
     dag_id = PIPELINE_BY_PHASE[request.phase]
     client = get_airflow_client()
 
-    result = client.trigger_dag(
-        dag_id,
-        run_id,
-        request.to_airflow_conf(),
+    conf = request.to_airflow_conf()
+    other_dag = (
+        DAG_ID if request.phase == "mapping"
+        else MAPPING_DAG_ID
     )
+
+    with _ROUTE_LOCK:
+        try:
+            previous = client.get_dag_run(other_dag, run_id)
+        except AirflowNotFoundError:
+            result = client.trigger_dag(dag_id, run_id, conf)
+        else:
+            if (
+                previous.get("dag_id") != other_dag
+                or previous.get("dag_run_id") != run_id
+                or previous.get("conf") != conf
+            ):
+                raise AirflowConflictError(
+                    "Idempotency-Key already used"
+                )
+
+            dag_id = other_dag
+            result = {"run": previous, "reused": True}
 
     run = result["run"]
 

@@ -53,6 +53,26 @@ def reusable_inspection(
     ):
         return None
 
+    datasets = report.get("datasets", [])
+    expected = {
+        d["dataset_id"]: d for d in contract["datasets"]
+    }
+
+    ids = [d.get("dataset_id") for d in datasets]
+
+    if len(ids) != len(expected) or set(ids) != set(expected):
+        print("WARN INVALID CACHED INSPECTION: rebuilding")
+        return None
+
+    for dataset in datasets:
+        item = expected[dataset["dataset_id"]]
+        if any(
+            dataset.get(field) != item.get(field)
+            for field in ("key", "source_key", "format", "sheet")
+        ):
+            print("WARN CACHED DATASET IDENTITY MISMATCH")
+            return None
+
     return report
 
 
@@ -116,7 +136,7 @@ def _ingest_batch(source, batch_id):
     print("STAGE 1: BRONZE PREPARE", flush=True)
 
     prepared = bronze.prepare_batch(
-        s3, source, batch_id
+        s3, source, batch_id, original=original
     )
 
     if prepared["status"] != "PREPARED":

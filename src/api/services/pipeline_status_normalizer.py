@@ -106,9 +106,14 @@ def normalize_tasks(
         snapshot.request.phase
     ]
 
+    task_order = TASK_ORDER
+    if "run_ingestion" in snapshot.tasks:
+        task_order = ("run_ingestion",)
+        required = frozenset(task_order)
+
     tasks = []
 
-    for task_id in TASK_ORDER:
+    for task_id in task_order:
         if task_id not in required:
             continue
 

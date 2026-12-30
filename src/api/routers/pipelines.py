@@ -18,6 +18,7 @@ from api.services.ingestion_service import (
     submit_ingestion,
     IngestionBatchNotFoundError,
     IngestionPolicyError,
+    IngestionPhaseError,
 )
 
 from api.services.airflow_auth import (
@@ -69,6 +70,12 @@ def create_ingestion(
         raise HTTPException(
             status_code=404,
             detail="Ready batch not found",
+        ) from None
+
+    except IngestionPhaseError:
+        raise HTTPException(
+            status_code=422,
+            detail="Submit Bronze and Mapping separately"
         ) from None
 
     except IngestionPolicyError:

@@ -70,20 +70,16 @@ def write_json_object(spark, path, data):
         stream.close()
 
 
-def inspect_file(spark, file):
+def prepare_inspection(spark, file, index):
     fmt = file["format"]
 
     if fmt not in SUPPORTED_NATIVE_FORMATS:
-        raise ValueError(
-            f"Unsupported inspection format: {fmt}"
-        )
-
-    path = f"s3a://bronze/{file['key']}"
+        raise ValueError(f"Unsupported inspection format: {fmt}")
 
     df = read_source(
         spark,
-        path,
-        source_format=fmt
+        f"s3a://bronze/{file['key']}",
+        source_format=fmt,
     )
 
     columns = df.columns
@@ -94,58 +90,92 @@ def inspect_file(spark, file):
     if len(set(c.casefold() for c in columns)) != len(columns):
         raise RuntimeError("Duplicate column names")
 
-    # Force Spark to read all columns.
-    # Avoid count-only column pruning.
-    expressions = [
-        F.count(F.lit(1)).alias("_row_count")
-    ]
+    aggregate = df.agg(
+        F.count(F.lit(1)).alias("_row_count"),
+        F.array(*[
+            F.count(F.col(quote_column(name)))
+            for name in columns
+        ]).alias("_counts"),
+    ).withColumn("_index", F.lit(index))
 
-    expressions.extend(
-        F.count(
-            F.col(quote_column(name))
-        ).alias(f"_column_{index}")
-        for index, name in enumerate(columns)
-    )
+    metadata = {
+        "key": file["key"],
+        "name": file["name"],
+        "format": fmt,
+        "columns": columns,
+        "schema": df.schema.jsonValue(),
+        "partitions": df.rdd.getNumPartitions(),
+    }
 
-    stats = df.agg(*expressions).first()
+    return aggregate, metadata
 
+
+def finish_inspection(file, metadata, stats):
     records = int(stats["_row_count"])
 
     if records <= 0:
-        raise RuntimeError(
-            f"No records found: {file['name']}"
-        )
+        raise RuntimeError(f"No records found: {file['name']}")
 
     expected = file.get("records")
 
     if expected is not None and records != expected:
         raise RuntimeError(
-            f"Record count mismatch: "
-            f"expected={expected}, actual={records}"
+            f"Record count mismatch: expected={expected}, actual={records}"
         )
 
-    result = {
-        "key": file["key"],
-        "name": file["name"],
-        "format": fmt,
+    return {
+        **metadata,
         "records": records,
-        "columns": columns,
-        "schema": df.schema.jsonValue(),
-        "partitions": df.rdd.getNumPartitions(),
         "non_null_counts": {
-            name: int(stats[f"_column_{index}"])
-            for index, name in enumerate(columns)
-        }
+            name: int(count)
+            for name, count in zip(
+                metadata["columns"], stats["_counts"]
+            )
+        },
     }
 
-    print("FILE:", file["name"])
-    print("FORMAT:", fmt)
-    print("RECORDS:", records)
-    print("COLUMNS:", len(columns))
-    print("PARTITIONS:", result["partitions"])
-    print("INSPECTION: PASS")
 
-    return result
+def inspect_files(spark, files):
+    # Limit logical-plan size according to available parallelism.
+    window = max(1, min(8, spark.sparkContext.defaultParallelism))
+    results = []
+
+    for offset in range(0, len(files), window):
+        group = files[offset:offset + window]
+        prepared = [
+            prepare_inspection(spark, file, index)
+            for index, file in enumerate(group)
+        ]
+
+        combined = prepared[0][0]
+
+        for aggregate, _ in prepared[1:]:
+            combined = combined.unionByName(aggregate)
+
+        # Collect only aggregate rows, never source records.
+        rows = combined.collect()
+        stats = {row["_index"]: row for row in rows}
+
+        if len(rows) != len(group) or set(stats) != set(range(len(group))):
+            raise RuntimeError("Incomplete inspection results")
+
+        for index, file in enumerate(group):
+            results.append(
+                finish_inspection(
+                    file, prepared[index][1], stats[index]
+                )
+            )
+
+        print(
+            f"PASS INSPECTION_GROUP datasets={len(group)}",
+            flush=True,
+        )
+
+    return results
+
+
+def inspect_file(spark, file):
+    return inspect_files(spark, [file])[0]
 
 
 def main():
@@ -179,6 +209,9 @@ def main():
     )
 
     spark.sparkContext.setLogLevel("WARN")
+    spark.conf.set("spark.sql.adaptive.enabled", "true")
+    spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "true")
+
 
     try:
         manifest = read_json_object(
@@ -256,6 +289,7 @@ def main():
             seen_ids = set()
             seen_keys = set()
             results = []
+            items = []
 
             for dataset in datasets:
                 key = dataset["key"]
@@ -297,7 +331,11 @@ def main():
                     "name": key.rsplit("/", 1)[-1]
                 }
 
-                result = inspect_file(spark, item)
+                items.append(item)
+
+            for dataset, result in zip(
+                datasets, inspect_files(spark, items)
+            ):
 
                 if (
                     dataset.get("columns") is not None
@@ -308,7 +346,7 @@ def main():
                         "Dataset schema mismatch"
                     )
 
-                result["dataset_id"] = dataset_id
+                result["dataset_id"] = dataset["dataset_id"]
                 result["source_key"] = dataset["source_key"]
 
                 if "sheet" in dataset:
@@ -317,10 +355,7 @@ def main():
                 results.append(result)
 
         else:
-            results = [
-                inspect_file(spark, file)
-                for file in files
-            ]
+            results = inspect_files(spark, files)
 
         report = {
             "schema_version": 1,

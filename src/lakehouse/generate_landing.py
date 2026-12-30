@@ -7,6 +7,7 @@ from uuid import uuid4
 from generator.single_source import build_single_source_dataset
 from generator.generate import ERROR_RATES
 from lakehouse import landing
+from lakehouse.batch_lock import batch_lock
 
 
 def main():
@@ -34,15 +35,52 @@ def main():
     if not re.fullmatch(r"[A-Za-z0-9_-]+", args.preset):
         raise ValueError("Invalid source preset")
 
+    with batch_lock(args.preset, batch_id):
+        generate(args, batch_id, rates)
+
+
+def generate(args, batch_id, rates):
+    output = Path("data/lakehouse") / batch_id
+    s3 = landing.get_s3_client()
+
+    if landing.batch_ready(s3, args.preset, batch_id):
+        manifest = landing.read_manifest(s3, args.preset, batch_id)
+        expected = {
+            "seed": args.seed,
+            "rates": rates if rates is not None else ERROR_RATES,
+            "requested_records": args.n,
+        }
+
+        if manifest.get("generator") != expected:
+            raise RuntimeError("Generator configuration mismatch")
+
+        local_manifest = output / "manifest.json"
+        if not local_manifest.is_file():
+            raise RuntimeError("Missing local generation evidence")
+
+        if json.loads(local_manifest.read_text()) != manifest:
+            raise RuntimeError("Local manifest mismatch")
+
+        for name in ("ground_truth.csv", "ground_truth_mapping.json",
+                     "evaluation_metadata.json"):
+            if not (output / name).is_file():
+                raise RuntimeError(f"Missing evidence: {name}")
+
+        print("PASS LANDING_CHECKPOINT_REUSED", flush=True)
+        return
+
+    if output.exists() or landing.batch_exists(s3, args.preset, batch_id):
+        raise RuntimeError("Incomplete Landing requires reconciliation")
+
     result = build_single_source_dataset(
         n=args.n,
         seed=args.seed,
         preset=args.preset,
         rates=rates,
-        on_progress=print
+        on_progress=print,
+        retain_intermediates=False
     )
 
-    output = Path("data/lakehouse") / batch_id
     output.mkdir(parents=True, exist_ok=False)
 
     raw_file = output / "patients.csv"
@@ -59,11 +97,6 @@ def main():
         ),
         encoding="utf-8"
     )
-
-    s3 = landing.get_s3_client()
-
-    if landing.batch_exists(s3, args.preset, batch_id):
-        raise RuntimeError("Landing batch already exists")
 
     file_metadata = landing.upload_part(
         s3,
@@ -94,7 +127,7 @@ def main():
     evaluation_metadata = {
         "batch_id": batch_id,
         "injected_errors": len(result["truth"]),
-        "duplicate_records": len(result["dup"])
+        "duplicate_records": result["duplicate_count"]
     }
 
     (output / "evaluation_metadata.json").write_text(

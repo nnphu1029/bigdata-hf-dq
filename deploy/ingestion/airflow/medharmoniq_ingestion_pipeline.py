@@ -1,22 +1,19 @@
+import sys
+from pathlib import Path
 from datetime import datetime, timezone, timedelta
 
 from airflow.sdk import DAG
 from airflow.providers.standard.operators.bash import BashOperator
 
 
-STAGES = [
-    ("prepare_landing", "prepare_landing", 0),
-    ("bronze_ingestion", "ingest_landing", 2),
-    ("propose_mapping", "propose_mapping", 2),
-]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _medharmoniq_common import SSH_PREAMBLE, remote_env
 
+COMMAND = SSH_PREAMBLE + r"""
 
-COMMAND = r"""
-set -euo pipefail
+STAGE="run_ingestion"
+[[ "$PHASE" == bronze ]]
 
-STAGE="__STAGE__"
-
-[[ "$PHASE" =~ ^(all|bronze|mapping)$ ]]
 [[ "$UPLOADED" =~ ^(yes|no)$ ]]
 [[ "$MODE" =~ ^(hybrid|heuristic|decision_only|llm_only)$ ]]
 [[ "$RATES64" =~ ^[A-Za-z0-9+/=]+$ ]]
@@ -25,15 +22,7 @@ STAGE="__STAGE__"
 
 (( RECORD_COUNT <= 100000 ))
 
-if [[ "$PHASE" == mapping ]]; then
-
-    # Mapping-only always uses an existing Bronze batch.
-    BATCH="$UPLOAD_BATCH"
-    SOURCE="$UPLOAD_SOURCE"
-    PRESET=uploaded
-    UPLOADED=yes
-
-elif [[ "$UPLOADED" == yes ]]; then
+if [[ "$UPLOADED" == yes ]]; then
 
     BATCH="$UPLOAD_BATCH"
     PRESET=uploaded
@@ -53,48 +42,16 @@ fi
 [[ "$BATCH" =~ ^[a-f0-9]{32}$ ]]
 [[ "$SOURCE" =~ ^[A-Za-z0-9_-]+$ ]]
 
-PROPOSAL_ID="$(
-    printf '%s' \
-        "medharmoniq_ingestion_pipeline:$DAG_RUN_ID:$SOURCE:$BATCH" \
-        | sha256sum | cut -c1-32
-)"
-
-[[ "$PROPOSAL_ID" =~ ^[a-f0-9]{32}$ ]]
-
-if [[ "$PHASE" == bronze && "$STAGE" == propose_mapping ]]; then
-
-    echo "Mapping skipped: bronze-only execution"
-    exit 99
-
-fi
-
-if [[ "$PHASE" == mapping && "$STAGE" != propose_mapping ]]; then
-
-    echo "Stage skipped: mapping-only execution"
-    exit 99
-
-fi
-
 echo "STAGE: $STAGE"
 echo "BATCH: $BATCH"
 echo "SOURCE: $SOURCE"
 echo "PHASE: $PHASE"
 echo "UPLOADED: $UPLOADED"
 echo "MODE: $MODE"
-echo "PROPOSAL ID: $PROPOSAL_ID"
-
-ssh -i "$HOME/.ssh/id_ed25519_airflow" \
-    -o BatchMode=yes \
-    -o IdentitiesOnly=yes \
-    -o StrictHostKeyChecking=yes \
-    -o ConnectTimeout=15 \
-    -o ServerAliveInterval=30 \
-    -o ServerAliveCountMax=3 \
-    ngocphu@192.168.1.186 \
-    "bash ~/bigdata-hf-dq/src/lakehouse/ingestion_remote.sh \
-    '$STAGE' '$BATCH' '$RECORD_COUNT' '$SEED' \
-    '$PRESET' '$MODE' '$RATES64' '$UPLOADED' \
-    '$SOURCE' '$PROPOSAL_ID'"
+mh_remote_exec "src/lakehouse/ingestion_remote.sh" \
+    "$STAGE" "$BATCH" "$RECORD_COUNT" "$SEED" \
+    "$PRESET" "$MODE" "$RATES64" "$UPLOADED" \
+    "$SOURCE" "" "$PHASE"
 """
 
 
@@ -102,7 +59,7 @@ with DAG(
     dag_id="medharmoniq_ingestion_pipeline",
     description=(
         "Landing, multi-format Bronze ingestion "
-        "and mapping proposal publication"
+        "and Bronze publication"
     ),
     start_date=datetime(
         2026, 1, 1, tzinfo=timezone.utc
@@ -115,43 +72,29 @@ with DAG(
         "medharmoniq",
         "landing",
         "bronze",
-        "mapping",
     ],
     default_args={
-        "execution_timeout": timedelta(minutes=45),
+        "execution_timeout": timedelta(minutes=90),
     },
 ) as dag:
 
-    previous = None
-
-    for task_id, stage, retries in STAGES:
-
-        current = BashOperator(
-            task_id=task_id,
-            bash_command=COMMAND.replace(
-                "__STAGE__", stage
-            ),
-            env={
-                "DAG_RUN_ID": "{{ run_id }}",
-                "RECORD_COUNT": "{{ dag_run.conf.get('n', 10000) }}",
-                "SEED": "{{ dag_run.conf.get('seed', 44) }}",
-                "PRESET": "{{ dag_run.conf.get('preset', 'vn_hospital') }}",
-                "MODE": "{{ dag_run.conf.get('mode', 'heuristic') }}",
-                "RATES64": "{{ dag_run.conf.get('rates64', 'bnVsbA==') }}",
-                "UPLOADED": "{{ 'yes' if dag_run.conf.get('uploaded') is sameas true else 'no' }}",
-                "PHASE": "{{ dag_run.conf.get('phase', 'all') }}",
-                "UPLOAD_BATCH": "{{ dag_run.conf.get('batch_id', '') }}",
-                "UPLOAD_SOURCE": "{{ dag_run.conf.get('source', '') }}",
-            },
-            append_env=True,
-            trigger_rule="none_failed",
-            skip_on_exit_code=99,
-            do_xcom_push=False,
-            retries=retries,
-            retry_delay=timedelta(seconds=30),
-        )
-
-        if previous is not None:
-            previous >> current
-
-        previous = current
+    BashOperator(
+        task_id="run_ingestion",
+        bash_command=COMMAND,
+        env=remote_env({
+            "DAG_RUN_ID": "{{ run_id }}",
+            "RECORD_COUNT": "{{ dag_run.conf.get('n', 10000) }}",
+            "SEED": "{{ dag_run.conf.get('seed', 44) }}",
+            "PRESET": "{{ dag_run.conf.get('preset', 'vn_hospital') }}",
+            "MODE": "{{ dag_run.conf.get('mode', 'heuristic') }}",
+            "RATES64": "{{ dag_run.conf.get('rates64', 'bnVsbA==') }}",
+            "UPLOADED": "{{ 'yes' if dag_run.conf.get('uploaded') is sameas true else 'no' }}",
+            "PHASE": "{{ dag_run.conf.get('phase', 'bronze') }}",
+            "UPLOAD_BATCH": "{{ dag_run.conf.get('batch_id', '') }}",
+            "UPLOAD_SOURCE": "{{ dag_run.conf.get('source', '') }}",
+        }),
+        append_env=True,
+        do_xcom_push=False,
+        retries=1,
+        retry_delay=timedelta(seconds=30),
+    )

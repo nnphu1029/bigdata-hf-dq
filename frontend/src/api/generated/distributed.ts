@@ -842,7 +842,7 @@ export interface components {
             uploaded: boolean;
             /**
              * Phase
-             * @default all
+             * @default bronze
              * @enum {string}
              */
             phase: "all" | "bronze" | "mapping";

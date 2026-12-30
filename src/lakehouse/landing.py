@@ -85,6 +85,7 @@ def detect_format(name):
         not name
         or len(name.encode("utf-8")) > 255
         or name.startswith(".")
+        or any(c in name for c in "*?[]{}#%")
         or "/" in name
         or chr(92) in name
         or any(ord(c) < 32 or ord(c) == 127 for c in name)
@@ -219,8 +220,8 @@ def validate_manifest(manifest, source, batch_id):
     return True
 
 
-def upload_part(
-    s3, source, batch_id, path, name, records=None
+def upload_stream_part(
+    s3, source, batch_id, stream, name, records=None
 ):
     if batch_ready(s3, source, batch_id):
         raise RuntimeError("Batch already completed")
@@ -228,35 +229,32 @@ def upload_part(
     file_format = detect_format(name)
     validate_record_count(records)
 
-    path = Path(path)
-
-    metadata = {
-        "name": name,
-        "format": file_format,
-        "records": records,
-        "size_bytes": path.stat().st_size,
-        "sha256": sha256_file(path)
-    }
-
-    if metadata["size_bytes"] <= 0:
-        raise ValueError("Empty file")
-
     key = batch_prefix(source, batch_id) + name
-
     existing = s3.list_objects_v2(
-        Bucket=BUCKET,
-        Prefix=key,
-        MaxKeys=1
+        Bucket=BUCKET, Prefix=key, MaxKeys=1
     )
 
-    if any(
-        obj["Key"] == key
-        for obj in existing.get("Contents", [])
-    ):
+    if any(obj["Key"] == key for obj in existing.get("Contents", [])):
         raise RuntimeError(f"File already exists: {name}")
 
-    s3.upload_file(
-        str(path),
+    stream.seek(0)
+    digest = hashlib.sha256()
+    size = 0
+
+    while True:
+        chunk = stream.read(1024 * 1024)
+        if not chunk:
+            break
+        digest.update(chunk)
+        size += len(chunk)
+
+    if size <= 0:
+        raise ValueError("Empty file")
+
+    stream.seek(0)
+
+    s3.upload_fileobj(
+        stream,
         BUCKET,
         key,
         ExtraArgs={
@@ -264,7 +262,22 @@ def upload_part(
         }
     )
 
-    return metadata
+    return {
+        "name": name,
+        "format": file_format,
+        "records": records,
+        "size_bytes": size,
+        "sha256": digest.hexdigest(),
+    }
+
+
+def upload_part(
+    s3, source, batch_id, path, name, records=None
+):
+    with Path(path).open("rb") as stream:
+        return upload_stream_part(
+            s3, source, batch_id, stream, name, records
+        )
 
 
 def complete_batch(s3, manifest):

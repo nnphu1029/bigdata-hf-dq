@@ -2500,7 +2500,7 @@
               "mapping"
             ],
             "title": "Phase",
-            "default": "all"
+            "default": "bronze"
           },
           "mode": {
             "type": "string",

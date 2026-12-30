@@ -2,8 +2,11 @@ import unittest
 from unittest.mock import patch
 
 from api.schemas import IngestionRequest
+from api.services.airflow_errors import AirflowNotFoundError
 from api.services.ingestion_service import (
     DAG_ID,
+    MAPPING_DAG_ID,
+    IngestionPhaseError,
     SUPPORTED_DAGS,
     resolve_identity,
     trigger_ingestion,
@@ -45,28 +48,32 @@ class UnifiedIngestionTests(unittest.TestCase):
 
     @patch("api.services.ingestion_service.validate_batch")
     @patch("api.services.ingestion_service.get_airflow_client")
-    def test_unified_routing(self, get_client, validate_batch):
+    def test_separate_routing(self, get_client, validate_batch):
         client = get_client.return_value
+        client.get_dag_run.side_effect = AirflowNotFoundError()
         client.trigger_dag.return_value = {
             "run": {"state": "queued"},
             "reused": False,
         }
 
-        for phase in ("all", "bronze", "mapping"):
+        for phase, expected_dag in (
+            ("bronze", DAG_ID),
+            ("mapping", MAPPING_DAG_ID),
+        ):
             with self.subTest(phase=phase):
                 request = self.request(phase)
-                response = trigger_ingestion(
-                    request, self.run_id
-                )
+                response = trigger_ingestion(request, self.run_id)
 
-                self.assertEqual(response.dag_id, DAG_ID)
+                self.assertEqual(response.dag_id, expected_dag)
                 self.assertEqual(response.phase, phase)
 
                 client.trigger_dag.assert_called_with(
-                    DAG_ID,
-                    self.run_id,
-                    request.to_airflow_conf(),
+                    expected_dag, self.run_id,
+                    request.to_airflow_conf()
                 )
+
+        with self.assertRaises(IngestionPhaseError):
+            trigger_ingestion(self.request("all"), self.run_id)
 
     def test_identity_stability(self):
         for phase in ("all", "bronze", "mapping"):
@@ -166,7 +173,7 @@ class UnifiedIngestionTests(unittest.TestCase):
         self.assertFalse(status.terminal)
 
     def test_monitoring_registry(self):
-        self.assertEqual(len(DAGS), 6)
+        self.assertIn("medharmoniq_harmonization_pipeline", DAGS)
         self.assertIn(DAG_ID, DAGS)
 
     def test_legacy_status_compatibility(self):

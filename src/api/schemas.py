@@ -47,7 +47,7 @@ class IngestionRequest(BaseModel):
 
     uploaded: bool
 
-    phase: IngestionPhase = "all"
+    phase: IngestionPhase = "bronze"
     mode: MappingMode = "heuristic"
 
     source: str | None = Field(

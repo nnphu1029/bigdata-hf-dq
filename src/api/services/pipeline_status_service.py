@@ -160,7 +160,10 @@ def fetch_task_instances(
             "Incomplete task instance response"
         )
 
-    if len(items) > len(TASK_ORDER):
+    allowed = set(TASK_ORDER)
+    if dag_id == DAG_ID:
+        allowed.add("run_ingestion")
+    if len(items) > len(allowed):
         raise AirflowResponseError(
             "Unexpected pipeline task count"
         )
@@ -177,7 +180,7 @@ def fetch_task_instances(
 
         if (
             not isinstance(task_id, str)
-            or task_id not in TASK_ORDER
+            or task_id not in allowed
             or task_id in tasks
         ):
             raise AirflowResponseError(
@@ -194,6 +197,18 @@ def fetch_task_instances(
             )
 
         tasks[task_id] = task
+
+    if "run_ingestion" in tasks and len(tasks) > 1:
+        if tasks["run_ingestion"].get("state") == "removed":
+            del tasks["run_ingestion"]
+        elif all(
+            task.get("state") == "removed"
+            for key, task in tasks.items()
+            if key != "run_ingestion"
+        ):
+            tasks = {"run_ingestion": tasks["run_ingestion"]}
+        else:
+            raise AirflowResponseError("Ambiguous task topology")
 
     return tasks
 
