@@ -7,6 +7,7 @@ from functools import reduce
 from spark_session import create_spark_session, finish_spark_session
 from pyspark.sql import functions as F
 from pyspark import StorageLevel
+from row_rule_groups import build_row_findings, shuffle_partitions
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--plan", default="/execution-plan.json")
@@ -31,6 +32,12 @@ try:
     spark.conf.set("spark.sql.adaptive.enabled", "true")
     spark.conf.set("spark.sql.adaptive.coalescePartitions.enabled", "true")
     spark.conf.set("spark.sql.adaptive.skewJoin.enabled", "true")
+
+    partitions = shuffle_partitions(
+        sum(contract["tables"].values()), spark.sparkContext.defaultParallelism
+    )
+    spark.conf.set("spark.sql.shuffle.partitions", str(partitions))
+    print("RESULT: DQ_RULE_SHUFFLE_PARTITIONS=", partitions)
 
     # Load rule catalog
     with open(config_dir / "rule_catalog.csv", encoding="utf-8") as f:
@@ -134,7 +141,7 @@ try:
         issues.append(result)
 
 
-    def emit_row(rule_id, table_name, predicate, evidence):
+    def emit_row(rule_id, table_name, predicate, evidence, timestamp=None):
 
         rule = catalog[rule_id]
 
@@ -146,7 +153,7 @@ try:
         executed_rules.add(rule_id)
 
         row_batches.setdefault(table_name, []).append(
-            (rule_id, predicate, evidence)
+            (rule_id, predicate, evidence, timestamp)
         )
 
 
@@ -192,23 +199,14 @@ try:
 
 
     # 2. CONDITION_DATE_ORDER
-    c = tables["condition_occurrence"]
-
-    emit(
-        "CONDITION_DATE_ORDER",
-        "condition_occurrence",
-        c.filter(
-            (F.col("condition_end_date") < F.col("condition_start_date"))
-            |
-            (F.col("condition_end_datetime") <
-             F.col("condition_start_datetime"))
-        ),
-        [
-            "condition_start_date",
-            "condition_end_date",
-            "condition_start_datetime",
-            "condition_end_datetime"
-        ]
+    emit_row(
+        "CONDITION_DATE_ORDER", "condition_occurrence",
+        (F.col("condition_end_date") < F.col("condition_start_date"))
+        | (F.col("condition_end_datetime") < F.col("condition_start_datetime")),
+        [(name, F.col(name)) for name in [
+            "condition_start_date", "condition_end_date",
+            "condition_start_datetime", "condition_end_datetime",
+        ]],
     )
 
 
@@ -363,16 +361,6 @@ try:
 
 
     # 6. MEASUREMENT_OUTSIDE_RECORDED_RANGE
-    outside_range = m.filter(
-        F.col("value_as_number").isNotNull()
-        &
-        (
-            (F.col("value_as_number") < F.col("range_low"))
-            |
-            (F.col("value_as_number") > F.col("range_high"))
-        )
-    )
-
     emit_row(
         'MEASUREMENT_OUTSIDE_RECORDED_RANGE',
         'measurement',
@@ -397,32 +385,26 @@ try:
     # Remaining OMOP rules
     from remaining_rules import run_remaining_rules
 
-    run_remaining_rules(tables, definitions, emit)
+    def emit_joined(table_name, frame, rules):
+        rules = [
+            rule for rule in rules
+            if catalog[rule[0]]["enabled"].strip().lower() in {"true", "1", "yes", "y"}
+        ]
+        if not rules:
+            return
+        pk, date_col = table_spec[table_name]
+        issues.append(build_row_findings(
+            frame, table_name, pk, date_col, rules, catalog,
+            batch_id, dq_run_id, publication_sha256,
+        ))
+        executed_rules.update(rule[0] for rule in rules)
 
-    from row_rule_groups import build_row_findings
+    run_remaining_rules(tables, definitions, emit,
+                        emit_row=emit_row, emit_joined=emit_joined)
 
     for table_name, rules in row_batches.items():
-
-        pk, date_col = table_spec[table_name]
-
-        findings = build_row_findings(
-            tables[table_name],
-            table_name,
-            pk,
-            date_col,
-            rules,
-            catalog,
-            batch_id,
-            dq_run_id,
-            publication_sha256,
-        )
-
-        issues.append(findings)
-
-        print(
-            f"GROUPED RULES: {table_name} {len(rules)}"
-        )
-
+        emit_joined(table_name, tables[table_name], rules)
+        print(f"GROUPED RULES: {table_name} {len(rules)}")
 
     # Validate rule coverage against catalog
     expected_rules = {
@@ -460,44 +442,25 @@ try:
     for df in tables.values():
         df.unpersist()
 
-    saved_issues = spark.read.format("delta").load(issues_path)
+    saved_issues = spark.read.format("delta").option("versionAsOf", 0).load(issues_path)
 
-    # Include rules with zero violations
-    rule_metadata = spark.createDataFrame(
-        [
-            (
-                rid,
-                catalog[rid]["category"],
-                catalog[rid]["severity"]
-            )
-            for rid in sorted(executed_rules)
-        ],
-        "rule_id STRING, category STRING, severity STRING"
-    )
-
-    issue_counts = (
-        saved_issues.groupBy("rule_id")
-        .agg(F.count("*").alias("issue_count"))
-    )
-
-    summary = (
-        rule_metadata
-        .join(F.broadcast(issue_counts), "rule_id", "left")
-        .fillna(0, subset=["issue_count"])
-        .withColumn("batch_id", F.lit(batch_id))
-        .withColumn("dq_run_id", F.lit(dq_run_id))
-        .withColumn("publication_sha256", F.lit(publication_sha256))
-    )
-
-    summary = summary.persist(StorageLevel.MEMORY_AND_DISK)
-
+    # The result cardinality is bounded by the rule catalog, not input rows.
+    counts = {
+        row["rule_id"]: row["count"]
+        for row in saved_issues.groupBy("rule_id").count().collect()
+    }
+    if not counts.keys() <= executed_rules:
+        raise RuntimeError("Unexpected rule in findings")
+    summary = spark.createDataFrame([
+        (rid, catalog[rid]["category"], catalog[rid]["severity"],
+         counts.get(rid, 0), batch_id, dq_run_id, publication_sha256)
+        for rid in sorted(executed_rules)
+    ], "rule_id STRING, category STRING, severity STRING, issue_count LONG, "
+       "batch_id STRING, dq_run_id STRING, publication_sha256 STRING")
     summary.write.format("delta").mode("errorifexists").save(
         f"{output_path}/rule_summary"
     )
-
-    total_issues = summary.agg(
-        F.sum("issue_count").alias("total")
-    ).first()["total"] or 0
+    total_issues = sum(counts.values())
 
     print(f"RULES EXECUTED: {len(executed_rules)}")
     print(f"TOTAL ISSUES: {total_issues}")
@@ -505,8 +468,5 @@ try:
 finally:
     for df in locals().get("tables", {}).values():
         df.unpersist()
-
-    if "summary" in locals():
-        summary.unpersist()
 
     finish_spark_session(spark)

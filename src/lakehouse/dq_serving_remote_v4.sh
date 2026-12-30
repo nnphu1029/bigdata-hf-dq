@@ -83,7 +83,7 @@ export MEDHARMONIQ_PLAN_FILE="$TMP/plan.json"
 
 echo "=== VERIFY DQ PUBLICATION ==="
 
-"$PY" - <<'PY'
+"$PY" - <<'PY' | tee "$LOG"
 import json
 import os
 
@@ -91,6 +91,7 @@ from pathlib import Path
 
 from lakehouse.bronze_reader import get_s3_client
 from lakehouse.dq_results_reader_v4 import DQResultsReader
+from lakehouse.dq_serving_v4 import verified_serving_replay
 from hf_omop_demo.db import get_engine
 
 engine = get_engine()
@@ -177,6 +178,14 @@ try:
             "Serving requires loopback PostgreSQL"
         )
 
+    with engine.begin() as conn:
+        counts = verified_serving_replay(conn, manifest)
+    if counts is not None:
+        Path(os.environ["MEDHARMONIQ_PLAN_FILE"]).with_name("reused").touch()
+        print("SERVING REUSED:", manifest["dq_run_id"])
+        print("SERVING RESULT:", json.dumps({"reused": True, "counts": counts}))
+        raise SystemExit(0)
+
     jdbc = {
         "url": (
             f"jdbc:postgresql://{url.host}:"
@@ -202,6 +211,13 @@ finally:
 print("Serving execution plan: PASS")
 PY
 
+if [[ -f "$TMP/reused" ]]; then
+    echo "PASS: SERVING SPARK FAST-PATH"
+    echo "DQ SERVING REMOTE: SUCCESS"
+    echo "Full log: $LOG"
+    exit 0
+fi
+
 chmod 600 "$MEDHARMONIQ_PLAN_FILE"
 
 # Spark container runs as UID 185.
@@ -211,7 +227,7 @@ setfacl -m u:185:r-- "$MEDHARMONIQ_PLAN_FILE"
 echo "=== SERVING SYNCHRONIZATION ==="
 
 if bash src/lakehouse/run_spark.sh run_dq_serving_v4.py \
-    2>&1 | tee "$LOG" | awk '
+    2>&1 | tee -a "$LOG" | awk '
     !/^[[:space:]]*([0-9]{2}\/[0-9]{2}\/[0-9]{2}[[:space:]]+[0-9:]+[[:space:]]+)?(INFO|DEBUG|TRACE)[[:space:]:]/ {
         print
         fflush()

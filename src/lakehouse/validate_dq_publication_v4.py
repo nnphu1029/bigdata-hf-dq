@@ -4,6 +4,7 @@ import argparse
 import json
 
 from pyspark.sql import functions as F
+from row_rule_groups import shuffle_partitions
 
 from spark_session import (
     create_spark_session,
@@ -114,6 +115,14 @@ def artifact_stats(df, name, valid):
             for engine in engines
         )
 
+    # These two single-row summaries must still be checked for row count.
+    # Carry the actual row in the same aggregate instead of rescanning.
+    if name in ("if_summary", "dq_summary"):
+        expressions.append(
+            F.first(F.struct(*[F.col(c) for c in df.columns]),
+                    ignorenulls=False).alias("_" + name)
+        )
+
     return df.agg(*expressions)
 
 
@@ -136,59 +145,57 @@ def main():
     )
 
     try:
-        frames = {}
+        spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+            sum(contract["tables"].values()), spark.sparkContext.defaultParallelism
+        )))
         receipts = {}
         statistics = {}
         checks = []
+        pending = []
 
         def check(name, condition):
             require(condition, name)
             checks.append(name)
             print(f"PASS: {name}")
 
+        def flush():
+            if not pending:
+                return
+            # Bounded independent aggregates: no raw artifact union and
+            # no Python-side collection of individual clinical records.
+            combined = pending[0][2]
+            for _, _, frame in pending[1:]:
+                combined = combined.unionByName(frame, allowMissingColumns=True)
+            rows = {row["_artifact"]: row.asDict(recursive=True)
+                    for row in combined.collect()}
+            require(len(rows) == len(pending), "Artifact aggregate coverage")
+            for name, path, _ in pending:
+                stats = rows[name]
+                statistics[name] = stats
+                check(f"{name}: lineage", stats["invalid"] == 0)
+                receipts[name] = {
+                    "path": path, "version": 0, "rows": stats["rows"], "format": "delta",
+                }
+                print(f"{name}: {stats['rows']} rows")
+            pending.clear()
+
         for name, relative_path in ARTIFACTS.items():
-
             path = f"{root}/{relative_path}"
-
             df = (
-                spark.read.format("delta")
-                .option("versionAsOf", 0)
-                .load(path)
+                spark.read.format("delta").option("versionAsOf", 0).load(path)
             )
-
             valid = F.lit(True)
-
             for column in LINEAGE:
-                require(
-                    column in df.columns,
-                    f"Missing lineage: {name}/{column}",
-                )
+                require(column in df.columns, f"Missing lineage: {name}/{column}")
+                valid = valid & F.col(column).eqNullSafe(F.lit(contract[column]))
 
-                valid = valid & F.col(column).eqNullSafe(
-                    F.lit(contract[column])
-                )
-
-            stats = artifact_stats(
-                df, name, valid
-            ).first().asDict()
-
-            statistics[name] = stats
-
-            check(
-                f"{name}: lineage",
-                stats["invalid"] == 0,
-            )
-
-            frames[name] = df
-
-            receipts[name] = {
-                "path": path,
-                "version": 0,
-                "rows": stats["rows"],
-                "format": "delta",
-            }
-
-            print(f"{name}: {stats['rows']} rows")
+            pending.append((
+                name, path, artifact_stats(df, name, valid)
+                .withColumn("_artifact", F.lit(name))
+            ))
+            if len(pending) == 4:
+                flush()
+        flush()
 
         def count(name):
             return receipts[name]["rows"]
@@ -232,9 +239,7 @@ def main():
             count("if_summary") == 1,
         )
 
-        if_summary = frames[
-            "if_summary"
-        ].first().asDict()
+        if_summary = statistics["if_summary"]["_if_summary"]
 
         check(
             "Isolation Forest score coverage",
@@ -301,9 +306,7 @@ def main():
             count("dq_summary") == 1,
         )
 
-        summary = frames[
-            "dq_summary"
-        ].first().asDict()
+        summary = statistics["dq_summary"]["_dq_summary"]
 
         summary.pop("computed_at", None)
 

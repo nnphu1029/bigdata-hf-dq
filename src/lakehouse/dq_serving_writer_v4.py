@@ -83,62 +83,73 @@ class DriverStreamingWriter:
         finally:
             stmt.close()
 
-    def write(self, df, table, columns, kinds, run_id):
-        if table not in {
-            "findings", "issue_groups", "table_metrics"
-        }:
-            raise ValueError("Unsupported serving table")
+    @staticmethod
+    def csv_field(value, kind):
+        if value is None:
+            return ""
+        if kind == "BIGINT":
+            value = str(int(value))
+        elif kind == "DOUBLE":
+            value = str(float(value))
+            value = {"inf": "Infinity", "-inf": "-Infinity",
+                     "nan": "NaN"}.get(value, value)
+        elif kind == "BOOLEAN":
+            value = "true" if bool(value) else "false"
+        elif kind == "TIMESTAMP":
+            if not isinstance(value, datetime):
+                raise TypeError("Expected datetime")
+            value = value.strftime("%Y-%m-%d %H:%M:%S.%f")
+        else:
+            value = str(value)
+        return '"' + value.replace('"', '""') + '"'
 
-        if len(columns) != len(kinds):
-            raise ValueError("Column/type mismatch")
+    def _copy_rows(self, sql, rows, kinds, run_id):
+        copy = self.conn.getCopyAPI().copyIn(sql)
+        buffer = bytearray()
+        pending = count = 0
+        limit = 1024 * 1024
 
-        names = ", ".join(("dq_run_id", *columns))
-
-        placeholders = ", ".join(
-            "CAST(? AS JSONB)" if col == "evidence_json"
-            else "?"
-            for col in ("dq_run_id", *columns)
-        )
-
-        sql = (
-            f"INSERT INTO dq_serving.{table} "
-            f"({names}) VALUES ({placeholders})"
-        )
-
-        stmt = self.conn.prepareStatement(sql)
-        count = 0
-        pending = 0
+        def flush():
+            if buffer:
+                copy.writeToCopy(bytes(buffer), 0, len(buffer))
+                buffer.clear()
 
         try:
-            rows = df.select(*columns).toLocalIterator(
-                prefetchPartitions=False
-            )
-
             for row in rows:
-                stmt.setString(1, run_id)
-
-                for i, (value, kind) in enumerate(
-                    zip(row, kinds, strict=True), 2
-                ):
-                    self.bind(stmt, i, value, kind)
-
-                stmt.addBatch()
+                fields = [self.csv_field(run_id, "VARCHAR")]
+                fields.extend(self.csv_field(value, kind)
+                              for value, kind in zip(row, kinds, strict=True))
+                data = (",".join(fields) + "\n").encode("utf-8")
+                # Bound each transfer; oversized rows span multiple chunks.
+                for i in range(0, len(data), limit):
+                    chunk = data[i:i + limit]
+                    if len(buffer) + len(chunk) > limit:
+                        flush()
+                    buffer.extend(chunk)
                 pending += 1
                 count += 1
-
                 if pending >= self.batch_size:
-                    stmt.executeBatch()
-                    stmt.clearBatch()
+                    flush()
                     pending = 0
-
-            if pending:
-                stmt.executeBatch()
-                stmt.clearBatch()
-
+            flush()
+            if int(copy.endCopy()) != count:
+                raise RuntimeError("COPY row count mismatch")
             return count
+        except BaseException:
+            if copy.isActive():
+                copy.cancelCopy()
+            raise
 
-        finally:
-            stmt.close()
+    def write(self, df, table, columns, kinds, run_id):
+        if table not in {"findings", "issue_groups", "table_metrics"}:
+            raise ValueError("Unsupported serving table")
+        if len(columns) != len(kinds):
+            raise ValueError("Column/type mismatch")
+        names = ", ".join(("dq_run_id", *columns))
+        sql = (f"COPY dq_serving.{table} ({names}) "
+               "FROM STDIN WITH (FORMAT CSV, ENCODING 'UTF8')")
+        rows = df.select(*columns).toLocalIterator(prefetchPartitions=False)
+        return self._copy_rows(sql, rows, kinds, run_id)
 
     def commit(self):
         self.conn.commit()

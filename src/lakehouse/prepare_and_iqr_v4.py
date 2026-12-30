@@ -8,6 +8,7 @@ from functools import reduce
 from spark_session import create_spark_session, finish_spark_session
 from pyspark.sql import functions as F
 from pyspark import StorageLevel
+from row_rule_groups import shuffle_partitions
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--plan", default="/execution-plan.json")
@@ -42,6 +43,10 @@ try:
         "spark.sql.adaptive.skewJoin.enabled", "true"
     )
 
+
+    spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+        contract["tables"]["measurement"], spark.sparkContext.defaultParallelism
+    )))
 
     # Feature configuration
     REFERENCE_START = args.reference_start
@@ -294,54 +299,30 @@ try:
         )
     )
 
-    reference = valid.filter(
-        F.col("analysis_period") == "reference"
-    )
+    is_reference = F.col("analysis_period") == "reference"
+    is_current = F.col("analysis_period") == "current"
+    current = valid.filter(is_current)
+    keys = ["measurement_concept_id", "feature_name", "canonical_unit"]
 
-    current = valid.filter(
-        F.col("analysis_period") == "current"
-    )
-
-    keys = [
-        "measurement_concept_id",
-        "feature_name",
-        "canonical_unit"
-    ]
-
-    # Calculate reference quantiles in Spark
+    # Original equality join excluded null keys; preserve that contract.
     bounds = (
-        reference.groupBy(*keys)
-        .agg(
-            F.count("*").alias("reference_n"),
+        valid.dropna(subset=keys).groupBy(*keys).agg(
+            F.count(F.when(is_reference, 1)).alias("reference_n"),
+            F.count(F.when(is_current, 1)).alias("current_n"),
             F.percentile_approx(
-                "canonical_value",
-                [0.25, 0.75],
-                10000
-            ).alias("quartiles")
+                F.when(is_reference, F.col("canonical_value")),
+                [0.25, 0.75], 10000
+            ).alias("quartiles"),
         )
-        .filter(F.col("reference_n") >= MIN_REFERENCE)
+        .filter((F.col("reference_n") >= MIN_REFERENCE)
+                & (F.col("current_n") >= MIN_CURRENT))
         .withColumn("q1", F.col("quartiles")[0])
         .withColumn("q3", F.col("quartiles")[1])
         .withColumn("iqr", F.col("q3") - F.col("q1"))
-        .withColumn(
-            "lower_bound",
-            F.col("q1") - IQR_MULTIPLIER * F.col("iqr")
-        )
-        .withColumn(
-            "upper_bound",
-            F.col("q3") + IQR_MULTIPLIER * F.col("iqr")
-        )
-        .drop("quartiles")
-    )
-
-    current_counts = (
-        current.groupBy(*keys)
-        .agg(F.count("*").alias("current_n"))
-        .filter(F.col("current_n") >= MIN_CURRENT)
-    )
-
-    bounds = (
-        bounds.join(current_counts, keys, "inner")
+        .withColumn("lower_bound", F.col("q1") - IQR_MULTIPLIER * F.col("iqr"))
+        .withColumn("upper_bound", F.col("q3") + IQR_MULTIPLIER * F.col("iqr"))
+        .select(*keys, "reference_n", "q1", "q3", "iqr",
+                "lower_bound", "upper_bound", "current_n")
         .persist(StorageLevel.MEMORY_AND_DISK)
     )
 
@@ -355,6 +336,10 @@ try:
         (F.col("canonical_value") < F.col("lower_bound"))
         |
         (F.col("canonical_value") > F.col("upper_bound"))
+    ).select(
+        *keys, "canonical_value", "reference_n", "lower_bound", "upper_bound",
+        "batch_id", "dq_run_id", "publication_sha256",
+        "measurement_id", "person_id", "measurement_datetime", "measurement_date"
     ).persist(StorageLevel.MEMORY_AND_DISK)
 
     # Store anomaly evidence separately from SQL rule issues

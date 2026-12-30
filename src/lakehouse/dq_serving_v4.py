@@ -1,5 +1,8 @@
 """PostgreSQL serving schema for verified DQ publications."""
 
+import hashlib
+import json
+
 from sqlalchemy import text
 
 DDL = (
@@ -111,6 +114,45 @@ DDL = (
     )
     """,
 )
+
+
+def verified_serving_replay(conn, manifest):
+    """Run inside a transaction, after the publication has been verified."""
+    if manifest["status"] != "PUBLISHED":
+        raise RuntimeError("DQ publication is not verified")
+    run_id = manifest["dq_run_id"]
+    digest = hashlib.sha256(json.dumps(
+        manifest, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")).hexdigest()
+    params = {"run": run_id}
+    conn.execute(text("SET LOCAL lock_timeout = '15s'"))
+    conn.execute(text(
+        "SELECT pg_advisory_xact_lock(hashtextextended(:run, 731940004))"
+    ), params)
+    previous = conn.execute(text(
+        "SELECT manifest_sha256 FROM dq_serving.runs WHERE dq_run_id = :run"
+    ), params).scalar_one_or_none()
+    if previous is None:
+        return None
+    if previous != digest:
+        raise RuntimeError("Immutable manifest conflict")
+
+    counts = conn.execute(text("""
+        SELECT
+            (SELECT COUNT(*) FROM dq_serving.findings
+             WHERE dq_run_id = :run) AS findings,
+            (SELECT COUNT(*) FROM dq_serving.issue_groups
+             WHERE dq_run_id = :run) AS issue_groups,
+            (SELECT COUNT(*) FROM dq_serving.table_metrics
+             WHERE dq_run_id = :run) AS table_metrics
+    """), params).mappings().one()
+    for artifact, table in (("issues_detail", "findings"),
+                            ("issue_groups", "issue_groups"),
+                            ("table_metrics", "table_metrics")):
+        if counts[table] != int(manifest["artifacts"][artifact]["rows"]):
+            raise RuntimeError(f"{table}: serving row count mismatch")
+    return dict(counts)
 
 
 def init_serving_schema(engine):

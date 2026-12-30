@@ -7,7 +7,8 @@ def build_row_findings(
     df, table_name, pk, date_col, rules, catalog,
     batch_id, dq_run_id, publication_sha256,
 ):
-    event_time = F.col(date_col).cast("timestamp")
+    event_time = (F.col(date_col).cast("timestamp") if date_col
+                  else F.lit(None).cast("timestamp"))
 
     if table_name == "measurement":
         event_time = F.coalesce(
@@ -17,7 +18,9 @@ def build_row_findings(
 
     entries = []
 
-    for rule_id, predicate, evidence in rules:
+    for entry in rules:
+        rule_id, predicate, evidence = entry[:3]
+        timestamp = entry[3] if len(entry) == 4 else None
         rule = catalog[rule_id]
 
         entries.append(
@@ -28,6 +31,8 @@ def build_row_findings(
                     F.lit(rule["category"]).alias("category"),
                     F.lit(rule["severity"]).alias("severity"),
                     F.lit(rule["scope"]).alias("scope"),
+                    (event_time if timestamp is None else timestamp.cast("timestamp"))
+                    .alias("event_timestamp"),
                     F.to_json(
                         F.struct(*[
                             expr.alias(name)
@@ -42,7 +47,6 @@ def build_row_findings(
     findings = df.select(
         F.col(pk).cast("string").alias("record_id"),
         "person_id",
-        event_time.alias("event_timestamp"),
         F.explode(
             F.filter(
                 F.array(*entries),
@@ -63,7 +67,15 @@ def build_row_findings(
         F.lit(table_name.upper()).alias("table_name"),
         "record_id",
         "person_id",
-        "event_timestamp",
+        F.col("_finding.event_timestamp").alias("event_timestamp"),
         F.col("_finding.evidence_json").alias("evidence_json"),
         F.current_timestamp().alias("detected_at"),
     )
+
+
+def shuffle_partitions(rows, parallelism):
+    """Initial DQ rule partitions; AQE coalesces smaller exchanges."""
+    if rows < 0 or parallelism < 1:
+        raise ValueError("Invalid shuffle sizing inputs")
+    base = max(2, min(8, parallelism))
+    return max(base, min(512, (rows + 99999) // 100000))

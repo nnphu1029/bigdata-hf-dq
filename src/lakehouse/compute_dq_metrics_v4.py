@@ -5,6 +5,7 @@ import json
 from functools import reduce
 
 from pyspark import StorageLevel
+from row_rule_groups import shuffle_partitions
 from pyspark.sql import functions as F
 
 from spark_session import (
@@ -33,7 +34,11 @@ DIMENSIONS = (
 
 
 def dimension_counts(issues):
-    tagged = issues.select(
+    # Aggregate the finite dimension combinations before expanding into
+    # individual dimensions, avoiding five tagged rows per raw finding.
+    combinations = issues.groupBy(*DIMENSIONS).count()
+    tagged = combinations.select(
+        "count",
         F.explode(
             F.array(*[
                 F.struct(
@@ -43,16 +48,39 @@ def dimension_counts(issues):
                 for c in DIMENSIONS
             ])
         ).alias("item")
-    ).select("item.*")
+    ).select("item.*", "count")
 
     result = {c: {} for c in DIMENSIONS}
 
     for row in tagged.groupBy(
         "dimension", "value"
-    ).count().collect():
+    ).agg(F.sum("count").alias("count")).collect():
         result[row["dimension"]][row["value"]] = row["count"]
 
     return result
+
+
+def membership(silver, affected, keys):
+    """Exact key multiplicities without join fan-out or separate distinct."""
+    null_key = F.lit(False)
+    for name in keys:
+        null_key = null_key | F.col(name).isNull()
+
+    def tagged(frame, present, side):
+        return frame.select(
+            *keys,
+            F.lit(present).alias("_present"),
+            F.lit(1 - present).alias("_affected"),
+            F.when(null_key, F.lit(side)).otherwise(F.lit(0)).alias("_null_side"),
+        )
+
+    return (
+        tagged(silver, 1, 1).unionByName(tagged(affected, 0, 2))
+        .groupBy(*keys, "_null_side").agg(
+            F.sum("_present").alias("_present"),
+            F.max("_affected").alias("_affected"),
+        )
+    )
 
 
 def main():
@@ -96,6 +124,9 @@ def main():
         return df
 
     try:
+        spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+            sum(contract["tables"].values()), spark.sparkContext.defaultParallelism
+        )))
         issues = persist(
             read_delta(
                 f"{root}/consolidated/issues_detail"
@@ -152,11 +183,7 @@ def main():
         if stats["total_issues"] != stats["unique_issues"]:
             raise RuntimeError("Duplicate issue IDs")
 
-        actionable = persist(
-            issues.filter(
-                F.col("severity") != "INFO"
-            )
-        )
+        actionable = issues.filter(F.col("severity") != "INFO")
 
         # Read only primary keys from verified Silver.
         # No clinical payload columns are required.
@@ -199,32 +226,23 @@ def main():
                 )
             )
             .select("person_id")
-            .distinct()
         )
 
+        # Exact multiplicities: group keys once, retaining orphans and
+        # duplicate Silver rows. Null keys from opposite sides never match.
         patient_stats = (
-            patients.join(
-                affected_people.withColumn(
-                    "_affected", F.lit(1)
-                ),
-                "person_id",
-                "left",
-            )
+            membership(patients, affected_people, ["person_id"])
             .agg(
-                F.count("*").alias("total_people"),
-                F.count("_affected").alias(
-                    "affected_people"
-                ),
-            )
-            .first()
-            .asDict()
+                F.coalesce(F.sum("_present"), F.lit(0)).alias("total_people"),
+                F.coalesce(F.sum(F.when(F.col("_affected") == 1,
+                                      F.col("_present")).otherwise(0)), F.lit(0))
+                .alias("affected_people"),
+                F.count(F.when((F.col("_present") == 0)
+                               & (F.col("_affected") == 1), 1))
+                .alias("orphan_people"),
+            ).first().asDict()
         )
-
-        orphan_people = affected_people.join(
-            patients,
-            "person_id",
-            "left_anti",
-        ).count()
+        orphan_people = patient_stats["orphan_people"]
 
         total_people = patient_stats["total_people"]
         affected = patient_stats["affected_people"]
@@ -241,70 +259,47 @@ def main():
                 F.col("scope") == "RECORD"
             )
             .select("table_name", "record_id")
-            .distinct()
         )
 
-        table_metrics = persist(
-            silver_keys.join(
-                affected_records.withColumn(
-                    "_affected", F.lit(1)
-                ),
-                ["table_name", "record_id"],
-                "left",
-            )
-            .groupBy("table_name")
-            .agg(
-                F.count("*").alias("total_records"),
-                F.count("_affected").alias(
-                    "affected_records"
-                ),
-            )
-            .withColumn(
-                "clean_records",
-                F.col("total_records")
-                - F.col("affected_records"),
-            )
-            .withColumn(
-                "affected_rate_pct",
-                F.round(
-                    100.0 * F.col("affected_records")
-                    / F.col("total_records"),
-                    2,
-                ),
+        grouped_records = persist(
+            membership(silver_keys, affected_records, ["table_name", "record_id"])
+            .groupBy("table_name").agg(
+                F.sum("_present").alias("total_records"),
+                F.sum(F.when(F.col("_affected") == 1,
+                             F.col("_present")).otherwise(0)).alias("affected_records"),
+                F.count(F.when((F.col("_present") == 0)
+                               & (F.col("_affected") == 1), 1))
+                .alias("unmatched_records"),
             )
         )
 
-        # Include empty OMOP tables in the report.
+        # Count unmatched records before joining the fixed table catalog:
+        # even an unknown table or a null key must still be rejected.
+        record_stats = grouped_records.agg(
+            F.coalesce(F.sum("total_records"), F.lit(0)).alias("total"),
+            F.coalesce(F.sum("affected_records"), F.lit(0)).alias("affected"),
+            F.coalesce(F.sum("unmatched_records"), F.lit(0)).alias("unmatched"),
+        ).first()
+        unmatched_records = record_stats["unmatched"]
+        if unmatched_records:
+            raise RuntimeError(f"Unmatched record findings: {unmatched_records}")
+
         table_catalog = spark.createDataFrame(
-            [(t.upper(),) for t in TABLES],
-            "table_name STRING",
+            [(t.upper(),) for t in TABLES], "table_name STRING"
         )
-
         table_metrics = (
             table_catalog.join(
-                table_metrics,
-                "table_name",
-                "left",
+                grouped_records.drop("unmatched_records"),
+                "table_name", "left"
+            ).fillna(0)
+            .withColumn("clean_records", F.col("total_records") - F.col("affected_records"))
+            .withColumn(
+                "affected_rate_pct",
+                F.when(F.col("total_records") > 0, F.round(
+                    100.0 * F.col("affected_records") / F.col("total_records"), 2
+                )).otherwise(F.lit(0.0)),
             )
-            .fillna(0)
         )
-
-        unmatched_records = affected_records.join(
-            silver_keys,
-            ["table_name", "record_id"],
-            "left_anti",
-        ).count()
-
-        if unmatched_records:
-            raise RuntimeError(
-                f"Unmatched record findings: "
-                f"{unmatched_records}"
-            )
-
-        record_stats = table_metrics.agg(
-            F.sum("total_records").alias("total"),
-            F.sum("affected_records").alias("affected"),
-        ).first()
 
         # Bounded aggregates only.
         dimensions = dimension_counts(issues)
@@ -365,12 +360,6 @@ def main():
         ).save(
             f"{root}/metrics/table_metrics"
         )
-
-        print("\n========== TABLE QUALITY ==========")
-
-        table_metrics.orderBy(
-            "table_name"
-        ).show(truncate=False)
 
         print("\n========== DQ METRICS ==========")
 

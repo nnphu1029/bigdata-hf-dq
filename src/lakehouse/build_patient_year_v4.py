@@ -5,6 +5,8 @@ import json
 from datetime import date
 
 from pyspark import StorageLevel
+import dq_feature_cache_v4 as feature_cache
+from row_rule_groups import shuffle_partitions
 from pyspark.sql import functions as F
 
 from spark_session import (
@@ -45,6 +47,10 @@ try:
     spark.conf.set(
         "spark.sql.adaptive.skewJoin.enabled", "true"
     )
+
+    spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+        sum(contract["tables"].values()), spark.sparkContext.defaultParallelism
+    )))
 
     REFERENCE_START = args.reference_start
     REFERENCE_END = args.reference_end
@@ -115,11 +121,12 @@ try:
             .select(*columns)
         )
 
-    measurement = (
-        spark.read.format("delta")
-        .option("versionAsOf", 0)
-        .load(f"{feature_path}/measurement_analysis")
+    measurement = feature_cache.open_analysis(
+        spark, f"{feature_path}/measurement_analysis"
     )
+    if not feature_cache.retained():
+        measurement = measurement.persist(StorageLevel.MEMORY_AND_DISK)
+    analysis_snapshot = measurement
 
     valid_lineage = (
         F.col("batch_id").eqNullSafe(F.lit(batch_id))
@@ -183,10 +190,13 @@ try:
     features = (
         eligible
         .groupBy(*keys)
-        .pivot("feature_name", feature_names)
-        .agg(
-            F.expr("percentile(canonical_value, 0.5)")
-        )
+        .agg(*[
+            F.expr(
+                f"percentile(CASE WHEN feature_name = '{name}' "
+                "THEN canonical_value END, 0.5)"
+            ).alias(name)
+            for name in feature_names
+        ])
     )
 
 
@@ -396,4 +406,7 @@ finally:
         if frame is not None:
             frame.unpersist()
 
+    if "analysis_snapshot" in locals() and not feature_cache.retained():
+        analysis_snapshot.unpersist()
+    feature_cache.release()
     finish_spark_session(spark)

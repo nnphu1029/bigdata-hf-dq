@@ -45,6 +45,42 @@ def read(sql, params):
         ) from None
 
 
+def not_synchronized():
+    raise HTTPException(
+        status_code=404,
+        detail={
+            "code": "DQ_NOT_SYNCHRONIZED",
+            "message": "DQ serving results not available",
+        },
+    )
+
+
+def read_page(table, columns, where, order, key, params):
+    # One statement/snapshot; LEFT JOIN retains total for an empty page.
+    rows = read(f"""
+        SELECT counts.total, page.*
+        FROM dq_serving.runs AS run
+        CROSS JOIN LATERAL (
+            SELECT COUNT(*) AS total
+            FROM dq_serving.{table} WHERE {where}
+        ) AS counts
+        LEFT JOIN LATERAL (
+            SELECT {columns}
+            FROM dq_serving.{table} WHERE {where}
+            ORDER BY {order}
+            LIMIT :limit OFFSET :offset
+        ) AS page ON TRUE
+        WHERE run.dq_run_id = :run
+        ORDER BY {order}
+    """, params)
+    if not rows:
+        not_synchronized()
+    total = rows[0]["total"]
+    items = [{k: v for k, v in row.items() if k != "total"}
+             for row in rows if row[key] is not None]
+    return total, items
+
+
 def require_run(dq_run_id):
     rows = read(
         """
@@ -60,13 +96,7 @@ def require_run(dq_run_id):
     )
 
     if not rows:
-        raise HTTPException(
-            status_code=404,
-            detail={
-                "code": "DQ_NOT_SYNCHRONIZED",
-                "message": "DQ serving results not available",
-            },
-        )
+        not_synchronized()
 
     return rows[0]
 
@@ -90,8 +120,6 @@ def findings(
     rule_id: str | None = Query(None, max_length=128),
     scope: str | None = Query(None, max_length=32),
 ):
-    require_run(dq_run_id)
-
     params = {
         "run": dq_run_id,
         "limit": limit,
@@ -116,28 +144,12 @@ def findings(
 
     where = " AND ".join(clauses)
 
-    total = read(
-        f"""
-        SELECT COUNT(*) AS total
-        FROM dq_serving.findings
-        WHERE {where}
-        """,
-        params,
-    )[0]["total"]
-
-    items = read(
-        f"""
-        SELECT issue_id, group_id, engine,
-               category, issue_type, rule_id,
-               severity, scope, table_name,
-               record_id, person_id,
-               event_timestamp, detected_at
-        FROM dq_serving.findings
-        WHERE {where}
-        ORDER BY issue_id
-        LIMIT :limit OFFSET :offset
-        """,
-        params,
+    total, items = read_page(
+        "findings",
+        """issue_id, group_id, engine, category, issue_type, rule_id,
+           severity, scope, table_name, record_id, person_id,
+           event_timestamp, detected_at""",
+        where, "issue_id", "issue_id", params,
     )
 
     return {
@@ -175,35 +187,17 @@ def groups(
     limit: int = Query(50, ge=1, le=100),
     offset: int = Query(0, ge=0, le=100000),
 ):
-    require_run(dq_run_id)
-
     params = {
         "run": dq_run_id,
         "limit": limit,
         "offset": offset,
     }
 
-    total = read(
-        """
-        SELECT COUNT(*) AS total
-        FROM dq_serving.issue_groups
-        WHERE dq_run_id = :run
-        """,
-        params,
-    )[0]["total"]
-
-    items = read(
-        """
-        SELECT group_id, engine, category,
-               issue_type, rule_id, severity,
-               table_name, issue_count,
-               person_count, sample_issue_id
-        FROM dq_serving.issue_groups
-        WHERE dq_run_id = :run
-        ORDER BY issue_count DESC, group_id
-        LIMIT :limit OFFSET :offset
-        """,
-        params,
+    total, items = read_page(
+        "issue_groups",
+        """group_id, engine, category, issue_type, rule_id, severity,
+           table_name, issue_count, person_count, sample_issue_id""",
+        "dq_run_id = :run", "issue_count DESC, group_id", "group_id", params,
     )
 
     return {

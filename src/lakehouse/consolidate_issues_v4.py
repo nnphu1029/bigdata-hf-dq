@@ -5,6 +5,7 @@ import json
 from functools import reduce
 
 from pyspark import StorageLevel
+from row_rule_groups import shuffle_partitions
 from pyspark.sql import functions as F
 
 from spark_session import (
@@ -61,6 +62,9 @@ def main():
         return df
 
     try:
+        spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+            sum(contract["tables"].values()), spark.sparkContext.defaultParallelism
+        )))
         frames = []
 
         for artifact, (engine, scope) in DETECTORS.items():
@@ -285,30 +289,6 @@ def main():
         ).save(
             f"{root}/consolidated/issue_groups"
         )
-
-        print("\n========== ISSUES BY ENGINE ==========")
-
-        groups.groupBy("engine").agg(
-            F.sum("issue_count").alias("issue_count")
-        ).orderBy("engine").show(truncate=False)
-
-        print("\n========== ISSUES BY SEVERITY ==========")
-
-        groups.groupBy("severity").agg(
-            F.sum("issue_count").alias("issue_count")
-        ).orderBy("severity").show(truncate=False)
-
-        print("\n========== ISSUE GROUPS ==========")
-
-        groups.select(
-            "engine",
-            "rule_id",
-            "severity",
-            "issue_count",
-            "person_count",
-        ).orderBy(
-            F.desc("issue_count")
-        ).show(20, truncate=False)
 
         print("\n========== CONSOLIDATION RESULT ==========")
         print("TOTAL ISSUES:", total)

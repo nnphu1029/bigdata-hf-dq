@@ -78,8 +78,12 @@ def execute(mode, stages, root=None):
     root = Path(root) if root else Path(__file__).resolve().parent
     original_argv = sys.argv
     total_start = monotonic()
+    feature_cache = None
     try:
         begin_group(f"MedHarmoniQ-Grouped-{mode}")
+        if mode == "dq-v4":
+            import dq_feature_cache_v4 as feature_cache
+            feature_cache.begin()
         for index, (name, argv) in enumerate(stages, 1):
             path = root / name
             sys.argv = [str(path), *argv]
@@ -90,7 +94,11 @@ def execute(mode, stages, root=None):
                   flush=True)
     finally:
         sys.argv = original_argv
-        end_group()
+        try:
+            if feature_cache is not None:
+                feature_cache.end()
+        finally:
+            end_group()
     print(f"SPARK GROUP SUCCESS: {mode} ({monotonic() - total_start:.2f}s)", flush=True)
 
 

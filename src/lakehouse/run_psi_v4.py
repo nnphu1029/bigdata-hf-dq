@@ -5,6 +5,8 @@ import json
 from fractions import Fraction
 
 from pyspark import StorageLevel
+import dq_feature_cache_v4 as feature_cache
+from row_rule_groups import shuffle_partitions
 from pyspark.sql import functions as F
 
 from spark_session import (
@@ -31,8 +33,12 @@ spark = create_spark_session(
     profile="dq",
 )
 
+success = False
 try:
     spark.sparkContext.setLogLevel("WARN")
+    spark.conf.set("spark.sql.shuffle.partitions", str(shuffle_partitions(
+        contract["tables"]["measurement"], spark.sparkContext.defaultParallelism
+    )))
 
     spark.conf.set("spark.sql.adaptive.enabled", "true")
     spark.conf.set(
@@ -54,9 +60,7 @@ try:
     )
 
     df = (
-        spark.read.format("delta")
-        .option("versionAsOf", 0)
-        .load(analysis_path)
+        feature_cache.open_analysis(spark, analysis_path)
         .filter(
             F.col("analysis_eligible")
             & F.col("enable_psi")
@@ -76,15 +80,11 @@ try:
         *keys,
         "canonical_value",
         "analysis_period",
-    ).persist(StorageLevel.MEMORY_AND_DISK)
-
-    reference = df.filter(
-        F.col("analysis_period") == "reference"
     )
-
-    current = df.filter(
-        F.col("analysis_period") == "current"
-    )
+    if not feature_cache.retained():
+        df = df.persist(StorageLevel.MEMORY_AND_DISK)
+    is_reference = F.col("analysis_period") == "reference"
+    is_current = F.col("analysis_period") == "current"
 
     # Shared quantile grid for adaptive bin counts (2..10).
     quantile_grid = sorted({
@@ -103,32 +103,20 @@ try:
             for i in range(k + 1)
         ])
 
-    # Reference quantiles
+    # Compute both sample counts and reference quantiles in one shuffle.
+    ref_value = F.when(is_reference, F.col("canonical_value"))
     bounds = (
-        reference.groupBy(*keys)
-        .agg(
-            F.count("*").alias("reference_n"),
-            F.min("canonical_value").alias("min_value"),
-            F.max("canonical_value").alias("max_value"),
+        df.dropna(subset=keys).groupBy(*keys).agg(
+            F.count(F.when(is_reference, 1)).alias("reference_n"),
+            F.count(F.when(is_current, 1)).alias("current_n"),
+            F.min(ref_value).alias("min_value"),
+            F.max(ref_value).alias("max_value"),
             F.percentile_approx(
-                "canonical_value",
-                [float(q) for q in quantile_grid],
-                10000
-            ).alias("quantiles")
+                ref_value, [float(q) for q in quantile_grid], 10000
+            ).alias("quantiles"),
         )
-        .filter(F.col("reference_n") >= MIN_REFERENCE)
-    )
-
-    current_counts = (
-        current.groupBy(*keys)
-        .agg(F.count("*").alias("current_n"))
-        .filter(F.col("current_n") >= MIN_CURRENT)
-    )
-
-    bounds = bounds.join(
-        current_counts,
-        keys,
-        "inner"
+        .filter((F.col("reference_n") >= MIN_REFERENCE)
+                & (F.col("current_n") >= MIN_CURRENT))
     )
 
     # Select the bin count according to available observations.
@@ -409,6 +397,7 @@ try:
     print(f"PSI GROUPS: {metrics.groups}")
     print(f"PSI DRIFT ISSUES: {metrics.issues or 0}")
     print("PSI DETECTION: SUCCESS")
+    success = True
 
 
 finally:
@@ -417,4 +406,8 @@ finally:
         if frame is not None:
             frame.unpersist()
 
-    finish_spark_session(spark)
+    # In the grouped run only, retain the committed narrow cache until
+    # patient-year finishes. Standalone and failed jobs always clean up.
+    if not (success and feature_cache.retained()):
+        feature_cache.release()
+        finish_spark_session(spark)

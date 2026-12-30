@@ -130,9 +130,6 @@ def main():
             )
         )
 
-        if source.filter(~lineage).limit(1).count():
-            raise RuntimeError("Patient-year lineage mismatch")
-
         conditions = sorted(
             c for c in source.columns
             if c.startswith("condition_")
@@ -176,37 +173,31 @@ def main():
             source.select(
                 *keys,
                 *[clean(c) for c in candidates],
+                lineage.alias("_lineage_valid"),
             )
         )
 
-        reference = persist(
-            stable_partition(
-                features.filter(
-                    F.col("analysis_period") == "reference"
-                )
-            )
-        )
-
-        current = persist(
-            stable_partition(
-                features.filter(
-                    F.col("analysis_period") == "current"
-                )
-            )
-        )
-
-        # 2. Validate sample sizes and usable features
-
-        reference_stats = reference.agg(
-            F.count("*").alias("rows"),
-            *[
-                F.count(c).alias(c)
-                for c in candidates
-            ],
+        # Validate every source row, count both periods and identify usable
+        # reference features in one scan (before deterministic partitioning).
+        ref = F.col("analysis_period") == "reference"
+        cur = F.col("analysis_period") == "current"
+        reference_stats = features.agg(
+            F.count(F.when(~F.col("_lineage_valid"), 1)).alias("invalid_lineage"),
+            F.count(F.when(ref, 1)).alias("rows"),
+            F.count(F.when(cur, 1)).alias("current_rows"),
+            *[F.count(F.when(ref, F.col(c))).alias(c) for c in candidates],
         ).first()
 
+        if reference_stats["invalid_lineage"]:
+            raise RuntimeError("Patient-year lineage mismatch")
         reference_n = reference_stats["rows"]
-        current_n = current.count()
+        current_n = reference_stats["current_rows"]
+
+        reference = persist(stable_partition(
+            features.filter(ref).drop("_lineage_valid")
+        ))
+        # Current rows are only scored, not used for model training.
+        current = features.filter(cur).drop("_lineage_valid")
 
         if reference_n < args.min_reference_rows:
             raise RuntimeError("Insufficient reference rows")
@@ -268,6 +259,8 @@ def main():
         if train.rdd.getNumPartitions() != args.training_partitions:
             raise RuntimeError("Training partition count mismatch")
 
+        reference.unpersist()
+
         predict = (
             preprocessing_model.transform(current)
             .select(*keys, "features")
@@ -292,6 +285,7 @@ def main():
         forest.setScoreCol("outlierScore")
 
         java_model = forest.fit(train._jdf)
+        train.unpersist()
 
         predictions = DataFrame(
             java_model.transform(predict._jdf),
@@ -351,6 +345,8 @@ def main():
                 F.when(invalid, 1).otherwise(0)
             ).alias("invalid"),
         ).first()
+
+        features.unpersist()
 
         if metrics["scored"] != current_n:
             raise RuntimeError("Prediction count mismatch")
